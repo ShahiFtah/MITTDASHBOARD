@@ -87,9 +87,9 @@ Spotify-integrasjonen bruker OAuth 2.0 med en liten lokal server på `http://127
 2. Nettleseren åpner Spotify. Logg inn og godkjenn.
 3. Du ser «Spotify tilkoblet!», og dashboardet begynner å vise hva som spilles.
 
-Tokens lagres kryptert på maskinen din og fornyes automatisk. Avspillingskontroll krever **Spotify Premium** og en aktiv enhet (for eksempel Spotify-appen på PC-en).
+Innloggingen bruker **PKCE**: appen lager en ny engangskode for hver innlogging, så den trenger ingen hemmelig nøkkel (Client Secret). Tokens lagres kryptert på maskinen din og fornyes automatisk. Avspillingskontroll krever **Spotify Premium** og en aktiv enhet (for eksempel Spotify-appen på PC-en).
 
-> **Bruker du din egen Spotify-app?** Lag en app på [developer.spotify.com](https://developer.spotify.com/dashboard), legg til `http://127.0.0.1:8888/callback` som Redirect URI og bytt ut `SPOTIFY_CLIENT_ID` og `SPOTIFY_CLIENT_SECRET` i `main.js`.
+> **Bruker du din egen Spotify-app?** Lag en app på [developer.spotify.com](https://developer.spotify.com/dashboard), legg til `http://127.0.0.1:8888/callback` som Redirect URI og bytt ut `SPOTIFY_CLIENT_ID` i `main.js`.
 
 ---
 
