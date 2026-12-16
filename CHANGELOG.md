@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 * Nytt utseende «Blåtime»: nye farger, skriften Schibsted Grotesk (følger med appen) og egne ikoner og værsymboler i stedet for emoji.
 * Stor rullende klokke øverst, med været og maskinbruk ved siden av.
+* Lyst tema: velg Mørkt, Lyst eller Auto (følger Windows) under innstillinger.
 * Bedre plass: værvarselet viser alle sju dager uten å rulle, nedtellinger og utklippstavle starter sammenfoldet.
 * Tydeligere gjøremål: prioritetsknapp med tekst, filteret «Viktige», og telleren viser hvor mange som er igjen.
 

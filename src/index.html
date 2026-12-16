@@ -4,6 +4,13 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Mitt dashboard</title>
+<script>
+  // Sett temaet før siden tegnes, så det ikke blinker mørkt når lyst tema er valgt.
+  try {
+    const t = (JSON.parse(localStorage.getItem('dash_settings')) || {}).theme || 'dark';
+    document.documentElement.dataset.theme = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t;
+  } catch {}
+</script>
 <style>
 /* ══ Mitt dashboard — «Blåtime» ═══════════════════════════════════════════
    Farger fra blåtimen i Oslo om vinteren: dyp kveldshimmel, kaldt snølys
@@ -36,10 +43,45 @@
   --mynte:#74D3A9;     /* ferdig / ok */
   --fjord:#86B8FF;     /* info / pause */
   --r1:7px; --r2:11px;
+  --sh-pop:var(--sh-pop);
+  --sh-art:0 8px 24px rgba(4,8,18,.5);
+  --sh-panel:-20px 0 50px rgba(4,8,18,.45);
+  --sh-modal:var(--sh-modal);
+  --scrim:rgba(6,10,18,.55);
+  color-scheme:dark;
+  --sh-tab:0 1px 0 rgba(255,255,255,.04) inset;
   --ease:cubic-bezier(.2,.8,.2,1);
   --spring:cubic-bezier(.34,1.4,.64,1);
 }
+:root[data-theme="light"]{
+  --natt:#F6F7FA;      /* bakgrunn */
+  --skumring:#ECEFF5;  /* felt og flater */
+  --is:#E1E6EF;        /* hover / hevet */
+  --linje:rgba(22,34,64,.08);
+  --linje2:rgba(22,34,64,.16);
+  --sno:#141B2B;       /* tekst */
+  --dis:#4B566E;       /* dempet tekst  (7,2:1 mot bakgrunn) */
+  --take:#687288;      /* svak tekst    (4,7:1 mot bakgrunn) */
+  --on-accent:#FFFFFF;
+  --nype:#C2414A; --mynte:#1C8558; --fjord:#2D6BCB;
+  --sh-pop:0 12px 32px rgba(22,34,64,.16),0 2px 6px rgba(22,34,64,.06);
+  --sh-art:0 6px 18px rgba(22,34,64,.18);
+  --sh-panel:-16px 0 40px rgba(22,34,64,.12);
+  --sh-modal:0 24px 60px rgba(22,34,64,.22);
+  --sh-tab:0 1px 2px rgba(22,34,64,.10);
+  --scrim:rgba(22,34,64,.22);
+  color-scheme:light;
+}
+:root[data-theme="light"] .flt.active,:root[data-theme="light"] .filter-row .flt.active{background:var(--natt)}
+:root[data-theme="light"] .search-row,:root[data-theme="light"] .composer,:root[data-theme="light"] .notes-box{background:#fff}
+:root[data-theme="light"] .app-ic{background:#fff;box-shadow:0 1px 2px rgba(22,34,64,.08),inset 0 0 0 1px var(--linje)}
+:root[data-theme="light"] .add-tile .app-ic{background:none;box-shadow:inset 0 0 0 1px var(--linje2)}
+:root[data-theme="light"] .settings-panel{background:var(--natt)}
+:root[data-theme="light"] .modal{background:var(--natt)}
+:root[data-theme="light"] .field input{background:#fff}
 html,body{height:100%;overflow:hidden}
+html{transition:background-color .3s}
+body{transition:background-color .3s,color .3s}
 body{
   background:var(--natt);color:var(--sno);
   font:400 13px/1.4 'Schibsted Grotesk','Segoe UI',system-ui,sans-serif;
@@ -68,7 +110,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .tbtn-row{display:flex;gap:2px;-webkit-app-region:no-drag}
 .tbtn{width:28px;height:26px;border-radius:var(--r1);display:grid;place-items:center;color:var(--take);transition:background .15s,color .15s}
 .tbtn:hover{background:var(--skumring);color:var(--sno)}
-.tbtn.close:hover{background:var(--nype);color:#1b0b0b}
+.tbtn.close:hover{background:var(--nype);color:var(--natt)}
 .tbtn.active{color:var(--accent);background:var(--skumring)}
 
 /* ── Nå: klokke, dato, vær og maskin ──────────────────────────────────── */
@@ -103,7 +145,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .offline-banner{background:color-mix(in srgb,var(--nype) 12%,transparent);color:var(--nype)}
 .update-banner.show,.offline-banner.show{display:flex;animation:drop .35s var(--ease)}
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}}
-.update-install-btn{padding:4px 10px;border-radius:99px;background:var(--fjord);color:#0b1526;font-size:11px;font-weight:600;white-space:nowrap}
+.update-install-btn{padding:4px 10px;border-radius:99px;background:var(--fjord);color:var(--natt);font-size:11px;font-weight:600;white-space:nowrap}
 
 /* ── Søk ──────────────────────────────────────────────────────────────── */
 .search-wrap{padding:0 12px 12px}
@@ -147,7 +189,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .composer{display:flex;align-items:center;gap:4px;height:38px;padding:0 4px;background:var(--skumring);border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--linje);margin-bottom:10px;transition:box-shadow .2s}
 .composer:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
 .field-in{flex:1;min-width:0;height:100%;background:none;border:none;padding:0 8px;font-size:13px}
-.date-in{height:28px;width:112px;flex-shrink:0;background:var(--is);border:none;border-radius:var(--r1);padding:0 6px;font-size:11px;color:var(--dis);color-scheme:dark;cursor:pointer}
+.date-in{height:28px;width:112px;flex-shrink:0;background:var(--is);border:none;border-radius:var(--r1);padding:0 6px;font-size:11px;color:var(--dis);cursor:pointer}
 .date-in.wide{width:150px}
 .date-in::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
 .empty{padding:12px 0 4px;color:var(--take);font-size:12px}
@@ -177,7 +219,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .add-tile:hover .app-ic{color:var(--sno)}
 .add-tile .app-label{color:var(--take)}
 .del-btn{position:absolute;top:2px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--is);color:var(--dis);display:none;place-items:center;box-shadow:0 0 0 2px var(--natt)}
-.del-btn:hover{background:var(--nype);color:#1b0b0b}
+.del-btn:hover{background:var(--nype);color:var(--natt)}
 .app-tile.custom:hover .del-btn{display:grid}
 
 /* ── Vær ──────────────────────────────────────────────────────────────── */
@@ -238,7 +280,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .filter-row{display:flex;gap:2px;margin-bottom:4px;padding:2px;background:var(--skumring);border-radius:9px;width:max-content}
 .flt{height:26px;padding:0 11px;border-radius:7px;font-size:12px;color:var(--dis);transition:background .2s,color .2s}
 .flt:hover{color:var(--sno)}
-.flt.active{background:var(--is);color:var(--sno);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.flt.active{background:var(--is);color:var(--sno);box-shadow:var(--sh-tab)}
 .todo-list{max-height:228px;overflow-y:auto}
 .todo-item .row-text{transition:color .3s}
 .todo-item.done .row-text{color:var(--take);text-decoration:line-through;text-decoration-color:var(--take)}
@@ -332,7 +374,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 
 /* ── Spotify ──────────────────────────────────────────────────────────── */
 .music-top{display:flex;align-items:center;gap:14px;margin:2px 0 14px}
-.album-art,.album-art-ph{width:64px;height:64px;border-radius:9px;flex-shrink:0;object-fit:cover;background:var(--skumring);box-shadow:0 8px 24px rgba(4,8,18,.5)}
+.album-art,.album-art-ph{width:64px;height:64px;border-radius:9px;flex-shrink:0;object-fit:cover;background:var(--skumring);box-shadow:var(--sh-art)}
 .album-art-ph{display:grid;place-items:center;color:var(--take)}
 .track-info{flex:1;min-width:0}
 .track-name{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -349,7 +391,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .ctrl:hover{background:var(--skumring);color:var(--sno)}
 .ctrl:active{transform:scale(.9)}
 .ctrl.play{width:46px;height:46px;background:var(--sno);color:var(--natt)}
-.ctrl.play:hover{background:#fff;color:var(--natt);transform:scale(1.04)}
+.ctrl.play:hover{background:var(--sno);filter:brightness(1.15);transform:scale(1.04)}
 .ctrl.play svg{width:18px;height:18px;fill:currentColor;stroke:none}
 .ctrl.lit{color:var(--accent)}
 .ctrl.lit::after{content:'';position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
@@ -384,9 +426,10 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
 .sp-login p{color:var(--dis);font-size:13px;max-width:220px}
 
 /* ── Innstillinger ────────────────────────────────────────────────────── */
-.scrim{position:fixed;inset:36px 0 0;background:rgba(6,10,18,.5);opacity:0;pointer-events:none;transition:opacity .3s;z-index:400}
+.scrim{position:fixed;inset:36px 0 0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s;z-index:400}
 .scrim.open{opacity:1;pointer-events:auto}
-.settings-panel{position:fixed;top:36px;right:0;bottom:0;width:272px;background:var(--skumring);z-index:500;padding:6px 16px 18px;overflow-y:auto;transform:translateX(100%);transition:transform .38s var(--ease);box-shadow:-20px 0 50px rgba(4,8,18,.45)}
+.settings-panel{position:fixed;top:36px;right:0;bottom:0;width:272px;background:var(--skumring);z-index:500;padding:6px 16px 18px;overflow-y:auto;transform:translateX(100%);transition:transform .38s var(--ease);box-shadow:var(--sh-panel)}
+.settings-panel:not(.open){box-shadow:none;visibility:hidden;transition:transform .38s var(--ease),visibility 0s .38s,box-shadow 0s .38s}
 .settings-panel.open{transform:none}
 .s-title{font-size:16px;font-weight:600;padding:10px 0 4px}
 .s-sect{font-size:12px;color:var(--take);margin:18px 0 4px}
@@ -401,6 +444,12 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
 .toggle-sw input:checked+.toggle-track{background:var(--accent);box-shadow:none}
 .toggle-sw input:checked+.toggle-track::after{transform:translateX(14px);background:var(--on-accent)}
 .toggle-sw input:focus-visible+.toggle-track{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;background:var(--is);border-radius:9px;margin-top:6px}
+:root[data-theme="light"] .seg{background:var(--skumring)}
+.seg button{height:30px;border-radius:7px;font-size:12px;color:var(--dis);transition:background .2s,color .2s}
+.seg button:hover{color:var(--sno)}
+.seg button.on{background:var(--natt);color:var(--sno);box-shadow:var(--sh-tab)}
+:root:not([data-theme="light"]) .seg button.on{background:var(--skumring)}
 .accent-grid{display:flex;gap:10px;margin-top:8px}
 .accent-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;position:relative;transition:transform .2s var(--spring)}
 .accent-dot:hover{transform:scale(1.1)}
@@ -409,7 +458,7 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
 .s-actions .btn{justify-content:flex-start;display:flex;align-items:center;gap:8px;border-radius:var(--r1);height:34px;padding:0 8px}
 
 /* ── Modal ────────────────────────────────────────────────────────────── */
-.overlay{position:fixed;inset:0;background:rgba(6,10,18,.66);display:flex;align-items:center;justify-content:center;z-index:1000;animation:fade .2s ease}
+.overlay{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:1000;animation:fade .2s ease}
 @keyframes fade{from{opacity:0}}
 .modal{background:var(--skumring);border-radius:14px;padding:18px;width:332px;animation:rise .35s var(--ease);box-shadow:0 30px 80px rgba(2,5,12,.6),inset 0 0 0 1px var(--linje2)}
 @keyframes rise{from{transform:translateY(12px) scale(.98);opacity:0}}
@@ -425,7 +474,7 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
 .modal-footer{display:flex;gap:6px;justify-content:flex-end;margin-top:16px}
 
 /* ── Toast ────────────────────────────────────────────────────────────── */
-.toast{position:fixed;bottom:16px;left:50%;transform:translate(-50%,16px);background:var(--sno);color:var(--natt);border-radius:99px;padding:8px 16px;font-size:12px;font-weight:500;z-index:2000;opacity:0;transition:opacity .2s,transform .4s var(--spring);pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px rgba(2,5,12,.5)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translate(-50%,16px);background:var(--sno);color:var(--natt);border-radius:99px;padding:8px 16px;font-size:12px;font-weight:500;z-index:2000;opacity:0;transition:opacity .2s,transform .4s var(--spring);pointer-events:none;white-space:nowrap;box-shadow:var(--sh-pop)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (prefers-reduced-motion:reduce){
@@ -702,6 +751,12 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
 <div class="scrim" id="scrim" onclick="toggleSettings()"></div>
 <aside class="settings-panel" id="settings-panel" aria-label="Innstillinger">
   <div class="s-title">Innstillinger</div>
+  <div class="s-sect">Tema</div>
+  <div class="seg" id="theme-seg" role="radiogroup" aria-label="Tema">
+    <button data-t="dark"   onclick="setTheme('dark')"   role="radio">Mørkt</button>
+    <button data-t="light"  onclick="setTheme('light')"  role="radio">Lyst</button>
+    <button data-t="system" onclick="setTheme('system')" role="radio" title="Følger lyst eller mørkt tema i Windows">Auto</button>
+  </div>
   <div class="s-sect">Visning</div>
   <div class="s-row"><div class="s-label">24-timersklokke</div>
     <label class="toggle-sw"><input type="checkbox" id="s-24h" checked onchange="saveSetting('clock24h',this.checked);updateClock()"><span class="toggle-track"></span></label></div>
@@ -857,8 +912,8 @@ function applySettings() {
   $('sys-chips').style.display = showSys ? '' : 'none';
   // Sound
   $('s-sound').checked = getSetting('pomoSound', true);
-  // Accent
-  setAccent(getSetting('accent', '#F2B45E'), false);
+  // Tema og aksent
+  applyTheme();
   // Section visibility
   SEC_META.forEach(({id}) => {
     if (getSetting('hide_sec_' + id, false)) {
@@ -907,12 +962,33 @@ function toggleSecVis(id, show) {
 function toggleSearchBar(show) { saveSetting('showSearch', show); $('search-wrap').style.display = show ? '' : 'none'; }
 function toggleSysInfo(show)   { saveSetting('showSysInfo', show); $('sys-chips').style.display = show ? '' : 'none'; }
 
+// Hver aksentfarge har en mørkere variant for lyst tema, så tekst i aksentfarge er lett å lese.
+const ACCENT_LIGHT = {'#F2B45E':'#B36A0E','#74D3A9':'#1C8558','#86B8FF':'#2D6BCB','#B79CF5':'#7650D2','#F07C7E':'#C2414A','#E9EDF4':'#141B2B'};
+const isLight = () => document.documentElement.dataset.theme === 'light';
+const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const pref = getSetting('theme', 'dark');
+  const t = pref === 'system' ? (darkMQ.matches ? 'dark' : 'light') : pref;
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('#theme-seg button').forEach(b => {
+    const on = b.dataset.t === pref; b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
+  });
+  setAccent(getSetting('accent', '#F2B45E'), false);
+}
+function setTheme(t) { saveSetting('theme', t); applyTheme(); }
+darkMQ.addEventListener('change', () => { if (getSetting('theme', 'dark') === 'system') applyTheme(); });
+
 // Gamle aksentfarger fra forrige design byttes til nærmeste nye.
 const OLD_ACCENTS = {'#1DB954':'#74D3A9','#3d8fd4':'#86B8FF','#8b5fe0':'#B79CF5','#d94f4f':'#F07C7E','#e8a820':'#F2B45E','#2ac4c4':'#74D3A9'};
 function setAccent(color, save = true) {
   color = OLD_ACCENTS[color] ?? color;
   if (save) saveSetting('accent', color);
-  document.documentElement.style.setProperty('--accent', color);
+  const light = isLight();
+  document.documentElement.style.setProperty('--accent', light ? (ACCENT_LIGHT[color] ?? color) : color);
+  document.documentElement.style.setProperty('--on-accent', light ? '#FFFFFF' : (color === '#E9EDF4' ? '#0E1421' : '#1A1206'));
+  document.querySelectorAll('.accent-dot').forEach(d => {
+    d.style.background = light ? ACCENT_LIGHT[d.dataset.c] : d.dataset.c;
+  });
   document.querySelectorAll('.accent-dot').forEach(d =>
     d.classList.toggle('active', d.dataset.c.toLowerCase() === color.toLowerCase())
   );
