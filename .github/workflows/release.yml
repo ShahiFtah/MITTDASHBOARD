@@ -1,0 +1,49 @@
+# Bygger Windows-installeren på GitHub, så du ikke trenger prosjektet på din egen PC.
+# Start den under Actions → «Bygg og publiser» → Run workflow.
+#  - publiser = nei: bygger bare en test-installer du kan laste ned under jobben (Artifacts).
+#  - publiser = ja:  lager en ny release med versjonen i package.json. Installerte apper oppdaterer seg selv.
+# Husk å øke "version" i package.json før hver nye release.
+
+name: Bygg og publiser
+
+on:
+  workflow_dispatch:
+    inputs:
+      publiser:
+        description: "Publiser som ny release (installerte apper oppdaterer seg)?"
+        type: choice
+        options: ["nei", "ja"]
+        default: "nei"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Bygg (uten å publisere)
+        if: ${{ inputs.publiser == 'nei' }}
+        run: npx electron-builder --win --publish never
+
+      - name: Bygg og publiser release
+        if: ${{ inputs.publiser == 'ja' }}
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Last opp installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mitt-Dashboard-installer
+          path: dist/*.exe
+          retention-days: 14
