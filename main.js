@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, shell, globalShortcut, Notification, powerM
 const { exec } = require('child_process');
 const os      = require('os');
 const path    = require('path');
+const crypto  = require('crypto');
 const express = require('express');
 const fetch   = require('node-fetch');
 const Store   = require('electron-store');
@@ -15,9 +16,11 @@ let mainWindow;
 let authServer;
 const AUTH_PORT = 8888;
 
+// Client ID er offentlig. Innloggingen bruker PKCE, så appen trenger ingen Client Secret:
+// en skrivebordsapp kan ikke holde på en hemmelighet, fordi alle som installerer den får hele koden.
 const SPOTIFY_CLIENT_ID     = '26fa4f783c97471b8201d539b5b0748d';
-const SPOTIFY_CLIENT_SECRET = 'f6588cd5d74e4f099d091445903c7d22';
 const SPOTIFY_REDIRECT      = `http://127.0.0.1:${AUTH_PORT}/callback`;
+const SPOTIFY_AUTH_METHOD   = 'pkce';
 const SPOTIFY_SCOPES = [
   'user-read-playback-state',
   'user-modify-playback-state',
@@ -112,12 +115,41 @@ app.on('window-all-closed', () => { authServer?.close(); app.quit(); });
 /* ═══════════════════════════════════════════════════════════════
    SPOTIFY AUTH SERVER
 ═══════════════════════════════════════════════════════════════ */
+// PKCE: én ny, tilfeldig kode per innlogging. Den holdes bare i minnet og sendes først
+// når innloggingen fullføres. Spotify får bare en SHA-256-hash av den i starten.
+let pendingAuth = null; // { verifier, state }
+
+const base64url = buf => buf.toString('base64url');
+const newCodeVerifier  = () => base64url(crypto.randomBytes(64));
+const codeChallengeFor = v  => base64url(crypto.createHash('sha256').update(v).digest());
+
+function clearSpotifyTokens() {
+  store.delete('spotify_access_token');
+  store.delete('spotify_refresh_token');
+  store.delete('spotify_expires_at');
+  store.delete('spotify_auth_method');
+}
+
+// Innlogginger fra før PKCE ble laget med Client Secret og kan ikke fornyes uten den.
+// Fjern dem, så viser appen «Logg inn»-knappen og du logger inn på nytt én gang.
+if (store.get('spotify_refresh_token') && store.get('spotify_auth_method') !== SPOTIFY_AUTH_METHOD) {
+  clearSpotifyTokens();
+}
+
 function startAuthServer() {
   const srv = express();
 
   srv.get('/callback', async (req, res) => {
-    const code = req.query.code;
+    const { code, state, error } = req.query;
+    const auth = pendingAuth;
+    pendingAuth = null; // hver kode kan bare brukes én gang
+
+    if (error) { res.send('Innloggingen ble avbrutt: ' + String(error)); return; }
     if (!code) { res.send('Feil: ingen kode.'); return; }
+    if (!auth || state !== auth.state) {
+      res.send('Feil: innloggingen stemmer ikke. Klikk «Logg inn» i dashboardet og prøv igjen.');
+      return;
+    }
 
     try {
       const tokenRes = await fetch('https://accounts.spotify.com/api/token', {
@@ -128,7 +160,7 @@ function startAuthServer() {
           code,
           redirect_uri:  SPOTIFY_REDIRECT,
           client_id:     SPOTIFY_CLIENT_ID,
-          client_secret: SPOTIFY_CLIENT_SECRET,
+          code_verifier: auth.verifier,
         }).toString(),
       });
       const data = await tokenRes.json();
@@ -137,6 +169,7 @@ function startAuthServer() {
         store.set('spotify_access_token',  data.access_token);
         store.set('spotify_refresh_token', data.refresh_token);
         store.set('spotify_expires_at',    Date.now() + data.expires_in * 1000);
+        store.set('spotify_auth_method',   SPOTIFY_AUTH_METHOD);
         mainWindow?.webContents.send('spotify-authed');
         res.send(`<html><body style="background:#080c10;color:#dde6ee;font-family:sans-serif;
           display:flex;align-items:center;justify-content:center;height:100vh;margin:0;
@@ -166,16 +199,18 @@ async function refreshSpotifyToken() {
         grant_type:    'refresh_token',
         refresh_token: rt,
         client_id:     SPOTIFY_CLIENT_ID,
-        client_secret: SPOTIFY_CLIENT_SECRET,
       }).toString(),
     });
     const data = await res.json();
     if (data.access_token) {
       store.set('spotify_access_token', data.access_token);
       store.set('spotify_expires_at',   Date.now() + data.expires_in * 1000);
+      // Med PKCE gir Spotify et nytt refresh token hver gang; det gamle slutter da å virke.
       if (data.refresh_token) store.set('spotify_refresh_token', data.refresh_token);
       return data.access_token;
     }
+    // Utløpt eller tilbakekalt innlogging: logg ut, så du får «Logg inn»-knappen ved neste start.
+    if (data.error === 'invalid_grant') clearSpotifyTokens();
   } catch {}
   return null;
 }
@@ -304,17 +339,24 @@ ipcMain.handle('notify', (_, { title, body }) => {
    IPC — SPOTIFY AUTH
 ═══════════════════════════════════════════════════════════════ */
 ipcMain.handle('spotify-login', () => {
-  const url =
-    `https://accounts.spotify.com/authorize?client_id=${SPOTIFY_CLIENT_ID}` +
-    `&response_type=code&redirect_uri=${encodeURIComponent(SPOTIFY_REDIRECT)}` +
-    `&scope=${encodeURIComponent(SPOTIFY_SCOPES)}`;
-  openBrowser(url);
+  const verifier = newCodeVerifier();
+  const state    = base64url(crypto.randomBytes(16));
+  pendingAuth = { verifier, state };
+
+  const params = new URLSearchParams({
+    client_id:             SPOTIFY_CLIENT_ID,
+    response_type:         'code',
+    redirect_uri:          SPOTIFY_REDIRECT,
+    scope:                 SPOTIFY_SCOPES,
+    code_challenge_method: 'S256',
+    code_challenge:        codeChallengeFor(verifier),
+    state,
+  });
+  openBrowser(`https://accounts.spotify.com/authorize?${params}`);
 });
 
 ipcMain.handle('spotify-logout', () => {
-  store.delete('spotify_access_token');
-  store.delete('spotify_refresh_token');
-  store.delete('spotify_expires_at');
+  clearSpotifyTokens();
   return true;
 });
 
