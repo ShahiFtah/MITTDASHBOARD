@@ -6,6 +6,8 @@
 ![Plattform](https://img.shields.io/badge/plattform-Windows-0078d4)
 ![Electron](https://img.shields.io/badge/Electron-41-47848f)
 
+<p align="center"><img src="docs/skjermbilde.png" alt="Mitt Dashboard i mørkt tema" width="380">&nbsp;&nbsp;<img src="docs/skjermbilde-lyst.png" alt="Mitt Dashboard i lyst tema" width="380"></p>
+
 ---
 
 ## Innhold
@@ -38,6 +40,7 @@ Dashboardet er delt i seksjoner som kan slås av og på og foldes sammen:
 | **Spotify** | Se hva som spilles, styr avspilling (play/pause, forrige/neste, volum, spoling, shuffle og repeat) og start spillelistene dine. |
 
 **I tillegg:**
+- 🌗 Mørkt, lyst eller automatisk tema som følger Windows
 - 🔎 Søkefelt for Google, DuckDuckGo eller YouTube
 - 🕐 Klokke og dato i tittelbjelken (12- eller 24-timers)
 - 📊 Systeminfo med CPU- og minnebruk

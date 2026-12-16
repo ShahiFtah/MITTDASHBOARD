@@ -52,11 +52,13 @@ function createWindow() {
       nodeIntegration:  false,
       sandbox:          true,
     },
-    backgroundColor: '#080c10',
+    backgroundColor: '#0E1421',
+    show:        false, // vises når siden er tegnet, så det ikke blinker
     titleBarStyle:   'hidden',
   });
 
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
+  mainWindow.once('ready-to-show', () => mainWindow.show());
 
   const saveBounds = () => {
     if (mainWindow && !mainWindow.isDestroyed())
