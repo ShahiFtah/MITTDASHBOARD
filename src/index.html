@@ -3,668 +3,748 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Dashboard</title>
+<title>Mitt dashboard</title>
 <style>
-/* ══ RESET & TOKENS ══════════════════════════════════════════════════════ */
+/* ══ Mitt dashboard — «Blåtime» ═══════════════════════════════════════════
+   Farger fra blåtimen i Oslo om vinteren: dyp kveldshimmel, kaldt snølys
+   og ett varmt lampelys som aksent. Skrift: Schibsted Grotesk (OFL).
+   Klokka øverst er det eneste store elementet; resten er rolig og tett.
+══════════════════════════════════════════════════════════════════════════ */
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:block;
+  src:url('fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:block;
+  src:url('fonts/schibsted-grotesk-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#080c10; --bg2:#0d1218; --bg3:#121a22; --bg4:#182230; --bg5:#1e2c3a;
-  --border:#1e2d3d; --border2:#263748; --border3:#2e4258;
-  --text:#dde6ee; --muted:#8fa8bc; --faint:#4a6275;
-  --green:#1DB954; --green2:#1ed760;
-  --blue:#3d8fd4; --red:#d94f4f; --yellow:#e8a820;
-  --orange:#d9763a; --purple:#8b5fe0; --cyan:#2ac4c4;
-  --accent:#1DB954;
-  --r:10px; --rs:7px; --rl:14px;
+  /* Himmel */
+  --natt:#0E1421;      /* bakgrunn */
+  --skumring:#151D2E;  /* felt og flater */
+  --is:#1D273B;        /* hover / hevet */
+  --linje:rgba(168,190,232,.09);
+  --linje2:rgba(168,190,232,.17);
+  /* Lys */
+  --sno:#E9EDF4;       /* tekst */
+  --dis:#9CA8BF;       /* dempet tekst  (7,3:1 mot --natt) */
+  --take:#717E97;      /* svak tekst    (4,5:1 mot --natt) */
+  /* Aksent og tilstander */
+  --accent:#F2B45E;    /* lampelys, kan byttes i innstillinger */
+  --on-accent:#1A1206;
+  --nype:#F07C7E;      /* haster / feil */
+  --mynte:#74D3A9;     /* ferdig / ok */
+  --fjord:#86B8FF;     /* info / pause */
+  --r1:7px; --r2:11px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.34,1.4,.64,1);
 }
-::-webkit-scrollbar{width:3px;height:3px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--border3);border-radius:2px}
-
-/* ── Layout shell ─────────────────────────────────────────────────────── */
 html,body{height:100%;overflow:hidden}
 body{
-  background:var(--bg);color:var(--text);
-  font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;
-  display:flex;flex-direction:column;user-select:none;
+  background:var(--natt);color:var(--sno);
+  font:400 13px/1.4 'Schibsted Grotesk','Segoe UI',system-ui,sans-serif;
+  font-feature-settings:'tnum' 0;
+  display:flex;flex-direction:column;user-select:none;-webkit-font-smoothing:antialiased;
 }
-.content{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border3) transparent;min-height:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r1)}
+input:not([type=range]):focus-visible,textarea:focus-visible{outline:none}
+::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.num{}  /* skriftens tabellsiffer gjør komma og kolon for brede; vanlige siffer ser bedre ut */
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--linje2);border-radius:8px;border:2px solid var(--natt)}
+.content{flex:1;overflow-y:auto;min-height:0;scroll-behavior:smooth}
 
-/* ── Titlebar ─────────────────────────────────────────────────────────── */
-.titlebar{
-  -webkit-app-region:drag;background:var(--bg2);border-bottom:1px solid var(--border);
-  height:42px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 12px;flex-shrink:0;position:relative;z-index:100;
-}
-.tb-left{display:flex;align-items:center;gap:8px}
-.status-dot{
-  width:7px;height:7px;border-radius:50%;background:var(--accent);
-  box-shadow:0 0 8px var(--accent);animation:pulse 2.5s ease-in-out infinite;flex-shrink:0;
-}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
-.app-title{font-size:10px;font-weight:700;color:var(--faint);letter-spacing:.18em;text-transform:uppercase}
-.sys-chips{display:flex;gap:4px;-webkit-app-region:no-drag}
-.chip{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--faint);font-variant-numeric:tabular-nums;transition:all .2s}
-.chip.warn{color:var(--yellow);border-color:rgba(232,168,32,.25)}
-.chip.crit{color:var(--red);border-color:rgba(217,79,79,.25)}
-.tb-right{display:flex;align-items:center;gap:10px;-webkit-app-region:no-drag}
-.clock-wrap{text-align:right;cursor:pointer}
-.clock{font-size:15px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.03em}
-.clock-date{font-size:10px;color:var(--faint);margin-top:1px}
-.tbtn-row{display:flex;gap:3px}
-.tbtn{width:24px;height:24px;border-radius:50%;border:none;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--muted);transition:all .15s}
-.tbtn:hover{background:var(--border2);color:var(--text)}
-.tbtn.close:hover{background:var(--red);color:#fff}
-.tbtn.min:hover{background:var(--yellow);color:#000}
-.tbtn.cfg{font-size:14px}
-.tbtn.cfg.active{background:var(--bg5);color:var(--accent)}
+/* ── Tittellinje ──────────────────────────────────────────────────────── */
+.titlebar{-webkit-app-region:drag;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 14px;position:relative;z-index:100}
+.brand{display:flex;align-items:center;gap:8px;color:var(--dis);font-size:12px;font-weight:500}
+.mark{position:relative;width:14px;height:14px}
+.mark svg{width:14px;height:14px;display:block}
+.status-dot{position:absolute;right:-2px;bottom:-1px;width:6px;height:6px;border-radius:50%;background:var(--take);box-shadow:0 0 0 2px var(--natt);transition:background .3s}
+.tbtn-row{display:flex;gap:2px;-webkit-app-region:no-drag}
+.tbtn{width:28px;height:26px;border-radius:var(--r1);display:grid;place-items:center;color:var(--take);transition:background .15s,color .15s}
+.tbtn:hover{background:var(--skumring);color:var(--sno)}
+.tbtn.close:hover{background:var(--nype);color:#1b0b0b}
+.tbtn.active{color:var(--accent);background:var(--skumring)}
 
-/* ── Offline banner ───────────────────────────────────────────────────── */
+/* ── Nå: klokke, dato, vær og maskin ──────────────────────────────────── */
+.now{padding:2px 16px 14px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 12px}
+.clock-wrap{cursor:pointer;-webkit-app-region:no-drag;justify-self:start}
+.clock{display:flex;align-items:baseline;font-size:52px;line-height:1;font-weight:600;letter-spacing:-.035em;color:var(--sno)}
+.clock .sep{padding:0 .03em 0 .05em;color:var(--take);font-weight:500;transform:translateY(-.07em)}
+.clock .sfx{font-size:14px;letter-spacing:0;color:var(--dis);margin-left:6px;font-weight:500}
+.odo{display:inline-block;height:1em;overflow:hidden;width:.58em;text-align:center}
+.odo-strip{display:flex;flex-direction:column;transition:transform .7s var(--ease);will-change:transform}
+.odo-strip span{height:1em;line-height:1}
+.clock-date{grid-column:1;font-size:13px;color:var(--dis);margin-top:6px}
+.clock-date b{color:var(--sno);font-weight:500}
+.now-side{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-bottom:2px}
+.now-wx{display:flex;align-items:center;gap:8px;color:var(--sno);text-align:right;padding:4px 6px;margin:-4px -6px;border-radius:var(--r1);transition:background .15s;-webkit-app-region:no-drag}
+.now-wx:hover{background:var(--skumring)}
+.now-wx svg{width:26px;height:26px}
+.now-wx-t{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.now-wx-p{font-size:11px;color:var(--take);margin-top:2px}
+.now-wx.empty{color:var(--take);font-size:12px}
+.sys-chips{display:flex;gap:12px}
+.chip{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:11px;color:var(--take)}
+.chip-v{color:var(--dis)}
+.chip-bar{width:42px;height:3px;border-radius:2px;background:var(--linje2);overflow:hidden}
+.chip-bar i{display:block;height:100%;width:0;background:var(--dis);border-radius:2px;transition:width .6s var(--ease),background .3s}
+.chip.warn .chip-v{color:var(--accent)}.chip.warn i{background:var(--accent)}
+.chip.crit .chip-v{color:var(--nype)}.chip.crit i{background:var(--nype)}
 
-/* ── Update banner ───────────────────────────────────────────────────── */
-.update-banner{background:rgba(61,143,212,.12);border-bottom:1px solid rgba(61,143,212,.25);padding:6px 14px;font-size:11px;color:var(--blue);display:none;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px}
-.update-banner.show{display:flex}
-.update-install-btn{padding:3px 10px;border-radius:20px;border:1px solid var(--blue);background:transparent;color:var(--blue);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;-webkit-app-region:no-drag}
-.update-install-btn:hover{background:var(--blue);color:#fff}
+/* ── Bannere ──────────────────────────────────────────────────────────── */
+.update-banner,.offline-banner{display:none;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 10px;padding:8px 10px 8px 12px;border-radius:var(--r2);font-size:12px}
+.update-banner{background:color-mix(in srgb,var(--fjord) 12%,transparent);color:var(--fjord)}
+.offline-banner{background:color-mix(in srgb,var(--nype) 12%,transparent);color:var(--nype)}
+.update-banner.show,.offline-banner.show{display:flex;animation:drop .35s var(--ease)}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.update-install-btn{padding:4px 10px;border-radius:99px;background:var(--fjord);color:#0b1526;font-size:11px;font-weight:600;white-space:nowrap}
 
-.offline-banner{background:rgba(217,79,79,.1);border-bottom:1px solid rgba(217,79,79,.2);padding:5px 14px;font-size:11px;color:var(--red);display:none;align-items:center;gap:6px;flex-shrink:0}
-.offline-banner.show{display:flex}
+/* ── Søk ──────────────────────────────────────────────────────────────── */
+.search-wrap{padding:0 12px 12px}
+.search-row{display:flex;align-items:center;gap:4px;height:38px;padding:0 4px 0 12px;background:var(--skumring);border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--linje);transition:box-shadow .2s}
+.search-row:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent)}
+.search-row>.i{color:var(--take)}
+.search-input{flex:1;min-width:0;height:100%;background:none;border:none;padding:0 6px;font-size:13px}
+.search-input::placeholder,.field-in::placeholder,.notes-area::placeholder{color:var(--take)}
+.se-cycle{height:28px;padding:0 9px;border-radius:var(--r1);font-size:11px;font-weight:500;color:var(--dis);background:var(--is);transition:background .15s,color .15s;white-space:nowrap}
+.se-cycle:hover{color:var(--sno);background:color-mix(in srgb,var(--is) 70%,var(--linje2))}
 
-/* ── Search bar ───────────────────────────────────────────────────────── */
-.search-wrap{padding:9px 13px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
-.search-row{display:flex;gap:6px;align-items:center}
-.search-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:7px 13px;color:var(--text);font-size:12px;outline:none;transition:all .15s;-webkit-app-region:no-drag}
-.search-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(61,143,212,.1)}
-.search-input::placeholder{color:var(--faint)}
-.se-btn{width:26px;height:26px;border-radius:50%;border:1px solid transparent;background:var(--bg3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;-webkit-app-region:no-drag}
-.se-btn:hover,.se-btn.active{border-color:var(--border2);background:var(--bg4)}
-.se-btn.active{border-color:var(--blue)}
-
-/* ── Sections ─────────────────────────────────────────────────────────── */
-.section{border-bottom:1px solid var(--border);padding:12px 13px}
-.section:last-child{border-bottom:none}
-.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.sec-header.toggle{cursor:pointer}
-.sec-header.toggle:hover .sec-label{color:var(--muted)}
-.sec-label{font-size:10px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.12em;display:flex;align-items:center;gap:6px;transition:color .15s;pointer-events:none}
-.sec-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
-.chevron{font-size:9px;color:var(--faint);transition:transform .22s;margin-left:2px}
+/* ── Seksjoner ────────────────────────────────────────────────────────── */
+.section{border-top:1px solid var(--linje);padding:4px 16px 14px}
+.sec-header{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.sec-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:40px;text-align:left;color:var(--sno)}
+.sec-label{font-size:14px;font-weight:600;letter-spacing:-.005em}
+.sec-meta{font-size:12px;color:var(--take)}
+.chevron{color:var(--take);transition:transform .3s var(--ease);margin-left:-2px}
 .chevron.open{transform:rotate(90deg)}
-.sec-actions{display:flex;gap:5px;align-items:center}
-.collapsible{overflow:hidden;transition:max-height .28s ease,opacity .22s ease}
-.collapsible.closed{max-height:0!important;opacity:0;pointer-events:none}
+.sec-toggle:hover .chevron{color:var(--sno)}
+.sec-actions{display:flex;gap:2px;align-items:center}
+.collapsible{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s var(--ease),opacity .25s}
+.collapsible>.inner{overflow:hidden;min-height:0}
+.collapsible.closed{grid-template-rows:0fr;opacity:0}
+.collapsible.closed>.inner{visibility:hidden;transition:visibility 0s .32s}
 
-/* ── Buttons ──────────────────────────────────────────────────────────── */
-.btn{padding:4px 11px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;-webkit-app-region:no-drag;white-space:nowrap}
-.btn:hover{border-color:var(--muted);color:var(--text)}
-.btn.green{border-color:var(--green);color:var(--green)}.btn.green:hover{background:var(--green);color:#000}
-.btn.red{border-color:var(--red);color:var(--red)}.btn.red:hover{background:var(--red);color:#fff}
-.btn.ghost{border-color:transparent;color:var(--faint);padding:3px 7px}.btn.ghost:hover{background:var(--bg3);color:var(--muted)}
-.btn.accent{border-color:var(--accent);color:var(--accent)}.btn.accent:hover{background:var(--accent);color:#000}
-.icon-btn{width:26px;height:26px;border-radius:var(--rs);border:none;background:var(--bg3);color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s;-webkit-app-region:no-drag}
-.icon-btn:hover{background:var(--bg4);color:var(--muted)}
+/* ── Knapper og felt ──────────────────────────────────────────────────── */
+.icon-btn{width:30px;height:30px;border-radius:var(--r1);display:grid;place-items:center;color:var(--take);flex-shrink:0;transition:background .15s,color .15s,transform .15s}
+.icon-btn:hover{background:var(--skumring);color:var(--sno)}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.solid{background:var(--is);color:var(--dis)}
+.icon-btn.solid:hover{color:var(--sno)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:500;color:var(--dis);white-space:nowrap;transition:background .15s,color .15s}
+.btn:hover{background:var(--skumring);color:var(--sno)}
+.btn.primary{background:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.quiet{color:var(--take);padding:0 8px}
+.btn.quiet:hover{color:var(--sno)}
+.btn.danger{color:var(--nype)}
+.btn.danger:hover{background:color-mix(in srgb,var(--nype) 14%,transparent)}
+.composer{display:flex;align-items:center;gap:4px;height:38px;padding:0 4px;background:var(--skumring);border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--linje);margin-bottom:10px;transition:box-shadow .2s}
+.composer:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+.field-in{flex:1;min-width:0;height:100%;background:none;border:none;padding:0 8px;font-size:13px}
+.date-in{height:28px;width:112px;flex-shrink:0;background:var(--is);border:none;border-radius:var(--r1);padding:0 6px;font-size:11px;color:var(--dis);color-scheme:dark;cursor:pointer}
+.date-in.wide{width:150px}
+.date-in::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+.empty{padding:12px 0 4px;color:var(--take);font-size:12px}
+.loading{padding:14px 0;color:var(--take);font-size:12px;display:flex;align-items:center;gap:8px}
+.spin{width:12px;height:12px;border-radius:50%;border:1.6px solid var(--linje2);border-top-color:var(--dis);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-/* ── Apps grid ────────────────────────────────────────────────────────── */
-.apps-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.app-tile{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:9px 4px 7px;text-align:center;cursor:pointer;transition:all .15s;-webkit-app-region:no-drag;position:relative}
-.app-tile:hover{background:var(--bg4);border-color:var(--border2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.app-tile:active{transform:translateY(0) scale(.96)}
-.app-tile img{width:28px;height:28px;display:block;margin:0 auto 4px;border-radius:6px}
-.app-emoji{font-size:22px;line-height:28px;margin-bottom:4px}
-.app-label{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.del-btn{position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:9px;cursor:pointer;display:none;align-items:center;justify-content:center;-webkit-app-region:no-drag}
-.app-tile.custom:hover .del-btn{display:flex}
-.add-tile{border:1px dashed var(--border);border-radius:var(--r);padding:9px 4px;text-align:center;cursor:pointer;transition:all .15s;-webkit-app-region:no-drag;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px}
-.add-tile:hover{border-color:var(--faint);background:var(--bg3)}
-.add-tile .plus{font-size:16px;color:var(--faint)}
-.add-tile p{font-size:9px;color:var(--faint);margin-top:2px}
+/* Rader: liste med hårlinjer, ikke kort */
+.row{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 4px 0 2px;border-top:1px solid var(--linje);position:relative}
+.row:first-child{border-top:none}
+.row .del{width:26px;height:26px;border-radius:var(--r1);display:grid;place-items:center;color:var(--take);opacity:0;transition:opacity .15s,background .15s,color .15s}
+.row:hover .del,.row:focus-within .del{opacity:1}
+.row .del:hover{color:var(--nype);background:color-mix(in srgb,var(--nype) 12%,transparent)}
+.row-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 
-/* ── Weather ──────────────────────────────────────────────────────────── */
-.wx-search{display:flex;gap:6px;margin-bottom:10px;position:relative}
-.wx-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:7px 10px;color:var(--text);font-size:12px;outline:none;transition:border-color .15s;-webkit-app-region:no-drag}
-.wx-input:focus{border-color:var(--blue)}
-.wx-input::placeholder{color:var(--faint)}
-.ac-box{position:absolute;top:calc(100% + 2px);left:0;right:36px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-.ac-item{padding:8px 10px;font-size:12px;cursor:pointer;color:var(--muted);transition:background .1s;-webkit-app-region:no-drag}
-.ac-item:hover{background:var(--bg3);color:var(--text)}
-.ac-item strong{color:var(--text)}
-.ac-item small{color:var(--faint);font-size:10px;margin-left:5px}
-.wx-now{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.wx-icon{font-size:42px;line-height:1;flex-shrink:0}
-.wx-temp{font-size:28px;font-weight:700;color:var(--text);line-height:1}
-.wx-desc{font-size:13px;color:var(--muted);margin-top:3px}
-.wx-feels{font-size:11px;color:var(--faint);margin-top:2px}
-.wx-loc{font-size:11px;color:var(--faint);margin-top:3px;display:flex;align-items:center;gap:4px}
-.wx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.wx-stat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:6px 8px}
-.wx-stat-lbl{font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
-.wx-stat-val{font-size:13px;font-weight:600;color:var(--text)}
-.wx-stat-unit{font-size:10px;color:var(--faint)}
-.uv-bar{height:4px;border-radius:2px;margin-top:4px;background:linear-gradient(to right,#4caf50,#ffeb3b,#ff9800,#f44336,#9c27b0)}
-.uv-dot{width:6px;height:6px;border-radius:50%;background:#fff;margin-top:-5px}
-.fc-row{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.fc-row::-webkit-scrollbar{display:none}
-.fc-day{flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:7px 8px;text-align:center;min-width:52px;cursor:default}
-.fc-day.today{border-color:var(--blue);background:rgba(61,143,212,.07)}
-.fc-lbl{font-size:9px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.fc-icon{font-size:16px;margin:4px 0}
-.fc-hi{font-size:12px;font-weight:700;color:var(--text)}
-.fc-lo{font-size:10px;color:var(--faint)}
-.fc-rain{font-size:9px;color:var(--blue);margin-top:2px}
-.sun-row{display:flex;gap:6px;margin-top:8px}
-.sun-item{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:6px 8px;display:flex;align-items:center;gap:6px}
-.sun-lbl{font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
-.sun-val{font-size:12px;font-weight:600;color:var(--text)}
-.wx-empty{text-align:center;padding:20px 0;color:var(--faint);font-size:12px}
-.wx-empty .big{font-size:28px;margin-bottom:7px}
-.wx-err{text-align:center;padding:14px 0;color:var(--red);font-size:12px}
-.wx-footer{font-size:10px;color:var(--faint);text-align:right;margin-top:5px}
+/* ── Snarveier ────────────────────────────────────────────────────────── */
+.apps-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px 4px;padding-top:2px}
+.app-tile,.add-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 6px;border-radius:var(--r2);cursor:pointer;position:relative;transition:background .15s}
+.app-tile:hover,.add-tile:hover{background:var(--skumring)}
+.app-tile:active{transform:scale(.96)}
+.app-ic{width:38px;height:38px;border-radius:11px;background:var(--is);display:grid;place-items:center;transition:transform .25s var(--spring)}
+.app-tile:hover .app-ic{transform:translateY(-2px)}
+.app-ic img{width:24px;height:24px;display:block}
+.app-emoji{font-size:20px;line-height:1}
+.app-label{font-size:11px;color:var(--dis);max-width:100%;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.add-tile .app-ic{background:none;box-shadow:inset 0 0 0 1px var(--linje2);color:var(--take)}
+.add-tile:hover .app-ic{color:var(--sno)}
+.add-tile .app-label{color:var(--take)}
+.del-btn{position:absolute;top:2px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--is);color:var(--dis);display:none;place-items:center;box-shadow:0 0 0 2px var(--natt)}
+.del-btn:hover{background:var(--nype);color:#1b0b0b}
+.app-tile.custom:hover .del-btn{display:grid}
 
-/* ── Todos ────────────────────────────────────────────────────────────── */
-.todo-input-row{display:flex;gap:5px;margin-bottom:8px;align-items:center}
-.todo-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:7px 10px;color:var(--text);font-size:12px;outline:none;transition:border-color .15s;-webkit-app-region:no-drag}
-.todo-input:focus{border-color:var(--accent)}
-.todo-input::placeholder{color:var(--faint)}
-.prio-sel{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--muted);font-size:11px;padding:5px 4px;outline:none;cursor:pointer;-webkit-app-region:no-drag;width:32px}
-.date-in{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:5px;color:var(--text);font-size:10px;outline:none;cursor:pointer;-webkit-app-region:no-drag;color-scheme:dark}
-.date-in:focus{border-color:var(--accent)}
-.filter-row{display:flex;gap:4px;margin-bottom:8px}
-.flt{padding:3px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--faint);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;-webkit-app-region:no-drag}
-.flt.active{border-color:var(--accent);color:var(--accent);background:rgba(29,185,84,.08)}
-.todo-progress{height:2px;background:var(--border);border-radius:1px;margin-bottom:8px;overflow:hidden}
-.todo-fill{height:100%;background:var(--accent);border-radius:1px;transition:width .4s ease}
-.todo-list{display:flex;flex-direction:column;gap:3px;max-height:200px;overflow-y:auto}
-.todo-item{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--border);transition:opacity .15s}
-.todo-item.done{opacity:.45}
-.todo-item.done .todo-text{text-decoration:line-through;color:var(--faint)}
-.todo-item.ph{border-left:2px solid var(--red)}
-.todo-item.pm{border-left:2px solid var(--yellow)}
-.todo-item.pl{border-left:2px solid var(--blue)}
-.todo-check{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--border2);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;-webkit-app-region:no-drag}
-.todo-check.on{background:var(--accent);border-color:var(--accent);color:#000;font-size:9px}
-.todo-text{flex:1;font-size:12px;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.todo-due{font-size:9px;color:var(--faint);flex-shrink:0}
-.todo-due.ov{color:var(--red)}
-.todo-del{width:16px;height:16px;border-radius:4px;border:none;background:transparent;color:var(--faint);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;-webkit-app-region:no-drag}
-.todo-item:hover .todo-del{opacity:1}
-.todo-del:hover{color:var(--red)}
-.todo-footer{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:10px;color:var(--faint)}
-.todo-empty{text-align:center;padding:14px 0;color:var(--faint);font-size:12px}
+/* ── Vær ──────────────────────────────────────────────────────────────── */
+.wx-search{position:relative}
+.ac-box{position:absolute;top:calc(100% - 6px);left:0;right:0;background:var(--is);border-radius:var(--r2);padding:4px;z-index:200;box-shadow:0 14px 40px rgba(4,8,18,.55),inset 0 0 0 1px var(--linje2);animation:drop .2s var(--ease)}
+.ac-item{padding:8px 10px;border-radius:var(--r1);cursor:pointer;font-size:13px;display:flex;align-items:baseline;gap:6px}
+.ac-item:hover{background:color-mix(in srgb,var(--sno) 7%,transparent)}
+.ac-item small{color:var(--take);font-size:11px}
+.wx-now{display:flex;align-items:center;gap:14px;padding:4px 0 14px}
+.wx-icon svg{width:52px;height:52px}
+.wx-temp{font-size:40px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.wx-desc{font-size:14px;font-weight:500;margin-bottom:2px}
+.wx-feels,.wx-loc{font-size:12px;color:var(--dis)}
+.wx-loc{color:var(--take);display:flex;align-items:center;gap:4px;margin-top:2px}
+.wx-loc svg{width:12px;height:12px}
+.wx-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:10px 0;border-top:1px solid var(--linje);border-bottom:1px solid var(--linje);margin-bottom:12px}
+.wx-stat{padding:0 8px;border-left:1px solid var(--linje)}
+.wx-stat:first-child{border-left:none;padding-left:0}
+.wx-stat-lbl{font-size:11px;color:var(--take);margin-bottom:2px;white-space:nowrap}
+.wx-stat-val{font-size:14px;font-weight:500;white-space:nowrap}
+.wx-stat-unit{font-size:11px;color:var(--take);font-weight:400}
+.uv-bar{position:relative;height:3px;border-radius:2px;margin-top:6px;background:linear-gradient(90deg,#74D3A9,#E8D36A,#F2B45E,#F07C7E,#B79CF5)}
+.uv-dot{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:var(--sno);transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--natt)}
+.fc-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.fc-day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 7px;border-radius:var(--r2)}
+.fc-day.today{background:var(--skumring)}
+.fc-lbl{font-size:11px;color:var(--dis);white-space:nowrap}
+.fc-day.today .fc-lbl{color:var(--sno);font-weight:600}
+.fc-icon svg{width:22px;height:22px}
+.fc-hi{font-size:13px;font-weight:600}
+.fc-lo{font-size:11px;color:var(--take);margin-top:-3px}
+.fc-rain{font-size:10px;color:var(--fjord);min-height:13px}
+.fc-rain.none{color:transparent}
+.wx-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--take)}
+.sun{display:flex;gap:12px}
+.sun span{display:flex;align-items:center;gap:5px}
+.sun svg{width:14px;height:14px;color:var(--accent)}
+.wx-err{padding:12px 0 4px;color:var(--nype);font-size:12px}
 
-/* ── Habits ───────────────────────────────────────────────────────────── */
-.habit-add-row{display:flex;gap:6px;margin-bottom:8px}
-.habit-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:7px 10px;color:var(--text);font-size:12px;outline:none;transition:border-color .15s;-webkit-app-region:no-drag}
-.habit-input:focus{border-color:var(--orange)}
-.habit-input::placeholder{color:var(--faint)}
-.habits-list{display:flex;flex-direction:column;gap:5px}
-.habit-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--border)}
-.habit-name{flex:1;font-size:12px;color:var(--text)}
-.habit-streak{font-size:10px;color:var(--orange);font-weight:600;flex-shrink:0}
-.habit-days{display:flex;gap:3px}
-.hday{width:18px;height:18px;border-radius:4px;background:var(--border);cursor:pointer;transition:all .12s;-webkit-app-region:no-drag;display:flex;align-items:center;justify-content:center;font-size:8px}
-.hday.done{background:var(--accent);color:#000}
-.hday.today{box-shadow:0 0 0 1px var(--accent)}
-.habit-del{width:16px;height:16px;border-radius:4px;border:none;background:transparent;color:var(--faint);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;-webkit-app-region:no-drag}
-.habit-item:hover .habit-del{opacity:1}
-.habit-del:hover{color:var(--red)}
-.habits-empty{text-align:center;padding:12px 0;color:var(--faint);font-size:12px}
+/* Værsymboler: tegnet her, ikke emoji, så de ser like ut på alle maskiner */
+.wsun{stroke:var(--accent)}
+.wcloud{stroke:var(--sno);fill:var(--natt)}
+.wcloud.dim{stroke:var(--dis)}
+.wdrop{stroke:var(--fjord)}
+.wflake{stroke:var(--sno)}
+.wbolt{stroke:var(--accent);fill:var(--accent)}
+.wfog{stroke:var(--dis)}
 
-/* ── Countdowns ───────────────────────────────────────────────────────── */
-.cd-add-row{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
-.cd-name-in{flex:1;min-width:90px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:6px 9px;color:var(--text);font-size:12px;outline:none;-webkit-app-region:no-drag}
-.cd-name-in:focus{border-color:var(--yellow)}
-.cd-name-in::placeholder{color:var(--faint)}
-.cd-date-in{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:6px 7px;color:var(--text);font-size:11px;outline:none;cursor:pointer;-webkit-app-region:no-drag;color-scheme:dark}
-.cd-date-in:focus{border-color:var(--yellow)}
-.cd-list{display:flex;flex-direction:column;gap:5px}
-.cd-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--border)}
-.cd-name{font-size:12px;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cd-time{font-size:11px;font-weight:600;color:var(--yellow);font-variant-numeric:tabular-nums;flex-shrink:0}
-.cd-time.soon{color:var(--red)}
-.cd-time.past{color:var(--faint)}
-.cd-del{width:16px;height:16px;border-radius:4px;border:none;background:transparent;color:var(--faint);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;-webkit-app-region:no-drag}
-.cd-item:hover .cd-del{opacity:1}
-.cd-del:hover{color:var(--red)}
-.cd-empty{text-align:center;padding:12px 0;color:var(--faint);font-size:12px}
+/* ── Gjøremål ─────────────────────────────────────────────────────────── */
+.prio-btn{height:28px;padding:0 8px;border-radius:var(--r1);display:flex;align-items:center;gap:5px;color:var(--take);font-size:11px;font-weight:500;flex-shrink:0;transition:background .15s,color .15s}
+#todo-prio-lbl:empty{display:none}
+.prio-btn:hover{background:var(--is);color:var(--sno)}
+.prio-btn[data-p="h"]{color:var(--nype)}
+.prio-btn[data-p="m"]{color:var(--accent)}
+.prio-btn[data-p="l"]{color:var(--fjord)}
+.todo-progress{height:3px;border-radius:2px;background:var(--linje);overflow:hidden;margin:2px 0 10px}
+.todo-fill{height:100%;background:var(--mynte);border-radius:2px;transition:width .6s var(--ease)}
+.filter-row{display:flex;gap:2px;margin-bottom:4px;padding:2px;background:var(--skumring);border-radius:9px;width:max-content}
+.flt{height:26px;padding:0 11px;border-radius:7px;font-size:12px;color:var(--dis);transition:background .2s,color .2s}
+.flt:hover{color:var(--sno)}
+.flt.active{background:var(--is);color:var(--sno);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.todo-list{max-height:228px;overflow-y:auto}
+.todo-item .row-text{transition:color .3s}
+.todo-item.done .row-text{color:var(--take);text-decoration:line-through;text-decoration-color:var(--take)}
+.todo-check{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;box-shadow:inset 0 0 0 1.6px var(--linje2);transition:box-shadow .2s,background .25s var(--ease)}
+.todo-check:hover{box-shadow:inset 0 0 0 1.6px var(--dis)}
+.todo-check svg{width:12px;height:12px;stroke:var(--natt);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14}
+.todo-check.on{background:var(--mynte);box-shadow:none}
+.todo-check.on svg{stroke-dashoffset:0}
+.todo-item.just .todo-check.on{animation:pop .35s var(--spring)}
+.todo-item.just .todo-check.on svg{transition:stroke-dashoffset .3s .08s var(--ease)}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+.todo-item.ph .todo-check{box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--nype) 70%,transparent)}
+.todo-item.pm .todo-check{box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--accent) 70%,transparent)}
+.todo-item.pl .todo-check{box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--fjord) 70%,transparent)}
+.todo-item.done .todo-check{box-shadow:none}
+.todo-due{font-size:11px;color:var(--take);flex-shrink:0}
+.todo-due.ov{color:var(--nype)}
+.todo-footer{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--take);min-height:28px}
 
-/* ── Notes ────────────────────────────────────────────────────────────── */
-.notes-toolbar{display:flex;gap:4px;margin-bottom:6px;align-items:center}
-.fmt-btn{padding:3px 7px;border-radius:5px;border:1px solid transparent;background:transparent;color:var(--faint);font-size:11px;font-weight:600;cursor:pointer;transition:all .12s;-webkit-app-region:no-drag}
-.fmt-btn:hover{background:var(--bg3);color:var(--muted)}
-.notes-area{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:9px 10px;color:var(--text);font-size:12px;outline:none;resize:none;line-height:1.65;font-family:inherit;transition:border-color .15s;-webkit-app-region:no-drag;min-height:90px;max-height:150px}
-.notes-area:focus{border-color:var(--accent)}
-.notes-area::placeholder{color:var(--faint)}
-.notes-footer{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:10px;color:var(--faint)}
+/* ── Vaner ────────────────────────────────────────────────────────────── */
+.habit-head{display:flex;justify-content:flex-end;gap:4px;padding:0 40px 2px 0}
+.habit-head span{width:20px;text-align:center;font-size:10px;color:var(--take)}
+.habit-head span.t{color:var(--sno);font-weight:600}
+.habit-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.habit-streak{font-size:11px;color:var(--take);flex-shrink:0;width:52px;text-align:right}
+.habit-streak.hot{color:var(--accent)}
+.habit-days{display:flex;gap:4px}
+.hday{width:20px;height:20px;border-radius:6px;background:var(--skumring);box-shadow:inset 0 0 0 1px var(--linje);transition:background .2s,box-shadow .2s,transform .2s var(--spring)}
+.hday:hover{box-shadow:inset 0 0 0 1px var(--linje2)}
+.hday.done{background:var(--accent);box-shadow:none}
+.hday.today{box-shadow:inset 0 0 0 1.5px var(--dis)}
+.hday.today.done{box-shadow:none}
+.hday.just{animation:pop .35s var(--spring)}
 
-/* ── Pomodoro ─────────────────────────────────────────────────────────── */
-.pomo-wrap{display:flex;flex-direction:column;align-items:center;gap:11px}
-.pomo-display{position:relative;width:96px;height:96px}
-.pomo-svg{width:96px;height:96px;transform:rotate(-90deg)}
-.pomo-ring-bg{fill:none;stroke:var(--border2);stroke-width:5}
-.pomo-ring{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-dasharray:276;stroke-dashoffset:0;transition:stroke-dashoffset .5s linear,stroke .3s}
+/* ── Nedtellinger ─────────────────────────────────────────────────────── */
+.cd-time{font-size:13px;font-weight:500;flex-shrink:0}
+.cd-time.soon{color:var(--accent)}
+.cd-time.past{color:var(--take);font-weight:400}
+
+/* ── Notater ──────────────────────────────────────────────────────────── */
+.notes-box{background:var(--skumring);border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--linje);transition:box-shadow .2s}
+.notes-box:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+.notes-toolbar{display:flex;gap:2px;align-items:center;padding:4px 4px 0}
+.fmt-btn{height:26px;min-width:28px;padding:0 6px;border-radius:var(--r1);color:var(--take);font-size:12px;transition:background .15s,color .15s}
+.fmt-btn:hover{background:var(--is);color:var(--sno)}
+.notes-area{display:block;width:100%;background:none;border:none;padding:6px 12px 12px;font-size:13px;line-height:1.6;resize:none;min-height:96px;max-height:180px;user-select:text}
+.notes-footer{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--take)}
+#notes-saved{color:var(--mynte);transition:opacity .3s}
+
+/* ── Fokustimer ───────────────────────────────────────────────────────── */
+.pomo-wrap{display:grid;grid-template-columns:132px 1fr;gap:6px 18px;align-items:center;padding-top:2px}
+.pomo-display{position:relative;width:132px;height:132px;grid-row:span 2}
+.pomo-svg{width:132px;height:132px;transform:rotate(-90deg)}
+.pomo-ring-bg{fill:none;stroke:var(--skumring);stroke-width:5}
+.pomo-ring{fill:none;stroke:var(--nype);stroke-width:5;stroke-linecap:round;stroke-dasharray:276.46;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .4s}
 .pomo-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.pomo-digits{font-size:21px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
-.pomo-phase{font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
-.pomo-controls{display:flex;gap:7px}
-.pomo-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;-webkit-app-region:no-drag}
-.pomo-btn.primary{border-color:var(--accent);color:var(--accent)}.pomo-btn.primary:hover{background:var(--accent);color:#000}
-.pomo-btn:hover{border-color:var(--muted);color:var(--text)}
-.pomo-sessions{font-size:11px;color:var(--faint);text-align:center}
-.pomo-dots{display:flex;gap:5px;justify-content:center;margin-top:4px}
-.pomo-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);transition:background .3s}
-.pomo-dot.done{background:var(--accent)}
-.pomo-dot.active{background:var(--red);box-shadow:0 0 5px var(--red)}
-.pomo-today{font-size:10px;color:var(--faint);text-align:center}
-.pomo-today b{color:var(--green)}
-.pomo-config{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
-.pcfg{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--faint)}
-.pcfg input{width:40px;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:3px 5px;color:var(--text);font-size:11px;text-align:center;outline:none;-webkit-app-region:no-drag}
-.pcfg input:focus{border-color:var(--accent)}
+.pomo-digits{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.pomo-phase{font-size:12px;color:var(--dis);margin-top:4px}
+.pomo-info{display:flex;flex-direction:column;gap:8px}
+.pomo-sessions{font-size:13px;font-weight:500}
+.pomo-dots{display:flex;gap:5px}
+.pomo-dot{width:16px;height:4px;border-radius:2px;background:var(--skumring);box-shadow:inset 0 0 0 1px var(--linje2);transition:background .3s}
+.pomo-dot.done{background:var(--mynte);box-shadow:none}
+.pomo-dot.active{background:var(--nype);box-shadow:none;animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45}}
+.pomo-today{font-size:12px;color:var(--take)}
+.pomo-today b{color:var(--sno);font-weight:500}
+.pomo-controls{display:flex;gap:4px;align-self:start}
+.pomo-btn{white-space:nowrap;height:32px;padding:0 13px;border-radius:99px;font-size:12px;font-weight:500;color:var(--dis);background:var(--skumring);transition:background .15s,color .15s,transform .15s}
+.pomo-btn:hover{color:var(--sno);background:var(--is)}
+.pomo-btn:active{transform:scale(.96)}
+.pomo-btn.primary{background:var(--accent);color:var(--on-accent);font-weight:600;min-width:84px}
+.pomo-btn.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.pomo-config{grid-column:1 / -1;display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--linje)}
+.pcfg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--take)}
+.pcfg input{width:42px;height:26px;background:var(--skumring);border:none;border-radius:var(--r1);text-align:center;font-size:12px;box-shadow:inset 0 0 0 1px var(--linje);user-select:text}
+.pcfg input:focus{box-shadow:inset 0 0 0 1px var(--accent)}
+.pcfg input::-webkit-inner-spin-button,.pcfg input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 
-/* ── Clipboard ────────────────────────────────────────────────────────── */
-.clip-add-row{display:flex;gap:6px;margin-bottom:8px}
-.clip-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:7px 10px;color:var(--text);font-size:12px;outline:none;transition:border-color .15s;-webkit-app-region:no-drag}
-.clip-input:focus{border-color:var(--cyan)}
-.clip-input::placeholder{color:var(--faint)}
-.clip-list{display:flex;flex-direction:column;gap:3px;max-height:180px;overflow-y:auto}
-.clip-item{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:all .15s;-webkit-app-region:no-drag}
-.clip-item:hover{background:var(--bg4);border-color:var(--border2)}
-.clip-item.copied{border-color:var(--accent);background:rgba(29,185,84,.05)}
-.clip-text{flex:1;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.clip-time{font-size:9px;color:var(--faint);flex-shrink:0}
-.clip-ic{font-size:11px;color:var(--faint);opacity:0;transition:opacity .15s;flex-shrink:0}
+/* ── Utklippstavle ────────────────────────────────────────────────────── */
+.clip-list{max-height:200px;overflow-y:auto}
+.clip-item{cursor:pointer;border-radius:0;transition:background .15s}
+.clip-item:hover{background:color-mix(in srgb,var(--skumring) 70%,transparent)}
+.clip-item .row-text{color:var(--dis);font-size:12px}
+.clip-item:hover .row-text{color:var(--sno)}
+.clip-time{font-size:11px;color:var(--take);flex-shrink:0}
+.clip-ic{color:var(--take);opacity:0;transition:opacity .15s}
 .clip-item:hover .clip-ic{opacity:1}
-.clip-empty{text-align:center;padding:14px 0;color:var(--faint);font-size:12px}
+.clip-item.copied .clip-ic{opacity:1;color:var(--mynte)}
+.clip-item.copied .row-text{color:var(--mynte)}
 
 /* ── Spotify ──────────────────────────────────────────────────────────── */
-.sp-empty{text-align:center;padding:16px 0;color:var(--faint);font-size:12px}
-.music-top{display:flex;align-items:center;gap:11px;margin-bottom:10px}
-.album-art{width:50px;height:50px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--border);flex-shrink:0;object-fit:cover}
-.album-art-ph{width:50px;height:50px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:20px}
+.music-top{display:flex;align-items:center;gap:14px;margin:2px 0 14px}
+.album-art,.album-art-ph{width:64px;height:64px;border-radius:9px;flex-shrink:0;object-fit:cover;background:var(--skumring);box-shadow:0 8px 24px rgba(4,8,18,.5)}
+.album-art-ph{display:grid;place-items:center;color:var(--take)}
 .track-info{flex:1;min-width:0}
-.track-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track-artist{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:4px;color:var(--accent)}
+.track-name{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-artist{font-size:13px;color:var(--dis);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--take);margin-top:6px}
+.badge:not(.paused){color:var(--accent)}
 .bars{display:inline-flex;gap:2px;align-items:flex-end;height:10px}
-.bars span{display:block;width:2px;background:var(--accent);border-radius:1px;animation:bars .8s ease-in-out infinite}
-.bars span:nth-child(1){height:4px}.bars span:nth-child(2){height:8px;animation-delay:.15s}.bars span:nth-child(3){height:5px;animation-delay:.3s}
-@keyframes bars{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
-.paused .bars span{animation-play-state:paused}
+.bars span{width:2px;height:10px;background:currentColor;border-radius:1px;transform-origin:bottom;animation:bars .9s ease-in-out infinite}
+.bars span:nth-child(2){animation-delay:.2s}.bars span:nth-child(3){animation-delay:.4s}
+@keyframes bars{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.paused .bars span{animation:none;transform:scaleY(.3)}
+.sp-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.ctrl{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--dis);transition:background .15s,color .15s,transform .15s}
+.ctrl:hover{background:var(--skumring);color:var(--sno)}
+.ctrl:active{transform:scale(.9)}
+.ctrl.play{width:46px;height:46px;background:var(--sno);color:var(--natt)}
+.ctrl.play:hover{background:#fff;color:var(--natt);transform:scale(1.04)}
+.ctrl.play svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.ctrl.lit{color:var(--accent)}
+.ctrl.lit::after{content:'';position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+.prog-bar{height:14px;display:flex;align-items:center;cursor:pointer}
+.prog-track{width:100%;height:4px;border-radius:2px;background:var(--skumring);overflow:hidden;transition:height .15s}
+.prog-bar:hover .prog-track{height:6px}
+.prog-fill{height:100%;background:var(--dis);border-radius:2px;transition:width .5s linear;width:0%}
+.prog-bar:hover .prog-fill{background:var(--accent)}
+.prog-times{display:flex;justify-content:space-between;font-size:11px;color:var(--take);margin-top:2px}
+.vol-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.vol-ic{color:var(--take);width:26px;height:26px;border-radius:var(--r1);display:grid;place-items:center}
+.vol-ic:hover{color:var(--sno);background:var(--skumring)}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--dis) var(--v,50%),var(--skumring) var(--v,50%));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--sno);box-shadow:0 0 0 3px var(--natt);transition:transform .15s}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
+.vol-pct{font-size:11px;color:var(--take);width:30px;text-align:right}
+.pl-toggle-row{display:flex;justify-content:center;margin-top:10px}
+.pl-section{margin-top:8px}
+.pl-title{font-size:12px;color:var(--take);margin:4px 0 4px 2px}
+.pl-list{max-height:200px;overflow-y:auto}
+.pl-item{cursor:pointer;gap:10px}
+.pl-item:hover{background:color-mix(in srgb,var(--skumring) 70%,transparent)}
+.pl-thumb,.pl-thumb-ph{width:30px;height:30px;border-radius:5px;object-fit:cover;flex-shrink:0;background:var(--skumring)}
+.pl-thumb-ph{display:grid;place-items:center;color:var(--take)}
+.pl-count{font-size:11px;color:var(--take)}
+.pl-play{width:26px;height:26px;border-radius:50%;background:var(--sno);color:var(--natt);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .15s,transform .2s var(--spring)}
+.pl-play svg{width:11px;height:11px;fill:currentColor;stroke:none}
+.pl-item:hover .pl-play{opacity:1;transform:scale(1)}
+.dev-warn{margin:6px 0;padding:10px 12px;border-radius:var(--r2);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:12px;line-height:1.5}
+.dev-warn strong{display:block;font-weight:600}
+.sp-login{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 2px}
+.sp-login p{color:var(--dis);font-size:13px;max-width:220px}
 
-/* Controls — 5 buttons: shuffle | prev | play | next | repeat */
-.sp-controls{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:9px}
-.ctrl{width:32px;height:32px;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;-webkit-app-region:no-drag}
-.ctrl:hover{background:var(--bg4);color:var(--text);transform:scale(1.08)}
-.ctrl:active{transform:scale(.93)}
-.ctrl.play{width:40px;height:40px;background:var(--accent);border-color:var(--accent);color:#000;font-size:15px;box-shadow:0 0 14px rgba(29,185,84,.28)}
-.ctrl.play:hover{background:var(--green2)}
-/* lit = shuffle/repeat active state */
-.ctrl.lit{color:var(--accent);border-color:rgba(29,185,84,.4);background:rgba(29,185,84,.08)}
-
-.prog-wrap{margin-bottom:4px}
-.prog-bar{width:100%;height:4px;background:var(--bg3);border-radius:2px;cursor:pointer;position:relative;margin-bottom:4px;-webkit-app-region:no-drag}
-.prog-bar:hover .prog-fill{filter:brightness(1.2)}
-.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .5s linear;width:0%;position:relative}
-.prog-fill::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s}
-.prog-bar:hover .prog-fill::after{opacity:1}
-.prog-times{display:flex;justify-content:space-between;font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
-.vol-row{display:flex;align-items:center;gap:6px;margin-top:8px}
-.vol-ic{color:var(--faint);font-size:13px;cursor:pointer;-webkit-app-region:no-drag}
-.vol-ic:hover{color:var(--muted)}
-input[type=range]{flex:1;-webkit-appearance:none;height:3px;border-radius:2px;background:var(--border2);outline:none;cursor:pointer;-webkit-app-region:no-drag}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--muted);cursor:pointer;transition:all .1s}
-input[type=range]:hover::-webkit-slider-thumb{background:var(--text);transform:scale(1.2)}
-.vol-pct{font-size:10px;color:var(--faint);width:24px;text-align:right;font-variant-numeric:tabular-nums}
-/* Playlist toggle — always visible below controls */
-.pl-toggle-row{text-align:center;margin-top:8px}
-.pl-section{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
-.pl-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.pl-title{font-size:10px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
-.pl-list{display:flex;flex-direction:column;gap:2px;max-height:160px;overflow-y:auto}
-.pl-item{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:var(--rs);cursor:pointer;transition:background .12s;-webkit-app-region:no-drag}
-.pl-item:hover{background:var(--bg3)}
-.pl-thumb{width:26px;height:26px;border-radius:4px;object-fit:cover}
-.pl-thumb-ph{width:26px;height:26px;border-radius:4px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--faint)}
-.pl-name{flex:1;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl-count{font-size:10px;color:var(--faint)}
-.pl-play{width:19px;height:19px;border-radius:50%;border:none;background:var(--accent);color:#000;font-size:8px;cursor:pointer;display:none;align-items:center;justify-content:center;-webkit-app-region:no-drag}
-.pl-item:hover .pl-play{display:flex}
-.dev-warn{background:rgba(232,168,32,.07);border:1px solid rgba(232,168,32,.2);border-radius:var(--rs);padding:7px 10px;margin-top:7px;font-size:11px;color:var(--yellow);line-height:1.5}
-.dev-warn strong{display:block;margin-bottom:2px}
-
-/* ── Settings panel ───────────────────────────────────────────────────── */
-.settings-panel{position:fixed;top:42px;right:0;bottom:0;width:230px;background:var(--bg2);border-left:1px solid var(--border);z-index:500;padding:14px;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease}
-.settings-panel.open{transform:translateX(0)}
-.s-title{font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px}
-.s-sect{font-size:10px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.1em;margin:12px 0 6px}
-.s-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
-.s-row:last-of-type{border-bottom:none}
-.s-label{font-size:12px;color:var(--text)}
-.s-sub{font-size:10px;color:var(--faint);margin-top:1px}
-.toggle-sw{position:relative;width:34px;height:18px;flex-shrink:0}
+/* ── Innstillinger ────────────────────────────────────────────────────── */
+.scrim{position:fixed;inset:36px 0 0;background:rgba(6,10,18,.5);opacity:0;pointer-events:none;transition:opacity .3s;z-index:400}
+.scrim.open{opacity:1;pointer-events:auto}
+.settings-panel{position:fixed;top:36px;right:0;bottom:0;width:272px;background:var(--skumring);z-index:500;padding:6px 16px 18px;overflow-y:auto;transform:translateX(100%);transition:transform .38s var(--ease);box-shadow:-20px 0 50px rgba(4,8,18,.45)}
+.settings-panel.open{transform:none}
+.s-title{font-size:16px;font-weight:600;padding:10px 0 4px}
+.s-sect{font-size:12px;color:var(--take);margin:18px 0 4px}
+.s-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;border-top:1px solid var(--linje)}
+.s-sect+.s-row,.s-sect+div>.s-row:first-child{border-top:none}
+.s-label{font-size:13px}
+.s-sub{font-size:11px;color:var(--take);margin-top:1px}
+.toggle-sw{position:relative;width:34px;height:20px;flex-shrink:0}
 .toggle-sw input{opacity:0;width:0;height:0;position:absolute}
-.toggle-track{position:absolute;inset:0;background:var(--border2);border-radius:9px;cursor:pointer;transition:background .2s}
-.toggle-track::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
-.toggle-sw input:checked+.toggle-track{background:var(--accent)}
-.toggle-sw input:checked+.toggle-track::after{transform:translateX(16px)}
-.accent-grid{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.accent-dot{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;-webkit-app-region:no-drag}
-.accent-dot:hover,.accent-dot.active{border-color:#fff;transform:scale(1.15)}
+.toggle-track{position:absolute;inset:0;background:var(--is);border-radius:10px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--linje2);transition:background .25s}
+.toggle-track::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--dis);transition:transform .3s var(--spring),background .25s}
+.toggle-sw input:checked+.toggle-track{background:var(--accent);box-shadow:none}
+.toggle-sw input:checked+.toggle-track::after{transform:translateX(14px);background:var(--on-accent)}
+.toggle-sw input:focus-visible+.toggle-track{outline:2px solid var(--accent);outline-offset:2px}
+.accent-grid{display:flex;gap:10px;margin-top:8px}
+.accent-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;position:relative;transition:transform .2s var(--spring)}
+.accent-dot:hover{transform:scale(1.1)}
+.accent-dot.active::after{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--sno)}
+.s-actions{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.s-actions .btn{justify-content:flex-start;display:flex;align-items:center;gap:8px;border-radius:var(--r1);height:34px;padding:0 8px}
 
 /* ── Modal ────────────────────────────────────────────────────────────── */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:1000;-webkit-app-region:no-drag;animation:fadeIn .15s ease}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:18px;width:310px;animation:slideUp .2s ease;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-@keyframes slideUp{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
-.modal-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:13px}
-.field{margin-bottom:10px}
-.field label{display:block;font-size:10px;color:var(--faint);margin-bottom:4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.field input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:7px 9px;color:var(--text);font-size:12px;outline:none;transition:border-color .15s}
-.field input:focus{border-color:var(--accent)}
-.field input::placeholder{color:var(--faint)}
-.emoji-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px;max-height:120px;overflow-y:auto}
-.emo{width:32px;height:32px;border-radius:6px;border:2px solid transparent;background:var(--bg3);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;-webkit-app-region:no-drag}
-.emo:hover{background:var(--bg4)}
-.emo.sel{border-color:var(--accent);background:rgba(29,185,84,.1)}
-.modal-footer{display:flex;gap:6px;justify-content:flex-end;margin-top:13px}
+.overlay{position:fixed;inset:0;background:rgba(6,10,18,.66);display:flex;align-items:center;justify-content:center;z-index:1000;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}}
+.modal{background:var(--skumring);border-radius:14px;padding:18px;width:332px;animation:rise .35s var(--ease);box-shadow:0 30px 80px rgba(2,5,12,.6),inset 0 0 0 1px var(--linje2)}
+@keyframes rise{from{transform:translateY(12px) scale(.98);opacity:0}}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--dis);margin-bottom:5px}
+.field input{width:100%;height:36px;background:var(--natt);border:none;border-radius:var(--r1);padding:0 10px;font-size:13px;box-shadow:inset 0 0 0 1px var(--linje2);user-select:text}
+.field input:focus{box-shadow:inset 0 0 0 1px var(--accent)}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:118px;overflow-y:auto}
+.emo{height:34px;border-radius:var(--r1);font-size:17px;display:grid;place-items:center;transition:background .12s}
+.emo:hover{background:var(--is)}
+.emo.sel{background:var(--is);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.modal-footer{display:flex;gap:6px;justify-content:flex-end;margin-top:16px}
 
 /* ── Toast ────────────────────────────────────────────────────────────── */
-.toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--bg4);border:1px solid var(--border2);border-radius:20px;padding:7px 14px;font-size:11px;color:var(--text);z-index:2000;opacity:0;transition:all .2s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4)}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translate(-50%,16px);background:var(--sno);color:var(--natt);border-radius:99px;padding:8px 16px;font-size:12px;font-weight:500;z-index:2000;opacity:0;transition:opacity .2s,transform .4s var(--spring);pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px rgba(2,5,12,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ── Misc ─────────────────────────────────────────────────────────────── */
-.spin{display:inline-block;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.loading{text-align:center;padding:14px 0;color:var(--faint);font-size:12px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
 
-<!-- TITLEBAR -->
+<!-- Ikoner (tegnet for denne appen, 16 × 16, strek 1.6) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cog" viewBox="0 0 16 16"><path d="M2.5 4.5h6M12 4.5h1.5M2.5 11.5H4M7.5 11.5h6"/><circle cx="10.2" cy="4.5" r="1.7"/><circle cx="5.8" cy="11.5" r="1.7"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></symbol>
+  <symbol id="i-min" viewBox="0 0 16 16"><path d="M4 8h8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></symbol>
+  <symbol id="i-enter" viewBox="0 0 16 16"><path d="M12.5 3.5v4a2 2 0 0 1-2 2H4"/><path d="M6.5 7 4 9.5 6.5 12"/></symbol>
+  <symbol id="i-loc" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14Z"/><circle cx="8" cy="6.5" r="1.6"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 16 16"><path d="M4 14V2.5M4 3h7.5l-1.6 2.7L11.5 8.5H4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.5"/><path d="M10.5 3.5v-.5A1 1 0 0 0 9.5 2H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5"/></symbol>
+  <symbol id="i-sunrise" viewBox="0 0 16 16"><path d="M3 12h10M5 12a3 3 0 0 1 6 0M8 3v3M5.5 5 6.5 6M10.5 5l-1 1"/><path d="m6.5 4 1.5-1.5L9.5 4"/></symbol>
+  <symbol id="i-sunset" viewBox="0 0 16 16"><path d="M3 12h10M5 12a3 3 0 0 1 6 0M8 2.5v3.5M5.5 5 6.5 6M10.5 5l-1 1"/><path d="m6.5 4.5 1.5 1.5 1.5-1.5"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 16 16"><path d="M2 4.5h2.2c1.4 0 2.2.7 3 1.9l1.6 3.2c.8 1.2 1.6 1.9 3 1.9H14"/><path d="M2 11.5h2.2c1 0 1.6-.3 2.2-1M14 4.5h-2.2c-1 0-1.6.3-2.2 1"/><path d="m12.3 2.8 1.7 1.7-1.7 1.7M12.3 9.8l1.7 1.7-1.7 1.7"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 16 16"><path d="M3 7V6a2 2 0 0 1 2-2h8"/><path d="m11 2 2 2-2 2"/><path d="M13 9v1a2 2 0 0 1-2 2H3"/><path d="m5 14-2-2 2-2"/></symbol>
+  <symbol id="i-repeat1" viewBox="0 0 16 16"><path d="M3 7V6a2 2 0 0 1 2-2h8"/><path d="m11 2 2 2-2 2"/><path d="M13 9v1a2 2 0 0 1-2 2H3"/><path d="m5 14-2-2 2-2"/><path d="M7.6 7.2 8.5 6.6v3.2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 16 16"><path d="M4 3.5v9" /><path d="M12.5 3.8v8.4L5.8 8z" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 16 16"><path d="M12 3.5v9"/><path d="M3.5 3.8v8.4L10.2 8z" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.8v10.4c0 .6.6.9 1.1.6l8-5.2a.7.7 0 0 0 0-1.2l-8-5.2c-.5-.3-1.1 0-1.1.6Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1"/></symbol>
+  <symbol id="i-vol0" viewBox="0 0 16 16"><path d="M2.5 6v4h2.5l3.5 3V3L5 6Z"/><path d="m11 6 3 4M14 6l-3 4"/></symbol>
+  <symbol id="i-vol1" viewBox="0 0 16 16"><path d="M2.5 6v4h2.5l3.5 3V3L5 6Z"/><path d="M11 6.2a2.6 2.6 0 0 1 0 3.6"/></symbol>
+  <symbol id="i-vol2" viewBox="0 0 16 16"><path d="M2.5 6v4h2.5l3.5 3V3L5 6Z"/><path d="M11 6.2a2.6 2.6 0 0 1 0 3.6M12.8 4.3a5.2 5.2 0 0 1 0 7.4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M2.5 4h8M2.5 8h8M2.5 12h5"/><circle cx="12.5" cy="11.5" r="1.5"/><path d="M14 11.5V5.5l-1.5-.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 16 16"><path d="M6 12.5V4l7-1.5v8"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="10.5" r="1.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 9-3M12.5 2.5v3h-3"/><path d="M8 8h5"/></symbol>
+</svg>
+
+<!-- TITTELLINJE -->
 <div class="titlebar">
-  <div class="tb-left">
-    <span class="status-dot" id="status-dot"></span>
-    <span class="app-title">Dashboard</span>
-    <div class="sys-chips" id="sys-chips">
-      <span class="chip" id="chip-cpu">CPU —</span>
-      <span class="chip" id="chip-ram">RAM —</span>
-      <span class="chip" id="chip-bat" style="display:none">🔋 —</span>
-    </div>
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--dis)" stroke-width="1.4"/><path d="M1.6 8.6h10.8" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="status-dot" id="status-dot" title="Spotify-tilkobling"></span>
+    </span>
+    <span class="app-title">Mitt dashboard</span>
   </div>
-  <div class="tb-right">
-    <div class="clock-wrap" onclick="toggleClockFmt()" title="Bytt klokkeformat">
-      <div class="clock" id="clock"></div>
-      <div class="clock-date" id="clock-date"></div>
-    </div>
-    <div class="tbtn-row">
-      <button class="tbtn cfg" id="cfg-btn" onclick="toggleSettings()" title="Innstillinger">⚙</button>
-      <button class="tbtn" onclick="api.reload()" title="Last inn på nytt">&#8635;</button>
-      <button class="tbtn min" onclick="api.minimize()" title="Minimiser">&#8722;</button>
-      <button class="tbtn close" onclick="api.close()" title="Lukk">&#215;</button>
+  <div class="tbtn-row">
+    <button class="tbtn cfg" id="cfg-btn" onclick="toggleSettings()" title="Innstillinger" aria-label="Innstillinger"><svg class="i"><use href="#i-cog"/></svg></button>
+    <button class="tbtn" onclick="api.reload()" title="Last inn på nytt" aria-label="Last inn på nytt"><svg class="i"><use href="#i-reload"/></svg></button>
+    <button class="tbtn min" onclick="api.minimize()" title="Minimer" aria-label="Minimer"><svg class="i"><use href="#i-min"/></svg></button>
+    <button class="tbtn close" onclick="api.close()" title="Lukk" aria-label="Lukk"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+</div>
+
+<!-- NÅ -->
+<div class="now">
+  <button class="clock-wrap" onclick="toggleClockFmt()" title="Bytt mellom 24- og 12-timersklokke">
+    <div class="clock num" id="clock" aria-live="off"></div>
+  </button>
+  <div class="clock-date" id="clock-date"></div>
+  <div class="now-side">
+    <button class="now-wx empty" id="now-wx" onclick="scrollToSec('weather')" title="Gå til været">Velg sted for vær</button>
+    <div class="sys-chips num" id="sys-chips">
+      <div class="chip" id="chip-cpu"><span><span class="chip-v">–</span> CPU</span><span class="chip-bar"><i></i></span></div>
+      <div class="chip" id="chip-ram"><span><span class="chip-v">–</span> RAM</span><span class="chip-bar"><i></i></span></div>
+      <div class="chip" id="chip-bat" style="display:none"><span><span class="chip-v">–</span> Batteri</span><span class="chip-bar"><i></i></span></div>
     </div>
   </div>
 </div>
 
-<!-- OFFLINE -->
-<div class="offline-banner" id="offline-banner">⚠ Ingen internettforbindelse — noen funksjoner er utilgjengelige</div>
-
-<!-- UPDATE BANNER -->
+<div class="offline-banner" id="offline-banner">Du er frakoblet. Vær og Spotify kommer tilbake når nettet er der igjen.</div>
 <div class="update-banner" id="update-banner">
-  <span id="update-msg">🆕 Ny versjon tilgjengelig</span>
-  <button class="update-install-btn" id="update-btn" onclick="installUpdate()">Installer og start på nytt</button>
+  <span id="update-msg">Ny versjon tilgjengelig</span>
+  <button class="update-install-btn" id="update-btn" onclick="installUpdate()">Start på nytt og oppdater</button>
 </div>
 
-<!-- SEARCH -->
+<!-- SØK -->
 <div class="search-wrap" id="search-wrap">
   <div class="search-row">
-    <button class="se-btn active" id="se-google" onclick="setSE('google')" title="Google">🔍</button>
-    <button class="se-btn" id="se-ddg"    onclick="setSE('ddg')"    title="DuckDuckGo">🦆</button>
-    <button class="se-btn" id="se-yt"     onclick="setSE('yt')"     title="YouTube">▶</button>
-    <input class="search-input" id="search-input" type="text"
-      placeholder="Søk på Google…" onkeydown="onSearchKey(event)" autocomplete="off"/>
-    <button class="icon-btn" onclick="doSearch()">&#9654;</button>
+    <svg class="i"><use href="#i-search"/></svg>
+    <input class="search-input" id="search-input" type="text" placeholder="Søk på Google" onkeydown="onSearchKey(event)" autocomplete="off" aria-label="Søk på nettet"/>
+    <button class="se-cycle" id="se-cycle" onclick="cycleSE()" title="Bytt søkemotor">Google</button>
   </div>
 </div>
 
-<div class="content">
+<div class="content" id="content">
 
 <!-- SNARVEIER -->
-<div class="section" id="sec-apps">
-  <div class="sec-header toggle" onclick="toggleSec('apps')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--blue)"></span>Snarveier<span class="chevron open" id="chev-apps">&#9656;</span></span>
-    <div class="sec-actions" onclick="event.stopPropagation()">
-      <button class="icon-btn" onclick="openAddModal()" title="Legg til">+</button>
-    </div>
+<section class="section" id="sec-apps">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('apps')" aria-controls="body-apps"><span class="sec-label">Snarveier</span><svg class="i chevron open" id="chev-apps"><use href="#i-chev"/></svg></button>
   </div>
-  <div class="collapsible" id="body-apps" style="max-height:300px">
+  <div class="collapsible" id="body-apps"><div class="inner">
     <div class="apps-grid" id="apps-grid">
-      <div class="app-tile" onclick="electronAPI.openDiscord()"><img src="discord.png" alt="Discord"><div class="app-label">Discord</div></div>
-      <div class="app-tile" onclick="electronAPI.openChrome()"><img src="chrome.png" alt="Chrome"><div class="app-label">Chrome</div></div>
-      <div class="app-tile" onclick="electronAPI.openYouTube()"><img src="youtube.png" alt="YouTube"><div class="app-label">YouTube</div></div>
-      <div class="app-tile" onclick="electronAPI.openGoogle()"><img src="google.png" alt="Google"><div class="app-label">Google</div></div>
-      <div class="app-tile" onclick="electronAPI.openSpotify()"><img src="spotify.png" alt="Spotify"><div class="app-label">Spotify</div></div>
-      <div class="add-tile" id="add-tile" onclick="openAddModal()"><div class="plus">+</div><p>Legg til</p></div>
+      <div class="app-tile" onclick="electronAPI.openDiscord()" title="Åpne Discord"><span class="app-ic"><img src="discord.png" alt=""></span><span class="app-label">Discord</span></div>
+      <div class="app-tile" onclick="electronAPI.openChrome()" title="Åpne Chrome"><span class="app-ic"><img src="chrome.png" alt=""></span><span class="app-label">Chrome</span></div>
+      <div class="app-tile" onclick="electronAPI.openYouTube()" title="Åpne YouTube"><span class="app-ic"><img src="youtube.png" alt=""></span><span class="app-label">YouTube</span></div>
+      <div class="app-tile" onclick="electronAPI.openGoogle()" title="Åpne Google"><span class="app-ic"><img src="google.png" alt=""></span><span class="app-label">Google</span></div>
+      <div class="app-tile" onclick="electronAPI.openSpotify()" title="Åpne Spotify"><span class="app-ic"><img src="spotify.png" alt=""></span><span class="app-label">Spotify</span></div>
+      <button class="add-tile" id="add-tile" onclick="openAddModal()" title="Legg til snarvei"><span class="app-ic"><svg class="i"><use href="#i-plus"/></svg></span><span class="app-label">Legg til</span></button>
     </div>
-  </div>
-</div>
+  </div></div>
+</section>
 
 <!-- VÆR -->
-<div class="section" id="sec-weather">
-  <div class="sec-header toggle" onclick="toggleSec('weather')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--yellow)"></span>Vær<span class="chevron open" id="chev-weather">&#9656;</span></span>
-    <div class="sec-actions" onclick="event.stopPropagation()">
-      <button class="icon-btn" onclick="detectLocation()" title="Bruk min posisjon">&#9678;</button>
-    </div>
+<section class="section" id="sec-weather">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('weather')" aria-controls="body-weather"><span class="sec-label">Vær</span><svg class="i chevron open" id="chev-weather"><use href="#i-chev"/></svg></button>
+    <div class="sec-actions"><button class="icon-btn" onclick="detectLocation()" title="Bruk posisjonen min" aria-label="Bruk posisjonen min"><svg class="i"><use href="#i-loc"/></svg></button></div>
   </div>
-  <div class="collapsible" id="body-weather" style="max-height:600px">
+  <div class="collapsible" id="body-weather"><div class="inner">
     <div class="wx-search">
-      <input class="wx-input" id="wx-input" type="text" placeholder="Søk etter by…"
-        oninput="onWxInput(this.value)" onkeydown="onWxKey(event)" autocomplete="off"/>
-      <button class="icon-btn" onclick="doWxSearch()">&#9654;</button>
+      <div class="composer">
+        <input class="field-in" id="wx-input" type="text" placeholder="Søk etter sted" oninput="onWxInput(this.value)" onkeydown="onWxKey(event)" autocomplete="off" aria-label="Søk etter sted"/>
+        <button class="icon-btn" onclick="doWxSearch()" title="Hent vær" aria-label="Hent vær"><svg class="i"><use href="#i-enter"/></svg></button>
+      </div>
       <div class="ac-box" id="ac-box" style="display:none"></div>
     </div>
-    <div id="wx-content"><div class="wx-empty"><div class="big">🌤</div>Søk etter en by, eller trykk posisjonsknappen</div></div>
-  </div>
-</div>
+    <div id="wx-content"><div class="empty">Skriv inn et sted, eller bruk posisjonsknappen.</div></div>
+  </div></div>
+</section>
 
 <!-- GJØREMÅL -->
-<div class="section" id="sec-todo">
-  <div class="sec-header toggle" onclick="toggleSec('todo')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--orange)"></span>Gjøremål<span class="chevron open" id="chev-todo">&#9656;</span></span>
-    <div class="sec-actions" onclick="event.stopPropagation()">
-      <span id="todo-badge" style="font-size:10px;color:var(--faint)"></span>
-    </div>
+<section class="section" id="sec-todo">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('todo')" aria-controls="body-todo"><span class="sec-label">Gjøremål</span><span class="sec-meta num" id="todo-badge"></span><svg class="i chevron open" id="chev-todo"><use href="#i-chev"/></svg></button>
   </div>
-  <div class="collapsible" id="body-todo" style="max-height:400px">
-    <div class="todo-input-row">
-      <select class="prio-sel" id="todo-prio" title="Prioritet"><option value="">—</option><option value="h">🔴</option><option value="m">🟡</option><option value="l">🔵</option></select>
-      <input class="todo-input" id="todo-input" type="text" placeholder="Legg til oppgave…" onkeydown="onTodoKey(event)" maxlength="80"/>
-      <input type="date" class="date-in" id="todo-due" title="Frist"/>
-      <button class="icon-btn" onclick="addTodo()">+</button>
+  <div class="collapsible" id="body-todo"><div class="inner">
+    <div class="composer">
+      <button class="prio-btn" id="todo-prio" value="" data-p="" onclick="cyclePrio()" title="Prioritet: ingen" aria-label="Prioritet: ingen"><svg class="i"><use href="#i-flag"/></svg><span id="todo-prio-lbl"></span></button>
+      <input class="field-in" id="todo-input" type="text" placeholder="Ny oppgave" onkeydown="onTodoKey(event)" maxlength="80" aria-label="Ny oppgave"/>
+      <input type="date" class="date-in" id="todo-due" title="Frist (valgfritt)" aria-label="Frist"/>
+      <button class="icon-btn solid" onclick="addTodo()" title="Legg til oppgave" aria-label="Legg til oppgave"><svg class="i"><use href="#i-plus"/></svg></button>
     </div>
     <div class="todo-progress"><div class="todo-fill" id="todo-fill" style="width:0%"></div></div>
-    <div class="filter-row">
+    <div class="filter-row" role="tablist">
       <button class="flt active" id="flt-all"    onclick="setFilter('all')">Alle</button>
-      <button class="flt"        id="flt-active"  onclick="setFilter('active')">Aktive</button>
-      <button class="flt"        id="flt-done"    onclick="setFilter('done')">Fullførte</button>
-      <button class="flt"        id="flt-h"       onclick="setFilter('h')">🔴</button>
+      <button class="flt"        id="flt-active" onclick="setFilter('active')">Aktive</button>
+      <button class="flt"        id="flt-done"   onclick="setFilter('done')">Fullførte</button>
+      <button class="flt"        id="flt-h"      onclick="setFilter('h')">Viktige</button>
     </div>
     <div class="todo-list" id="todo-list"></div>
     <div class="todo-footer">
-      <span id="todo-count"></span>
-      <button class="btn ghost" id="clear-done-btn" onclick="clearDone()" style="display:none">Fjern fullførte</button>
+      <span id="todo-count" class="num"></span>
+      <button class="btn quiet" id="clear-done-btn" onclick="clearDone()" style="display:none">Fjern fullførte</button>
     </div>
-  </div>
-</div>
+  </div></div>
+</section>
 
 <!-- VANER -->
-<div class="section" id="sec-habits">
-  <div class="sec-header toggle" onclick="toggleSec('habits')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--orange)"></span>Vaner<span class="chevron open" id="chev-habits">&#9656;</span></span>
-    <div class="sec-actions" onclick="event.stopPropagation()">
-      <span id="habits-badge" style="font-size:10px;color:var(--faint)"></span>
-    </div>
+<section class="section" id="sec-habits">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('habits')" aria-controls="body-habits"><span class="sec-label">Vaner</span><span class="sec-meta num" id="habits-badge"></span><svg class="i chevron open" id="chev-habits"><use href="#i-chev"/></svg></button>
   </div>
-  <div class="collapsible" id="body-habits" style="max-height:350px">
-    <div class="habit-add-row">
-      <input class="habit-input" id="habit-input" type="text" placeholder="Ny vane… f.eks. Trening, Les 20 min" onkeydown="if(event.key==='Enter')addHabit()" maxlength="30"/>
-      <button class="icon-btn" onclick="addHabit()">+</button>
+  <div class="collapsible" id="body-habits"><div class="inner">
+    <div class="composer">
+      <input class="field-in" id="habit-input" type="text" placeholder="Ny vane, for eksempel «Les 20 minutter»" onkeydown="if(event.key==='Enter')addHabit()" maxlength="30" aria-label="Ny vane"/>
+      <button class="icon-btn solid" onclick="addHabit()" title="Legg til vane" aria-label="Legg til vane"><svg class="i"><use href="#i-plus"/></svg></button>
     </div>
     <div class="habits-list" id="habits-list"></div>
-  </div>
-</div>
+  </div></div>
+</section>
 
 <!-- NEDTELLINGER -->
-<div class="section" id="sec-cd">
-  <div class="sec-header toggle" onclick="toggleSec('cd')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--yellow)"></span>Nedtellinger<span class="chevron open" id="chev-cd">&#9656;</span></span>
+<section class="section" id="sec-cd">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('cd')" aria-controls="body-cd"><span class="sec-label">Nedtellinger</span><span class="sec-meta num" id="cd-badge"></span><svg class="i chevron open" id="chev-cd"><use href="#i-chev"/></svg></button>
   </div>
-  <div class="collapsible" id="body-cd" style="max-height:320px">
-    <div class="cd-add-row">
-      <input class="cd-name-in" id="cd-name" type="text" placeholder="Navn på hendelse…" maxlength="25"/>
-      <input class="cd-date-in" id="cd-date" type="datetime-local"/>
-      <button class="icon-btn" onclick="addCountdown()">+</button>
+  <div class="collapsible" id="body-cd"><div class="inner">
+    <div class="composer">
+      <input class="field-in" id="cd-name" type="text" placeholder="Hva teller du ned til?" maxlength="25" aria-label="Navn på hendelse"/>
+      <input class="date-in wide" id="cd-date" type="datetime-local" aria-label="Dato og tid"/>
+      <button class="icon-btn solid" onclick="addCountdown()" title="Legg til nedtelling" aria-label="Legg til nedtelling"><svg class="i"><use href="#i-plus"/></svg></button>
     </div>
     <div class="cd-list" id="cd-list"></div>
-  </div>
-</div>
+  </div></div>
+</section>
 
 <!-- NOTATER -->
-<div class="section" id="sec-notes">
-  <div class="sec-header toggle" onclick="toggleSec('notes')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--purple)"></span>Notater<span class="chevron open" id="chev-notes">&#9656;</span></span>
+<section class="section" id="sec-notes">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('notes')" aria-controls="body-notes"><span class="sec-label">Notater</span><svg class="i chevron open" id="chev-notes"><use href="#i-chev"/></svg></button>
+    <div class="sec-actions"><button class="btn quiet" onclick="clearNotes()">Tøm</button></div>
   </div>
-  <div class="collapsible" id="body-notes" style="max-height:260px">
-    <div class="notes-toolbar">
-      <button class="fmt-btn" onclick="fmtNote('bold')"><b>B</b></button>
-      <button class="fmt-btn" onclick="fmtNote('italic')"><i>I</i></button>
-      <button class="fmt-btn" onclick="fmtNote('bullet')">• —</button>
-      <span style="flex:1"></span>
-      <button class="btn ghost" onclick="clearNotes()">Tøm</button>
+  <div class="collapsible" id="body-notes"><div class="inner">
+    <div class="notes-box">
+      <div class="notes-toolbar">
+        <button class="fmt-btn" onclick="fmtNote('bold')" title="Fet"><b>F</b></button>
+        <button class="fmt-btn" onclick="fmtNote('italic')" title="Kursiv"><i>K</i></button>
+        <button class="fmt-btn" onclick="fmtNote('bullet')" title="Punkt">• Punkt</button>
+      </div>
+      <textarea class="notes-area" id="notes-area" placeholder="Skriv noe du vil huske" oninput="onNotesInput()" rows="4" aria-label="Notater"></textarea>
     </div>
-    <textarea class="notes-area" id="notes-area" placeholder="Skriv et raskt notat…" oninput="onNotesInput()" rows="4"></textarea>
     <div class="notes-footer">
-      <span id="notes-info">0 tegn · 0 ord</span>
-      <span id="notes-saved" style="color:var(--accent);opacity:0;transition:opacity .3s">Lagret ✓</span>
+      <span id="notes-info" class="num"></span>
+      <span id="notes-saved" style="opacity:0">Lagret</span>
     </div>
-  </div>
-</div>
+  </div></div>
+</section>
 
 <!-- FOKUSTIMER -->
-<div class="section" id="sec-pomo">
-  <div class="sec-header toggle" onclick="toggleSec('pomo')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--red)"></span>Fokustimer<span class="chevron open" id="chev-pomo">&#9656;</span></span>
-    <div class="sec-actions" onclick="event.stopPropagation()">
-      <span id="pomo-hdr" style="font-size:10px;color:var(--faint)"></span>
-    </div>
+<section class="section" id="sec-pomo">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('pomo')" aria-controls="body-pomo"><span class="sec-label">Fokustimer</span><span class="sec-meta" id="pomo-hdr"></span><svg class="i chevron open" id="chev-pomo"><use href="#i-chev"/></svg></button>
   </div>
-  <div class="collapsible" id="body-pomo" style="max-height:300px">
+  <div class="collapsible" id="body-pomo"><div class="inner">
     <div class="pomo-wrap">
       <div class="pomo-display">
-        <svg class="pomo-svg" viewBox="0 0 100 100">
+        <svg class="pomo-svg" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="pomo-ring-bg" cx="50" cy="50" r="44"/>
           <circle class="pomo-ring" id="pomo-ring" cx="50" cy="50" r="44"/>
         </svg>
         <div class="pomo-time">
-          <div class="pomo-digits" id="pomo-digits">25:00</div>
+          <div class="pomo-digits num" id="pomo-digits">25:00</div>
           <div class="pomo-phase" id="pomo-phase">Fokus</div>
         </div>
+      </div>
+      <div class="pomo-info">
+        <div><div class="pomo-sessions" id="pomo-sess">Økt 1 av 4</div></div>
+        <div class="pomo-dots" id="pomo-dots"></div>
+        <div class="pomo-today num"><b id="pomo-today">0</b> min fokus i dag</div>
       </div>
       <div class="pomo-controls">
         <button class="pomo-btn primary" id="pomo-start" onclick="pomoToggle()">Start</button>
         <button class="pomo-btn" onclick="pomoReset()">Nullstill</button>
-        <button class="pomo-btn" onclick="pomoSkip()" title="Hopp til neste fase">↷ Hopp</button>
+        <button class="pomo-btn" onclick="pomoSkip()" title="Hopp til neste fase">Neste</button>
       </div>
-      <div><div class="pomo-sessions" id="pomo-sess">Økt 1 av 4</div><div class="pomo-dots" id="pomo-dots"></div></div>
-      <div class="pomo-today">I dag: <b id="pomo-today">0</b> min fokus</div>
       <div class="pomo-config">
-        <div class="pcfg"><span>Fokus</span><input type="number" id="cfg-focus" value="25" min="1" max="90" onchange="pomoCfgChange()"/><span>min</span></div>
-        <div class="pcfg"><span>Pause</span><input type="number" id="cfg-break" value="5"  min="1" max="30" onchange="pomoCfgChange()"/><span>min</span></div>
-        <div class="pcfg"><span>Økter</span><input type="number" id="cfg-sess"  value="4"  min="1" max="12" onchange="pomoCfgChange()"/></div>
+        <label class="pcfg">Fokus <input type="number" id="cfg-focus" value="25" min="1" max="90" onchange="pomoCfgChange()"/> min</label>
+        <label class="pcfg">Pause <input type="number" id="cfg-break" value="5" min="1" max="30" onchange="pomoCfgChange()"/> min</label>
+        <label class="pcfg">Økter <input type="number" id="cfg-sess" value="4" min="1" max="12" onchange="pomoCfgChange()"/></label>
       </div>
     </div>
-  </div>
-</div>
+  </div></div>
+</section>
 
 <!-- UTKLIPPSTAVLE -->
-<div class="section" id="sec-clip">
-  <div class="sec-header toggle" onclick="toggleSec('clip')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--cyan)"></span>Utklippstavle<span class="chevron open" id="chev-clip">&#9656;</span></span>
-    <div class="sec-actions" onclick="event.stopPropagation()">
-      <button class="btn ghost" onclick="clearClipboard()">Tøm</button>
-    </div>
+<section class="section" id="sec-clip">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('clip')" aria-controls="body-clip"><span class="sec-label">Utklippstavle</span><span class="sec-meta num" id="clip-badge"></span><svg class="i chevron open" id="chev-clip"><use href="#i-chev"/></svg></button>
+    <div class="sec-actions"><button class="btn quiet" onclick="clearClipboard()">Tøm</button></div>
   </div>
-  <div class="collapsible" id="body-clip" style="max-height:300px">
-    <div class="clip-add-row">
-      <input class="clip-input" id="clip-input" type="text" placeholder="Legg til tekst manuelt…" onkeydown="if(event.key==='Enter')addClip()" maxlength="200"/>
-      <button class="icon-btn" onclick="addClip()" style="color:var(--cyan)">+</button>
+  <div class="collapsible" id="body-clip"><div class="inner">
+    <div class="composer">
+      <input class="field-in" id="clip-input" type="text" placeholder="Lagre tekst du bruker ofte" onkeydown="if(event.key==='Enter')addClip()" maxlength="200" aria-label="Ny tekst"/>
+      <button class="icon-btn solid" onclick="addClip()" title="Lagre" aria-label="Lagre"><svg class="i"><use href="#i-plus"/></svg></button>
     </div>
     <div class="clip-list" id="clip-list"></div>
-  </div>
-</div>
+  </div></div>
+</section>
 
 <!-- SPOTIFY -->
-<div class="section" id="sec-spotify">
-  <div class="sec-header toggle" onclick="toggleSec('spotify')">
-    <span class="sec-label"><span class="sec-dot" style="background:var(--green)"></span>Spotify<span class="chevron open" id="chev-spotify">&#9656;</span></span>
-    <div class="sec-actions" onclick="event.stopPropagation()">
-      <button class="btn green" id="sp-login-btn"  onclick="doSpotifyLogin()">Logg inn</button>
-      <button class="btn red"   id="sp-logout-btn" onclick="doSpotifyLogout()" style="display:none">Logg ut</button>
+<section class="section" id="sec-spotify">
+  <div class="sec-header">
+    <button class="sec-toggle" onclick="toggleSec('spotify')" aria-controls="body-spotify"><span class="sec-label">Spotify</span><svg class="i chevron open" id="chev-spotify"><use href="#i-chev"/></svg></button>
+    <div class="sec-actions">
+      <button class="btn primary" id="sp-login-btn" onclick="doSpotifyLogin()">Logg inn</button>
+      <button class="btn quiet" id="sp-logout-btn" onclick="doSpotifyLogout()" style="display:none">Logg ut</button>
     </div>
   </div>
-  <div class="collapsible" id="body-spotify" style="max-height:9999px">
-    <div id="sp-content"><div class="sp-empty">Logg inn for å se musikk</div></div>
-  </div>
-</div>
+  <div class="collapsible" id="body-spotify"><div class="inner">
+    <div id="sp-content"></div>
+  </div></div>
+</section>
 
 </div><!-- /content -->
 
-<!-- SETTINGS PANEL -->
-<div class="settings-panel" id="settings-panel">
-  <div class="s-title">⚙ Innstillinger</div>
-  <div class="s-sect">Utseende</div>
-  <div class="s-row"><div><div class="s-label">24t klokke</div></div>
+<!-- INNSTILLINGER -->
+<div class="scrim" id="scrim" onclick="toggleSettings()"></div>
+<aside class="settings-panel" id="settings-panel" aria-label="Innstillinger">
+  <div class="s-title">Innstillinger</div>
+  <div class="s-sect">Visning</div>
+  <div class="s-row"><div class="s-label">24-timersklokke</div>
     <label class="toggle-sw"><input type="checkbox" id="s-24h" checked onchange="saveSetting('clock24h',this.checked);updateClock()"><span class="toggle-track"></span></label></div>
-  <div class="s-row"><div><div class="s-label">Søkefelt</div></div>
+  <div class="s-row"><div class="s-label">Søkefelt</div>
     <label class="toggle-sw"><input type="checkbox" id="s-search" checked onchange="toggleSearchBar(this.checked)"><span class="toggle-track"></span></label></div>
-  <div class="s-row"><div><div class="s-label">Systeminfo</div><div class="s-sub">CPU / RAM i tittellinje</div></div>
+  <div class="s-row"><div><div class="s-label">Maskinbruk</div><div class="s-sub">CPU og minne øverst</div></div>
     <label class="toggle-sw"><input type="checkbox" id="s-sysinfo" checked onchange="toggleSysInfo(this.checked)"><span class="toggle-track"></span></label></div>
   <div class="s-sect">Aksentfarge</div>
   <div class="accent-grid" id="accent-grid">
-    <div class="accent-dot active" style="background:#1DB954" onclick="setAccent('#1DB954')" title="Grønn"></div>
-    <div class="accent-dot"        style="background:#3d8fd4" onclick="setAccent('#3d8fd4')" title="Blå"></div>
-    <div class="accent-dot"        style="background:#8b5fe0" onclick="setAccent('#8b5fe0')" title="Lilla"></div>
-    <div class="accent-dot"        style="background:#d94f4f" onclick="setAccent('#d94f4f')" title="Rød"></div>
-    <div class="accent-dot"        style="background:#e8a820" onclick="setAccent('#e8a820')" title="Gul"></div>
-    <div class="accent-dot"        style="background:#2ac4c4" onclick="setAccent('#2ac4c4')" title="Cyan"></div>
+    <div class="accent-dot" data-c="#F2B45E" style="background:#F2B45E" onclick="setAccent('#F2B45E')" title="Lampelys"></div>
+    <div class="accent-dot" data-c="#74D3A9" style="background:#74D3A9" onclick="setAccent('#74D3A9')" title="Nordlys"></div>
+    <div class="accent-dot" data-c="#86B8FF" style="background:#86B8FF" onclick="setAccent('#86B8FF')" title="Fjord"></div>
+    <div class="accent-dot" data-c="#B79CF5" style="background:#B79CF5" onclick="setAccent('#B79CF5')" title="Lyng"></div>
+    <div class="accent-dot" data-c="#F07C7E" style="background:#F07C7E" onclick="setAccent('#F07C7E')" title="Nype"></div>
+    <div class="accent-dot" data-c="#E9EDF4" style="background:#E9EDF4" onclick="setAccent('#E9EDF4')" title="Snø"></div>
   </div>
   <div class="s-sect">Lyd</div>
-  <div class="s-row"><div class="s-label">Pomodoro-lyd</div>
+  <div class="s-row"><div class="s-label">Lyd når en fokusøkt er ferdig</div>
     <label class="toggle-sw"><input type="checkbox" id="s-sound" checked onchange="saveSetting('pomoSound',this.checked)"><span class="toggle-track"></span></label></div>
-  <div class="s-sect">Skjul seksjoner</div>
+  <div class="s-sect">Vis seksjoner</div>
   <div id="sec-vis"></div>
   <div class="s-sect">Data</div>
-  <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
-    <button class="btn ghost" onclick="exportData()" style="width:100%">⬇ Eksporter data</button>
-    <button class="btn red"   onclick="confirmReset()" style="width:100%">🗑 Nullstill alt</button>
+  <div class="s-actions">
+    <button class="btn" onclick="exportData()"><svg class="i"><use href="#i-download"/></svg>Eksporter data</button>
+    <button class="btn danger" onclick="confirmReset()"><svg class="i"><use href="#i-trash"/></svg>Slett alt og start på nytt</button>
   </div>
-</div>
+</aside>
 
-<!-- SHORTCUT MODAL -->
+<!-- NY SNARVEI -->
 <div class="overlay" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
-  <div class="modal">
-    <div class="modal-title">Legg til snarvei</div>
-    <div class="field"><label>Navn</label><input id="sc-name" placeholder="f.eks. VS Code" maxlength="20"/></div>
-    <div class="field"><label>URL eller app-sti</label><input id="sc-path" placeholder="https://… eller C:\Program Files\…"/></div>
+  <div class="modal" role="dialog" aria-labelledby="modal-title">
+    <div class="modal-title" id="modal-title">Ny snarvei</div>
+    <div class="field"><label for="sc-name">Navn</label><input id="sc-name" placeholder="VS Code" maxlength="20"/></div>
+    <div class="field"><label for="sc-path">Nettadresse eller program</label><input id="sc-path" placeholder="https://… eller C:\Program Files\…"/></div>
     <div class="field"><label>Ikon</label><div class="emoji-grid" id="emoji-grid"></div></div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal()">Avbryt</button>
-      <button class="btn green" onclick="saveShortcut()">Lagre</button>
+      <button class="btn primary" onclick="saveShortcut()">Lagre snarvei</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 'use strict';
@@ -680,14 +760,42 @@ const DAYS   = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørda
 const MONTHS = ['jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'];
 const WDAYS  = ['Søn','Man','Tir','Ons','Tor','Fre','Lør'];
 const WMO_MAP = {
-  0:{e:'☀️',d:'Klarvær'},1:{e:'🌤',d:'Lettskyet'},2:{e:'⛅',d:'Delvis skyet'},3:{e:'☁️',d:'Overskyet'},
-  45:{e:'🌫',d:'Tåke'},48:{e:'🌫',d:'Rimtåke'},
-  51:{e:'🌦',d:'Yr'},53:{e:'🌦',d:'Moderat yr'},55:{e:'🌧',d:'Kraftig yr'},
-  61:{e:'🌧',d:'Lett regn'},63:{e:'🌧',d:'Moderat regn'},65:{e:'🌧',d:'Kraftig regn'},
-  71:{e:'🌨',d:'Lett snø'},73:{e:'🌨',d:'Moderat snø'},75:{e:'❄️',d:'Kraftig snø'},
-  80:{e:'🌦',d:'Lette regnbyger'},81:{e:'🌧',d:'Regnbyger'},82:{e:'⛈',d:'Kraftige byger'},
-  95:{e:'⛈',d:'Torden'},96:{e:'⛈',d:'Torden med hagl'},99:{e:'⛈',d:'Kraftig torden'},
+  0:{k:'sun',d:'Klarvær'},1:{k:'few',d:'Lettskyet'},2:{k:'part',d:'Delvis skyet'},3:{k:'cloud',d:'Overskyet'},
+  45:{k:'fog',d:'Tåke'},48:{k:'fog',d:'Rimtåke'},
+  51:{k:'drizzle',d:'Yr'},53:{k:'drizzle',d:'Moderat yr'},55:{k:'rain',d:'Kraftig yr'},
+  56:{k:'sleet',d:'Underkjølt yr'},57:{k:'sleet',d:'Underkjølt yr'},
+  61:{k:'rain',d:'Lett regn'},63:{k:'rain',d:'Regn'},65:{k:'rain',d:'Kraftig regn'},
+  66:{k:'sleet',d:'Underkjølt regn'},67:{k:'sleet',d:'Underkjølt regn'},
+  71:{k:'snow',d:'Lett snø'},73:{k:'snow',d:'Snø'},75:{k:'snow',d:'Kraftig snø'},77:{k:'snow',d:'Snøkorn'},
+  80:{k:'drizzle',d:'Lette regnbyger'},81:{k:'rain',d:'Regnbyger'},82:{k:'rain',d:'Kraftige byger'},
+  85:{k:'snow',d:'Snøbyger'},86:{k:'snow',d:'Kraftige snøbyger'},
+  95:{k:'storm',d:'Torden'},96:{k:'storm',d:'Torden med hagl'},99:{k:'storm',d:'Kraftig torden'},
 };
+// Værsymboler tegnet for appen (viewBox 32), så de ser like ut på alle maskiner.
+const WX_SVG = (() => {
+  const sun = (x=16,y=16,r=5.5) => `<g class="wsun" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="${x}" cy="${y}" r="${r}"/>${
+    [0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+      return `<path d="M${(x+c*(r+3)).toFixed(1)} ${(y+s*(r+3)).toFixed(1)}L${(x+c*(r+5.2)).toFixed(1)} ${(y+s*(r+5.2)).toFixed(1)}"/>`}).join('')}</g>`;
+  const cloud = (cls='') => `<path class="wcloud ${cls}" stroke-width="2" stroke-linejoin="round" d="M9.5 24h13a5 5 0 0 0 .6-9.96A7 7 0 0 0 9.8 15.1 4.5 4.5 0 0 0 9.5 24Z"/>`;
+  const cloudHi = `<path class="wcloud" stroke-width="2" stroke-linejoin="round" d="M9.5 20h13a5 5 0 0 0 .6-9.96A7 7 0 0 0 9.8 11.1 4.5 4.5 0 0 0 9.5 20Z"/>`;
+  const drops = n => `<g class="wdrop" stroke-width="2" stroke-linecap="round">${[11,16,21].slice(0,n).map((x,i)=>`<path d="M${x} ${23+i%2*1.5}l-1.4 3.4"/>`).join('')}</g>`;
+  const flakes = `<g class="wflake" stroke-width="1.8" stroke-linecap="round">${[[11,25],[16,27.5],[21,25]].map(([x,y])=>`<path d="M${x} ${y-1.6}v3.2M${x-1.4} ${y-.8}l2.8 1.6M${x-1.4} ${y+.8}l2.8-1.6"/>`).join('')}</g>`;
+  const smallSun = `<g transform="translate(-4 -5) scale(.8)">${sun(16,16,5)}</g>`;
+  return {
+    sun:     sun(),
+    few:     `${smallSun}<path class="wcloud" stroke-width="2" stroke-linejoin="round" d="M13.5 26h9a4 4 0 0 0 .5-7.97 5.5 5.5 0 0 0-10.3 1.05A3.5 3.5 0 0 0 13.5 26Z"/>`,
+    part:    `${smallSun}${cloud()}`,
+    cloud:   `<path class="wcloud dim" stroke-width="2" stroke-linejoin="round" d="M19 9.5a5.5 5.5 0 0 1 8.4 4.1"/>${cloud()}`,
+    fog:     `${cloudHi}<g class="wfog" stroke-width="2" stroke-linecap="round"><path d="M7 24h18M10 28h12"/></g>`,
+    drizzle: `${cloudHi}${drops(2)}`,
+    rain:    `${cloudHi}${drops(3)}`,
+    sleet:   `${cloudHi}<g class="wdrop" stroke-width="2" stroke-linecap="round"><path d="M11 23l-1.4 3.4M21 23l-1.4 3.4"/></g><g class="wflake" stroke-width="1.8" stroke-linecap="round"><path d="M16 24v3.2M14.6 24.8l2.8 1.6M14.6 26.4l2.8-1.6"/></g>`,
+    snow:    `${cloudHi}${flakes}`,
+    storm:   `${cloudHi}<path class="wbolt" stroke-width="1.4" stroke-linejoin="round" d="M17 20.5 13.5 26h3.2l-1.5 4.5 4.8-6.4h-3.3l1.6-3.6Z"/>`,
+  };
+})();
+const wxSvg = k => `<svg viewBox="0 0 32 32" aria-hidden="true">${WX_SVG[k] ?? WX_SVG.cloud}</svg>`;
+const icon = (id, cls='') => `<svg class="i ${cls}"><use href="#i-${id}"/></svg>`;
 
 const EMOJIS = ['🌐','💻','📧','📁','🎮','🎵','📺','🔧','⚙️','🚀','📝','🎯',
   '🖥️','💡','📊','🔗','🗂️','🎨','🔒','📱','🌙','⭐','🔔','📌','🎬','🌍','📷','🎧','🛒','📚'];
@@ -697,7 +805,10 @@ const SE_URLS = {
   ddg:    'https://duckduckgo.com/?q=',
   yt:     'https://www.youtube.com/results?search_query=',
 };
-const SE_LABELS = { google: 'Søk på Google…', ddg: 'Søk med DuckDuckGo…', yt: 'Søk på YouTube…' };
+const SE_LABELS = { google: 'Søk på Google', ddg: 'Søk med DuckDuckGo', yt: 'Søk på YouTube' };
+
+// Sjeldnere brukte seksjoner starter sammenfoldet, så vinduet ikke blir så langt.
+const DEFAULT_OPEN = { cd:false, clip:false };
 
 const SEC_META = [
   {id:'apps',    label:'Snarveier'},
@@ -747,11 +858,7 @@ function applySettings() {
   // Sound
   $('s-sound').checked = getSetting('pomoSound', true);
   // Accent
-  const acc = getSetting('accent', '#1DB954');
-  document.documentElement.style.setProperty('--accent', acc);
-  document.querySelectorAll('.accent-dot').forEach(d =>
-    d.classList.toggle('active', d.style.background === acc)
-  );
+  setAccent(getSetting('accent', '#F2B45E'), false);
   // Section visibility
   SEC_META.forEach(({id}) => {
     if (getSetting('hide_sec_' + id, false)) {
@@ -761,7 +868,7 @@ function applySettings() {
   });
   // Collapsed sections
   SEC_META.forEach(({id}) => {
-    if (getSetting('sec_' + id, true) === false) {
+    if (getSetting('sec_' + id, DEFAULT_OPEN[id] ?? true) === false) {
       const body = $('body-' + id), chev = $('chev-' + id);
       if (body) body.classList.add('closed');
       if (chev) chev.classList.remove('open');
@@ -771,9 +878,15 @@ function applySettings() {
 
 function toggleSettings() {
   const open = $('settings-panel').classList.toggle('open');
+  $('scrim').classList.toggle('open', open);
   $('cfg-btn').classList.toggle('active', open);
   if (open) buildSecVis();
 }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('modal').style.display !== 'none') closeModal();
+  else if ($('settings-panel').classList.contains('open')) toggleSettings();
+});
 
 function buildSecVis() {
   $('sec-vis').innerHTML = SEC_META.map(({id, label}) => `
@@ -794,11 +907,14 @@ function toggleSecVis(id, show) {
 function toggleSearchBar(show) { saveSetting('showSearch', show); $('search-wrap').style.display = show ? '' : 'none'; }
 function toggleSysInfo(show)   { saveSetting('showSysInfo', show); $('sys-chips').style.display = show ? '' : 'none'; }
 
-function setAccent(color) {
-  saveSetting('accent', color);
+// Gamle aksentfarger fra forrige design byttes til nærmeste nye.
+const OLD_ACCENTS = {'#1DB954':'#74D3A9','#3d8fd4':'#86B8FF','#8b5fe0':'#B79CF5','#d94f4f':'#F07C7E','#e8a820':'#F2B45E','#2ac4c4':'#74D3A9'};
+function setAccent(color, save = true) {
+  color = OLD_ACCENTS[color] ?? color;
+  if (save) saveSetting('accent', color);
   document.documentElement.style.setProperty('--accent', color);
   document.querySelectorAll('.accent-dot').forEach(d =>
-    d.classList.toggle('active', d.style.background === color)
+    d.classList.toggle('active', d.dataset.c.toLowerCase() === color.toLowerCase())
   );
 }
 
@@ -816,10 +932,10 @@ function exportData() {
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
   a.download = `dashboard_backup_${todayKey()}.json`;
   a.click();
-  showToast('📦 Data eksportert!');
+  showToast('Data eksportert');
 }
 function confirmReset() {
-  if (confirm('Er du sikker? Sletter alle oppgaver, notater, vaner og innstillinger.')) {
+  if (confirm('Slette alle oppgaver, notater, vaner, nedtellinger og innstillinger? Dette kan ikke angres.')) {
     localStorage.clear(); location.reload();
   }
 }
@@ -840,15 +956,40 @@ function toggleClockFmt() {
   $('s-24h').checked = getSetting('clock24h', true);
   updateClock();
 }
+const MONTHS_LONG = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+function odo(id) {
+  return `<span class="odo" id="${id}"><span class="odo-strip">${[0,1,2,3,4,5,6,7,8,9].map(n=>`<span>${n}</span>`).join('')}</span></span>`;
+}
+function setOdo(id, n) {
+  const el = $(id); if (el) el.firstChild.style.transform = `translateY(${-n}em)`;
+}
 function updateClock() {
   const n = new Date(), use24 = getSetting('clock24h', true);
   let h = n.getHours(), sfx = '';
-  if (!use24) { sfx = h >= 12 ? ' PM' : ' AM'; h = h % 12 || 12; }
-  $('clock').textContent = `${String(h).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}${sfx}`;
-  $('clock-date').textContent = `${DAYS[n.getDay()]} ${n.getDate()} ${MONTHS[n.getMonth()]}`;
+  if (!use24) { sfx = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; }
+  const el = $('clock');
+  if (!el.dataset.built || el.dataset.sfx !== sfx) {
+    el.innerHTML = `${odo('ck-h1')}${odo('ck-h2')}<span class="sep">:</span>${odo('ck-m1')}${odo('ck-m2')}${sfx ? `<span class="sfx">${sfx}</span>` : ''}`;
+    el.dataset.built = '1'; el.dataset.sfx = sfx;
+  }
+  const hh = String(h).padStart(2,'0'), mm = String(n.getMinutes()).padStart(2,'0');
+  [hh[0], hh[1], mm[0], mm[1]].forEach((d, i) => setOdo(['ck-h1','ck-h2','ck-m1','ck-m2'][i], +d));
+  el.setAttribute('aria-label', `Klokka er ${hh}:${mm}`);
+  $('clock-date').innerHTML = `<b>${DAYS[n.getDay()]}</b> ${n.getDate()}. ${MONTHS_LONG[n.getMonth()]}`;
 }
-updateClock();
-setInterval(updateClock, 10000);
+// Når appen åpnes ruller sifrene inn fra 0, ett etter ett.
+(function introClock() {
+  updateClock();
+  const strips = [...document.querySelectorAll('#clock .odo-strip')];
+  const target = strips.map(s => s.style.transform);
+  strips.forEach(s => { s.style.transition = 'none'; s.style.transform = 'translateY(0)'; });
+  requestAnimationFrame(() => requestAnimationFrame(() => strips.forEach((s, i) => {
+    s.style.transition = `transform 1.1s cubic-bezier(.2,.8,.2,1) ${120 + i*90}ms`;
+    s.style.transform = target[i];
+    setTimeout(() => { s.style.transition = ''; }, 1400 + i*90);
+  })));
+})();
+setInterval(updateClock, 1000);
 
 /* ═══════════════════════════════════════════════════════════════════════════
    SECTION COLLAPSE
@@ -860,35 +1001,44 @@ function toggleSec(id) {
   if (chev) chev.classList.toggle('open', !closed);
   saveSetting('sec_'+id, !closed);
 }
+function scrollToSec(id) {
+  const body = $('body-'+id);
+  if (body?.classList.contains('closed')) toggleSec(id);
+  $('sec-'+id)?.scrollIntoView({behavior:'smooth', block:'start'});
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    STATUS DOT
 ═══════════════════════════════════════════════════════════════════════════ */
 function setDot(on) {
-  const d = $('status-dot');
-  d.style.background = on ? 'var(--accent)' : 'var(--faint)';
-  d.style.boxShadow  = on ? '0 0 8px var(--accent)' : 'none';
+  $('status-dot').style.background = on ? 'var(--mynte)' : 'var(--take)';
+  $('status-dot').title = on ? 'Spotify er tilkoblet' : 'Spotify er ikke tilkoblet';
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    SYSTEM INFO
 ═══════════════════════════════════════════════════════════════════════════ */
+function setChip(id, pct, warnAt, critAt, invert = false) {
+  const el = $(id); if (!el) return;
+  el.querySelector('.chip-v').textContent = `${pct} %`;
+  el.querySelector('i').style.width = `${clamp(pct,0,100)}%`;
+  const bad = invert ? 100 - pct : pct;
+  el.className = 'chip' + (bad > critAt ? ' crit' : bad > warnAt ? ' warn' : '');
+}
 async function refreshSysInfo() {
   try {
     const {cpuPct, memPct} = await api.systemInfo();
-    const cpu = $('chip-cpu'), ram = $('chip-ram');
-    cpu.textContent = `CPU ${cpuPct}%`;
-    cpu.className = 'chip' + (cpuPct > 85 ? ' crit' : cpuPct > 60 ? ' warn' : '');
-    ram.textContent = `RAM ${memPct}%`;
-    ram.className = 'chip' + (memPct > 85 ? ' crit' : memPct > 70 ? ' warn' : '');
+    setChip('chip-cpu', cpuPct, 60, 85);
+    setChip('chip-ram', memPct, 70, 85);
   } catch {}
   try {
     if (!navigator.getBattery) return;
     const bat = await navigator.getBattery();
-    const pct = Math.round(bat.level * 100), el = $('chip-bat');
-    el.style.display = '';
-    el.textContent = `${bat.charging ? '⚡' : '🔋'} ${pct}%`;
-    el.className = 'chip' + (!bat.charging && pct < 20 ? ' crit' : !bat.charging && pct < 40 ? ' warn' : '');
+    // Stasjonære maskiner rapporterer 100 % og lading; da skjules batteriet.
+    if (bat.charging && bat.level === 1 && bat.chargingTime === 0) return;
+    const pct = Math.round(bat.level * 100);
+    $('chip-bat').style.display = '';
+    setChip('chip-bat', pct, bat.charging ? 101 : 60, bat.charging ? 101 : 80, true);
   } catch {}
 }
 refreshSysInfo();
@@ -898,12 +1048,15 @@ setInterval(refreshSysInfo, 15000);
    SEARCH
 ═══════════════════════════════════════════════════════════════════════════ */
 let currentSE = 'google';
+const SE_ORDER = ['google','ddg','yt'];
+const SE_NAMES = { google:'Google', ddg:'DuckDuckGo', yt:'YouTube' };
 function setSE(name) {
   currentSE = name;
-  document.querySelectorAll('.se-btn').forEach(b => b.classList.remove('active'));
-  $('se-' + name).classList.add('active');
+  $('se-cycle').textContent = SE_NAMES[name];
   $('search-input').placeholder = SE_LABELS[name];
+  saveSetting('searchEngine', name);
 }
+const cycleSE = () => setSE(SE_ORDER[(SE_ORDER.indexOf(currentSE) + 1) % SE_ORDER.length]);
 function doSearch() {
   const q = $('search-input').value.trim(); if (!q) return;
   const url = SE_URLS[currentSE] + encodeURIComponent(q);
@@ -915,98 +1068,98 @@ const onSearchKey = e => { if (e.key === 'Enter') doSearch(); };
 /* ═══════════════════════════════════════════════════════════════════════════
    WEATHER
 ═══════════════════════════════════════════════════════════════════════════ */
-const wmo = code => WMO_MAP[code] ?? WMO_MAP[Math.floor(code/10)*10] ?? {e:'🌡',d:'Ukjent'};
+const wmo = code => WMO_MAP[code] ?? WMO_MAP[Math.floor(code/10)*10] ?? {k:'cloud',d:'Ukjent'};
+const loadingHtml = t => `<div class="loading"><span class="spin"></span>${t}</div>`;
 let wxLast = null, acResults = [], acTimer;
 
 async function detectLocation() {
   const el = $('wx-content');
-  if (!navigator.onLine) { el.innerHTML = '<div class="wx-err">Ingen internettforbindelse</div>'; return; }
-  el.innerHTML = '<div class="loading"><span class="spin">⊙</span> Finner posisjon…</div>';
+  if (!navigator.onLine) { el.innerHTML = '<div class="wx-err">Du er frakoblet. Prøv igjen når nettet er tilbake.</div>'; return; }
+  el.innerHTML = loadingHtml('Finner posisjonen din…');
   try {
     const pos = await new Promise((res, rej) =>
       navigator.geolocation.getCurrentPosition(res, rej, {timeout:8000}));
     await loadWx(pos.coords.latitude, pos.coords.longitude, 'Min posisjon');
-  } catch { el.innerHTML = '<div class="wx-err">Kunne ikke hente posisjon.<br>Prøv å søke manuelt.</div>'; }
+  } catch { el.innerHTML = '<div class="wx-err">Fant ikke posisjonen din. Skriv inn et sted i stedet.</div>'; }
 }
 
 async function doWxSearch() {
   const q = $('wx-input').value.trim(); if (!q) return;
   hideAC();
-  if (!navigator.onLine) { $('wx-content').innerHTML = '<div class="wx-err">Ingen internettforbindelse</div>'; return; }
-  $('wx-content').innerHTML = '<div class="loading"><span class="spin">⊙</span> Søker…</div>';
+  if (!navigator.onLine) { $('wx-content').innerHTML = '<div class="wx-err">Du er frakoblet. Prøv igjen når nettet er tilbake.</div>'; return; }
+  $('wx-content').innerHTML = loadingHtml('Søker…');
   try {
     const results = await api.weatherGeocode(q);
-    if (!results?.length) { $('wx-content').innerHTML = `<div class="wx-err">Fant ingen steder for "${esc(q)}"</div>`; return; }
+    if (!results?.length) { $('wx-content').innerHTML = `<div class="wx-err">Fant ikke «${esc(q)}». Sjekk stavemåten eller prøv en større by i nærheten.</div>`; return; }
     const r = results[0];
     await loadWx(r.latitude, r.longitude, [r.name, r.admin1, r.country].filter(Boolean).join(', '));
-  } catch { $('wx-content').innerHTML = '<div class="wx-err">Søk feilet. Prøv igjen.</div>'; }
+  } catch { $('wx-content').innerHTML = '<div class="wx-err">Søket fikk ikke svar. Prøv igjen om litt.</div>'; }
 }
 
 async function loadWx(lat, lon, name) {
-  $('wx-content').innerHTML = '<div class="loading"><span class="spin">⊙</span> Henter vær…</div>';
+  if (!$('wx-content').querySelector('.wx-now')) $('wx-content').innerHTML = loadingHtml('Henter vær…');
   try {
     const data = await api.weatherByCoords({lat, lon});
     if (!data || data.error) throw new Error();
     wxLast = {lat, lon, name};
+    LS.set('dash_wx_loc', wxLast);
     renderWx(data, name);
-  } catch { $('wx-content').innerHTML = '<div class="wx-err">Kunne ikke hente værdata</div>'; }
+  } catch { $('wx-content').innerHTML = '<div class="wx-err">Fikk ikke hentet været. Sjekk nettet og trykk på posisjonsknappen igjen.</div>'; }
 }
 
 function renderWx(data, name) {
   const c = data.current, d = data.daily, w = wmo(c.weather_code);
+  const short = String(name).split(',')[0];
   const uv = c.uv_index ?? c.uv_index_instant ?? null;
   const uvHtml = uv !== null ? (() => {
     const pct = clamp(uv/11*100, 0, 100);
-    const lbl = uv<=2?'Lav':uv<=5?'Moderat':uv<=7?'Høy':uv<=10?'Svært høy':'Ekstrem';
-    return `<div class="wx-stat"><div class="wx-stat-lbl">UV-indeks</div>
-      <div class="wx-stat-val">${uv.toFixed(1)} <span class="wx-stat-unit">${lbl}</span></div>
-      <div class="uv-bar"><div class="uv-dot" style="margin-left:calc(${pct}% - 3px)"></div></div></div>`;
+    const lbl = uv<=2?'lav':uv<=5?'moderat':uv<=7?'høy':uv<=10?'svært høy':'ekstrem';
+    return `<div class="wx-stat"><div class="wx-stat-lbl">UV</div>
+      <div class="wx-stat-val num">${uv.toFixed(1).replace('.', ',')} <span class="wx-stat-unit">${lbl}</span></div>
+      <div class="uv-bar"><div class="uv-dot" style="left:${pct}%"></div></div></div>`;
   })() : '';
 
   const fcHtml = (d.time ?? []).slice(0,7).map((t, i) => {
-    const fw = wmo(d.weather_code[i]), dn = new Date(t);
+    const fw = wmo(d.weather_code[i]), dn = new Date(t + 'T12:00');
     const lbl = i===0?'I dag':i===1?'I morgen':WDAYS[dn.getDay()];
-    const rain = (d.precipitation_sum?.[i] ?? 0) > 0.1
-      ? `<div class="fc-rain">💧${d.precipitation_sum[i].toFixed(1)}</div>`
-      : `<div class="fc-rain" style="color:var(--faint)">—</div>`;
-    return `<div class="fc-day${i===0?' today':''}">
-      <div class="fc-lbl">${lbl}</div><div class="fc-icon">${fw.e}</div>
-      <div class="fc-hi">${Math.round(d.temperature_2m_max[i])}°</div>
-      <div class="fc-lo">${Math.round(d.temperature_2m_min[i])}°</div>${rain}</div>`;
+    const mm = d.precipitation_sum?.[i] ?? 0;
+    return `<div class="fc-day${i===0?' today':''}" title="${fw.d}">
+      <div class="fc-lbl">${lbl}</div><div class="fc-icon">${wxSvg(fw.k)}</div>
+      <div class="fc-hi num">${Math.round(d.temperature_2m_max[i])}°</div>
+      <div class="fc-lo num">${Math.round(d.temperature_2m_min[i])}°</div>
+      <div class="fc-rain num${mm > 0.1 ? '' : ' none'}">${mm > 0.1 ? mm.toFixed(1).replace('.', ',') + ' mm' : '–'}</div></div>`;
   }).join('');
 
-  let sunHtml = '';
-  if (d.sunrise?.[0] && d.sunset?.[0]) {
-    const sr = new Date(d.sunrise[0]), ss = new Date(d.sunset[0]);
-    const tf = dt => `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
-    sunHtml = `<div class="sun-row">
-      <div class="sun-item">🌅<div><div class="sun-lbl">Soloppgang</div><div class="sun-val">${tf(sr)}</div></div></div>
-      <div class="sun-item">🌇<div><div class="sun-lbl">Solnedgang</div><div class="sun-val">${tf(ss)}</div></div></div>
-    </div>`;
-  }
+  const tf = dt => `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+  const sunHtml = d.sunrise?.[0] && d.sunset?.[0]
+    ? `<div class="sun num"><span title="Soloppgang">${icon('sunrise')}${tf(new Date(d.sunrise[0]))}</span><span title="Solnedgang">${icon('sunset')}${tf(new Date(d.sunset[0]))}</span></div>`
+    : '<span></span>';
+  const dec = v => String(v).replace('.', ',');
 
-  const now = new Date();
-  const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
   $('wx-content').innerHTML = `
     <div class="wx-now">
-      <div class="wx-icon">${w.e}</div>
+      <div class="wx-icon">${wxSvg(w.k)}</div>
+      <div class="wx-temp num">${Math.round(c.temperature_2m)}°</div>
       <div>
-        <div class="wx-temp">${Math.round(c.temperature_2m)}°<span style="font-size:15px;color:var(--faint)">C</span></div>
         <div class="wx-desc">${w.d}</div>
-        <div class="wx-feels">Føles som ${Math.round(c.apparent_temperature)}°C</div>
-        <div class="wx-loc">📍 ${esc(name)}</div>
+        <div class="wx-feels num">Føles som ${Math.round(c.apparent_temperature)}°</div>
+        <div class="wx-loc">${icon('loc')}${esc(name)}</div>
       </div>
     </div>
     <div class="wx-stats">
-      <div class="wx-stat"><div class="wx-stat-lbl">Fuktighet</div><div class="wx-stat-val">${c.relative_humidity_2m}<span class="wx-stat-unit">%</span></div></div>
-      <div class="wx-stat"><div class="wx-stat-lbl">Vind</div><div class="wx-stat-val">${Math.round(c.wind_speed_10m)}<span class="wx-stat-unit"> km/t</span></div></div>
-      <div class="wx-stat"><div class="wx-stat-lbl">Vindkast</div><div class="wx-stat-val">${Math.round(c.wind_gusts_10m ?? c.wind_speed_10m)}<span class="wx-stat-unit"> km/t</span></div></div>
-      <div class="wx-stat"><div class="wx-stat-lbl">Nedbør</div><div class="wx-stat-val">${c.precipitation}<span class="wx-stat-unit"> mm</span></div></div>
+      <div class="wx-stat"><div class="wx-stat-lbl">Fukt</div><div class="wx-stat-val num">${c.relative_humidity_2m}<span class="wx-stat-unit"> %</span></div></div>
+      <div class="wx-stat"><div class="wx-stat-lbl">Vind</div><div class="wx-stat-val num">${Math.round(c.wind_speed_10m/3.6)}<span class="wx-stat-unit"> m/s</span></div></div>
+      <div class="wx-stat"><div class="wx-stat-lbl">Kast</div><div class="wx-stat-val num">${Math.round((c.wind_gusts_10m ?? c.wind_speed_10m)/3.6)}<span class="wx-stat-unit"> m/s</span></div></div>
+      <div class="wx-stat"><div class="wx-stat-lbl">Nedbør</div><div class="wx-stat-val num">${dec(c.precipitation)}<span class="wx-stat-unit"> mm</span></div></div>
       ${uvHtml}
     </div>
     <div class="fc-row">${fcHtml}</div>
-    ${sunHtml}
-    <div class="wx-footer">Oppdatert ${ts} · <span style="cursor:pointer;color:var(--blue)" onclick="refreshWx()">Oppdater</span></div>`;
+    <div class="wx-footer">${sunHtml}<button class="btn quiet num" onclick="refreshWx()" title="Hent været på nytt">Oppdatert ${tf(new Date())}</button></div>`;
+
+  const now = $('now-wx');
+  now.classList.remove('empty');
+  now.innerHTML = `${wxSvg(w.k)}<div><div class="now-wx-t num">${Math.round(c.temperature_2m)}°</div><div class="now-wx-p">${esc(short)}</div></div>`;
+  now.title = `${w.d} i ${short}. Trykk for detaljer.`;
 }
 
 const refreshWx = () => { if (wxLast && navigator.onLine) loadWx(wxLast.lat, wxLast.lon, wxLast.name); };
@@ -1057,13 +1210,26 @@ const setFilter = f => {
   renderTodos();
 };
 
+const PRIOS = ['', 'h', 'm', 'l'];
+const PRIO_NAME = { '':'ingen', h:'høy', m:'middels', l:'lav' };
+function setPrio(p) {
+  const b = $('todo-prio');
+  b.value = p; b.dataset.p = p;
+  $('todo-prio-lbl').textContent = p ? PRIO_NAME[p][0].toUpperCase() + PRIO_NAME[p].slice(1) : '';
+  b.title = b.ariaLabel = `Prioritet: ${PRIO_NAME[p]}. Trykk for å bytte.`;
+}
+const cyclePrio = () => setPrio(PRIOS[(PRIOS.indexOf($('todo-prio').value) + 1) % PRIOS.length]);
+let justToggled = null;
+
 function renderTodos() {
   const done  = todos.filter(t => t.done).length;
   const total = todos.length;
   $('todo-fill').style.width  = total ? `${Math.round(done/total*100)}%` : '0%';
-  $('todo-count').textContent = total ? `${total-done} igjen av ${total}` : '';
-  $('todo-badge').textContent = total ? `${total-done}/${total}` : '';
+  $('todo-count').textContent = total ? `${done} av ${total} fullført` : '';
+  $('todo-badge').textContent = total ? (total-done ? `${total-done} igjen` : 'alt gjort') : '';
   $('clear-done-btn').style.display = done ? '' : 'none';
+  document.querySelector('.filter-row').style.display = total ? '' : 'none';
+  document.querySelector('.todo-progress').style.display = total ? '' : 'none';
 
   const filtered = todos.filter(t => {
     if (todoFilter === 'active') return !t.done;
@@ -1072,23 +1238,33 @@ function renderTodos() {
     return true;
   });
 
-  if (!filtered.length) { $('todo-list').innerHTML = '<div class="todo-empty">Ingen oppgaver her 🎯</div>'; return; }
-  const now = Date.now();
+  if (!filtered.length) {
+    const msg = !total ? 'Ingen oppgaver. Skriv en over og trykk Enter.'
+      : todoFilter === 'done' ? 'Ingenting er fullført ennå.'
+      : todoFilter === 'h' ? 'Ingen oppgaver med høy prioritet.'
+      : 'Alt er gjort.';
+    $('todo-list').innerHTML = `<div class="empty">${msg}</div>`; return;
+  }
+  const now = new Date(); now.setHours(0,0,0,0);
   $('todo-list').innerHTML = filtered.map(t => {
     const idx = todos.indexOf(t);
     let dueHtml = '';
     if (t.due) {
-      const ms = new Date(t.due).getTime() - now;
-      const ov = !t.done && ms < 0;
-      dueHtml = `<span class="todo-due${ov?' ov':''}">${ov?'⚠ ':''}${new Date(t.due).toLocaleDateString('no',{day:'numeric',month:'short'})}</span>`;
+      const due = new Date(t.due + 'T00:00');
+      const days = Math.round((due - now) / 86400000);
+      const ov = !t.done && days < 0;
+      const txt = days === 0 ? 'i dag' : days === 1 ? 'i morgen' : due.toLocaleDateString('nb-NO',{day:'numeric',month:'short'});
+      dueHtml = `<span class="todo-due num${ov?' ov':''}" title="${ov ? 'Fristen har gått ut' : 'Frist'}">${txt}</span>`;
     }
-    return `<div class="todo-item${t.done?' done':''}${t.priority?' '+PRIO_CLASS[t.priority]:''}">
-      <div class="todo-check${t.done?' on':''}" onclick="toggleTodo(${idx})">${t.done?'✓':''}</div>
-      <span class="todo-text" title="${esc(t.text)}">${esc(t.text)}</span>
+    const prio = t.priority ? ` ${PRIO_CLASS[t.priority]}` : '';
+    return `<div class="row todo-item${t.done?' done':''}${prio}${t.id===justToggled?' just':''}">
+      <button class="todo-check${t.done?' on':''}" onclick="toggleTodo(${idx})" aria-label="${t.done?'Marker som ikke gjort':'Marker som gjort'}"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5"/></svg></button>
+      <span class="row-text" title="${esc(t.text)}">${esc(t.text)}</span>
       ${dueHtml}
-      <button class="todo-del" onclick="deleteTodo(${idx})">✕</button>
+      <button class="del" onclick="deleteTodo(${idx})" aria-label="Slett oppgave">${icon('x')}</button>
     </div>`;
   }).join('');
+  justToggled = null;
 }
 
 const onTodoKey = e => { if (e.key === 'Enter') addTodo(); };
@@ -1098,10 +1274,10 @@ async function addTodo() {
     priority: $('todo-prio').value || null,
     due:      $('todo-due').value  || null,
   });
-  inp.value = ''; $('todo-prio').value = ''; $('todo-due').value = '';
+  inp.value = ''; setPrio(''); $('todo-due').value = '';
   await saveTodos(); renderTodos();
 }
-async function toggleTodo(i) { todos[i].done = !todos[i].done; await saveTodos(); renderTodos(); }
+async function toggleTodo(i) { todos[i].done = !todos[i].done; justToggled = todos[i].id; await saveTodos(); renderTodos(); }
 async function deleteTodo(i) { todos.splice(i,1); await saveTodos(); renderTodos(); }
 async function clearDone()   { todos = todos.filter(t => !t.done); await saveTodos(); renderTodos(); }
 
@@ -1130,26 +1306,33 @@ function calcStreak(dates) {
   return streak;
 }
 
+let justHabit = null;
 function renderHabits() {
   const today = todayKey(), week = weekKeys();
   const doneCnt = habits.filter(h => (h.dates??[]).includes(today)).length;
-  $('habits-badge').textContent = habits.length ? `${doneCnt}/${habits.length} i dag` : '';
-  if (!habits.length) { $('habits-list').innerHTML = '<div class="habits-empty">Ingen vaner ennå — legg til en! 🌱</div>'; return; }
-  $('habits-list').innerHTML = habits.map((h,i) => {
+  $('habits-badge').textContent = habits.length ? `${doneCnt} av ${habits.length} i dag` : '';
+  if (!habits.length) { $('habits-list').innerHTML = '<div class="empty">Ingen vaner ennå. Legg til noe du vil gjøre hver dag.</div>'; return; }
+  const head = `<div class="habit-head" aria-hidden="true">${week.map(day => {
+    const dn = new Date(day + 'T12:00');
+    return `<span class="${day===today?'t':''}">${WDAYS[dn.getDay()][0]}</span>`;
+  }).join('')}</div>`;
+  $('habits-list').innerHTML = head + habits.map((h,i) => {
     const dates = h.dates ?? [];
     const streak = calcStreak(dates);
-    const days = week.map((day,wi) => {
-      const dn = new Date(day);
+    const days = week.map(day => {
+      const dn = new Date(day + 'T12:00');
       const isToday = day === today, done = dates.includes(day);
-      return `<div class="hday${done?' done':''}${isToday?' today':''}" onclick="toggleHabit(${i},'${day}')" title="${WDAYS[dn.getDay()]}">${done?'✓':''}</div>`;
+      const just = justHabit === `${i}|${day}`;
+      return `<button class="hday${done?' done':''}${isToday?' today':''}${just?' just':''}" onclick="toggleHabit(${i},'${day}')" aria-label="${DAYS[dn.getDay()]}: ${done?'gjort':'ikke gjort'}" title="${DAYS[dn.getDay()]}"></button>`;
     }).join('');
-    return `<div class="habit-item">
+    return `<div class="row habit-item">
       <span class="habit-name">${esc(h.name)}</span>
-      <span class="habit-streak">🔥${streak}</span>
+      <span class="habit-streak num${streak>=3?' hot':''}">${streak ? `${streak} på rad` : ''}</span>
       <div class="habit-days">${days}</div>
-      <button class="habit-del" onclick="deleteHabit(${i})">✕</button>
+      <button class="del" onclick="deleteHabit(${i})" aria-label="Slett vane">${icon('x')}</button>
     </div>`;
   }).join('');
+  justHabit = null;
 }
 
 function addHabit() {
@@ -1161,6 +1344,7 @@ function toggleHabit(i, day) {
   const dates = habits[i].dates ?? (habits[i].dates = []);
   const idx = dates.indexOf(day);
   idx >= 0 ? dates.splice(idx,1) : dates.push(day);
+  justHabit = `${i}|${day}`;
   saveHabits(); renderHabits();
 }
 function deleteHabit(i) { habits.splice(i,1); saveHabits(); renderHabits(); }
@@ -1173,22 +1357,26 @@ const loadCountdowns = () => { countdowns = LS.get('dash_countdowns', []); rende
 const saveCountdowns = () => LS.set('dash_countdowns', countdowns);
 
 function renderCountdowns() {
-  if (!countdowns.length) { $('cd-list').innerHTML = '<div class="cd-empty">Ingen nedtellinger — legg til en! ⏳</div>'; return; }
+  const upcoming = countdowns.filter(cd => cd.ts > Date.now()).length;
+  $('cd-badge').textContent = upcoming ? `${upcoming} kommende` : '';
+  if (!countdowns.length) { $('cd-list').innerHTML = '<div class="empty">Legg til en dato du gleder deg til, eller en frist.</div>'; return; }
   const now = Date.now();
-  $('cd-list').innerHTML = countdowns.map((cd,i) => {
+  const sorted = countdowns.map((cd,i) => ({cd,i})).sort((a,b) => (a.cd.ts<now) - (b.cd.ts<now) || a.cd.ts - b.cd.ts);
+  $('cd-list').innerHTML = sorted.map(({cd,i}) => {
     const ms = cd.ts - now, past = ms < 0, abs = Math.abs(ms);
     const d = Math.floor(abs/86400000), h = Math.floor((abs%86400000)/3600000), m = Math.floor((abs%3600000)/60000);
-    const str = past ? 'Passert' : d > 0 ? `${d}d ${h}t` : h > 0 ? `${h}t ${m}m` : `${m}m`;
-    return `<div class="cd-item">
-      <span class="cd-name">${esc(cd.name)}</span>
-      <span class="cd-time${past?' past':ms<86400000*3?' soon':''}">${str}</span>
-      <button class="cd-del" onclick="deleteCountdown(${i})">✕</button>
+    const str = past ? 'Passert' : d > 0 ? `${d} d ${h} t` : h > 0 ? `${h} t ${m} min` : `${m} min`;
+    const when = new Date(cd.ts).toLocaleString('nb-NO',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+    return `<div class="row cd-item" title="${when}">
+      <span class="row-text">${esc(cd.name)}</span>
+      <span class="cd-time num${past?' past':ms<86400000*3?' soon':''}">${str}</span>
+      <button class="del" onclick="deleteCountdown(${i})" aria-label="Slett nedtelling">${icon('x')}</button>
     </div>`;
   }).join('');
 }
 function addCountdown() {
   const name = $('cd-name').value.trim(), date = $('cd-date').value;
-  if (!name || !date) { showToast('Fyll inn navn og dato'); return; }
+  if (!name || !date) { showToast('Skriv et navn og velg dato'); return; }
   countdowns.push({name, ts: new Date(date).getTime(), id:Date.now()});
   $('cd-name').value = ''; $('cd-date').value = '';
   saveCountdowns(); renderCountdowns();
@@ -1211,7 +1399,7 @@ async function saveNotes(text) {
 function updateNotesInfo() {
   const text = $('notes-area').value;
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-  $('notes-info').textContent = `${text.length} tegn · ${words} ord`;
+  $('notes-info').textContent = words ? `${words} ord` : '';
 }
 function onNotesInput() {
   updateNotesInfo();
@@ -1322,16 +1510,17 @@ function pomoRender() {
   const {secsLeft,phase,session,done,focusMins,breakMins,totalSess,running} = pomo;
   const m = Math.floor(secsLeft/60), s = secsLeft%60;
   $('pomo-digits').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  $('pomo-phase').textContent  = {focus:'Fokus',break:'Pause',done:'Ferdig ✓'}[phase]??'Fokus';
+  $('pomo-phase').textContent  = {focus:'Fokus',break:'Pause',done:'Ferdig'}[phase]??'Fokus';
   const total = phase==='break' ? breakMins*60 : focusMins*60;
   const C = 2*Math.PI*44;
   $('pomo-ring').style.strokeDashoffset = C*(1-secsLeft/total);
-  $('pomo-ring').style.stroke = phase==='break'?'var(--blue)':phase==='done'?'var(--green)':'var(--red)';
+  $('pomo-ring').style.stroke = phase==='break'?'var(--fjord)':phase==='done'?'var(--mynte)':'var(--nype)';
   $('pomo-sess').textContent  = `Økt ${Math.min(session,totalSess)} av ${totalSess}`;
   $('pomo-dots').innerHTML    = Array.from({length:totalSess},(_,i)=>
     `<div class="pomo-dot${i<done?' done':i===done&&running&&phase==='focus'?' active':''}"></div>`
   ).join('');
-  $('pomo-hdr').textContent   = running ? (phase==='break'?'Pause':'Fokus') : '';
+  $('pomo-hdr').textContent   = running ? `${phase==='break'?'Pause':'Fokus'} ${$('pomo-digits').textContent}` : '';
+  $('pomo-hdr').classList.add('num');
   $('pomo-today').textContent = pomoGetToday();
 }
 
@@ -1341,15 +1530,16 @@ function pomoRender() {
 let clips = [];
 const loadClipboard  = () => { clips = LS.get('dash_clip', []); renderClips(); };
 const saveClipboard  = () => LS.set('dash_clip', clips);
-const timeAgo = ts => { const m=Math.floor((Date.now()-ts)/60000); return m<1?'nå':m<60?m+'m':m<1440?Math.floor(m/60)+'t':Math.floor(m/1440)+'d'; };
+const timeAgo = ts => { const m=Math.floor((Date.now()-ts)/60000); return m<1?'nå':m<60?m+' min':m<1440?Math.floor(m/60)+' t':m<10080?Math.floor(m/1440)+' d':new Date(ts).toLocaleDateString('nb-NO',{day:'numeric',month:'short'}); };
 
 function renderClips() {
-  if (!clips.length) { $('clip-list').innerHTML = '<div class="clip-empty">Utklippstavlen er tom 📋</div>'; return; }
+  $('clip-badge').textContent = clips.length ? `${clips.length}` : '';
+  if (!clips.length) { $('clip-list').innerHTML = '<div class="empty">Lagre e-postadresser, lenker og annet du limer inn ofte. Trykk for å kopiere.</div>'; return; }
   $('clip-list').innerHTML = clips.map((c,i) =>
-    `<div class="clip-item" id="cl-${i}" onclick="copyClip(${i})" title="Klikk for å kopiere">
-      <span class="clip-text">${esc(c.text)}</span>
-      <span class="clip-time">${timeAgo(c.ts)}</span>
-      <span class="clip-ic">📋</span>
+    `<div class="row clip-item" id="cl-${i}" onclick="copyClip(${i})" title="Trykk for å kopiere" role="button" tabindex="0" onkeydown="if(event.key==='Enter')copyClip(${i})">
+      <span class="row-text">${esc(c.text)}</span>
+      <span class="clip-time num">${timeAgo(c.ts)}</span>
+      <span class="clip-ic">${icon('copy')}</span>
     </div>`
   ).join('');
 }
@@ -1362,8 +1552,8 @@ function addClip() {
 async function copyClip(i) {
   try { await navigator.clipboard.writeText(clips[i].text); } catch {}
   const el = $('cl-'+i);
-  if (el) { el.classList.add('copied'); setTimeout(()=>el.classList.remove('copied'),1200); }
-  showToast('📋 Kopiert!');
+  if (el) { el.classList.add('copied'); el.querySelector('.clip-ic').innerHTML = icon('check'); setTimeout(()=>{ el.classList.remove('copied'); el.querySelector('.clip-ic').innerHTML = icon('copy'); },1400); }
+  showToast('Kopiert');
 }
 function clearClipboard() { if (!clips.length) return; clips=[]; saveClipboard(); renderClips(); }
 
@@ -1385,8 +1575,9 @@ function renderShortcuts() {
   shortcuts.forEach((sc, i) => {
     const tile = document.createElement('div');
     tile.className = 'app-tile custom';
-    tile.innerHTML = `<div class="app-emoji">${sc.emoji||'🌐'}</div><div class="app-label">${esc(sc.name)}</div>
-      <button class="del-btn" onclick="event.stopPropagation();delShortcut(${i})">✕</button>`;
+    tile.title = `Åpne ${sc.name}`;
+    tile.innerHTML = `<span class="app-ic"><span class="app-emoji">${sc.emoji||'🌐'}</span></span><span class="app-label">${esc(sc.name)}</span>
+      <button class="del-btn" onclick="event.stopPropagation();delShortcut(${i})" aria-label="Fjern ${esc(sc.name)}">${icon('x')}</button>`;
     tile.onclick = () => { try { api.shortcutLaunch(sc); } catch { if (sc.url) window.open(sc.url,'_blank'); } };
     addTile.parentNode.insertBefore(tile, addTile);
   });
@@ -1411,7 +1602,7 @@ async function saveShortcut() {
   const isUrl = path.startsWith('http')||path.startsWith('www.');
   const sc = {name, emoji:selEmoji, ...(isUrl ? {url: path.startsWith('www.')?'https://'+path:path} : {path})};
   shortcuts.push(sc); await saveShortcuts(); renderShortcuts(); closeModal();
-  showToast('✅ Snarvei lagt til');
+  showToast('Snarvei lagt til');
 }
 async function delShortcut(i) { shortcuts.splice(i,1); await saveShortcuts(); renderShortcuts(); }
 const closeModal = () => $('modal').style.display = 'none';
@@ -1432,16 +1623,19 @@ const setAuthUI = a => {
   $('sp-login-btn').style.display  = a ? 'none' : '';
   $('sp-logout-btn').style.display = a ? ''     : 'none';
 };
-const volIcon = v => v===0?'🔇':v<40?'🔈':v<75?'🔉':'🔊';
+const volIcon = v => icon(v===0?'vol0':v<50?'vol1':'vol2');
 const fmtMs   = ms => { const s=Math.floor(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
 
+function renderSpLogin() {
+  $('sp-content').innerHTML = '<div class="empty">Logg inn med Spotify for å se hva som spilles og styre musikken herfra.</div>';
+}
 async function doSpotifyLogin()  { try { await api.login();  } catch {} }
 async function doSpotifyLogout() {
   sp.playing=false; sp.authed=false;
   clearInterval(sp.pollIv); sp.pollIv=null; stopProgTimer();
   try { await api.logout(); } catch {}
   setAuthUI(false); setDot(false);
-  $('sp-content').innerHTML = '<div class="sp-empty">Logg inn for å se musikk</div>';
+  renderSpLogin();
 }
 
 try {
@@ -1466,16 +1660,28 @@ function startProgTimer() {
   }, 500);
 }
 
+const playIcon = () => sp.playing ? icon('pause') : icon('play');
+const badgeHtml = () => `<span class="bars"><span></span><span></span><span></span></span>${sp.playing?'Spilles nå':'Pause'}`;
+const repeatTitle = () => `Gjenta: ${sp.repeat==='off'?'av':sp.repeat==='context'?'spillelisten':'sangen'}`;
+const nextRepeatMode = () => sp.repeat==='off'?'context':sp.repeat==='context'?'track':'off';
+function paintVol() {
+  const sl=$('vol-sl'); if (sl) { sl.value = sp.vol; sl.style.setProperty('--v', sp.vol + '%'); }
+  const p=$('vol-pct'), ic=$('vol-ic');
+  if (p) p.textContent = sp.vol + ' %'; if (ic) ic.innerHTML = volIcon(sp.vol);
+}
+let spTrackId = null;
+
 async function loadPlayback() {
   try {
     const data = await api.getPlayback();
     const el = $('sp-content'); if (!el) return;
 
-    if (data?.offline) { el.innerHTML='<div class="sp-empty">⚠️ Ingen internettforbindelse</div>'; stopProgTimer(); return; }
+    if (data?.offline) { el.innerHTML='<div class="empty">Du er frakoblet. Musikken vises igjen når nettet er tilbake.</div>'; spTrackId=null; stopProgTimer(); return; }
 
-    if (!data || data.nothing_playing) {
-      el.innerHTML = `<div class="sp-empty"><div style="font-size:20px;margin-bottom:8px">🎵</div>Ingen musikk spilles nå</div>
-        <div class="pl-toggle-row"><button class="btn ghost" onclick="togglePl()">&#9776; Velg playlist</button></div>
+    if (!data || data.nothing_playing || !data.item) {
+      spTrackId = null;
+      el.innerHTML = `<div class="empty">Ingenting spilles akkurat nå. Velg en spilleliste, eller start musikk i Spotify.</div>
+        <div class="pl-toggle-row"><button class="btn" id="pl-btn" onclick="togglePl()">${icon('list')}${sp.showPl?'Skjul spillelister':'Velg spilleliste'}</button></div>
         <div id="pl-container"></div>`;
       stopProgTimer(); if (sp.showPl) renderPl(); return;
     }
@@ -1484,51 +1690,61 @@ async function loadPlayback() {
     sp.playing  = is_playing;
     sp.prog     = progress_ms;
     sp.dur      = track.duration_ms;
-    sp.vol      = device?.volume_percent ?? sp.vol;
+    const dragging = document.activeElement?.id === 'vol-sl';
+    if (!dragging) sp.vol = device?.volume_percent ?? sp.vol;
     sp.shuffle  = shuffle_state ?? sp.shuffle;
     sp.repeat   = repeat_state  ?? sp.repeat;
+    const pct   = Math.round(sp.prog/sp.dur*100);
+    const id    = track.id ?? track.uri ?? track.name;
+
+    // Samme sang: oppdater bare det som endrer seg, så bildet ikke blinker og glideren ikke hopper.
+    if (id === spTrackId && $('play-btn')) {
+      $('play-btn').innerHTML = playIcon();
+      $('play-btn').ariaLabel = sp.playing ? 'Pause' : 'Spill av';
+      const b = el.querySelector('.badge'); b.classList.toggle('paused', !sp.playing); b.innerHTML = badgeHtml();
+      $('shuf-btn').classList.toggle('lit', sp.shuffle);
+      const rb = $('rep-btn'); rb.classList.toggle('lit', sp.repeat!=='off'); rb.innerHTML = icon(sp.repeat==='track'?'repeat1':'repeat'); rb.title = repeatTitle();
+      $('prog-fill').style.width = pct + '%'; $('prog-cur').textContent = fmtMs(sp.prog);
+      if (!dragging) paintVol();
+      startProgTimer();
+      return;
+    }
+    spTrackId = id;
 
     const art     = track.album?.images?.[0]?.url;
     const artists = track.artists.map(a => a.name).join(', ');
-    const pct     = Math.round(sp.prog/sp.dur*100);
-    const nextRepeat = sp.repeat==='off'?'context':sp.repeat==='context'?'track':'off';
 
     el.innerHTML = `
       <div class="music-top">
-        ${art ? `<img class="album-art" src="${esc(art)}" alt=""/>` : `<div class="album-art-ph">🎵</div>`}
+        ${art ? `<img class="album-art" src="${esc(art)}" alt="Albumomslag"/>` : `<div class="album-art-ph">${icon('note')}</div>`}
         <div class="track-info">
-          <div class="track-name">${esc(track.name)}</div>
+          <div class="track-name" title="${esc(track.name)}">${esc(track.name)}</div>
           <div class="track-artist">${esc(artists)}</div>
-          <div class="badge ${sp.playing?'':'paused'}">
-            <span class="bars"><span></span><span></span><span></span></span>
-            ${sp.playing?'SPILLES':'PAUSE'}
-          </div>
+          <div class="badge ${sp.playing?'':'paused'}">${badgeHtml()}</div>
         </div>
       </div>
       <div class="sp-controls">
-        <button class="ctrl${sp.shuffle?' lit':''}" onclick="doShuffle()" title="Tilfeldig (${sp.shuffle?'på':'av'})">⇌</button>
-        <button class="ctrl" onclick="doPrev()">&#9664;&#9664;</button>
-        <button class="ctrl play" id="play-btn" onclick="doPlayPause()">${sp.playing?'&#9646;&#9646;':'&#9654;'}</button>
-        <button class="ctrl" onclick="doNext()">&#9654;&#9654;</button>
-        <button class="ctrl${sp.repeat!=='off'?' lit':''}" onclick="doRepeat('${nextRepeat}')"
-          title="Gjenta: ${sp.repeat==='off'?'av':sp.repeat==='context'?'playlist':'sang'}">${sp.repeat==='track'?'🔂':'⟳'}</button>
+        <button class="ctrl${sp.shuffle?' lit':''}" id="shuf-btn" onclick="doShuffle()" title="Tilfeldig rekkefølge" aria-label="Tilfeldig rekkefølge">${icon('shuffle')}</button>
+        <button class="ctrl" onclick="doPrev()" title="Forrige" aria-label="Forrige">${icon('prev')}</button>
+        <button class="ctrl play" id="play-btn" onclick="doPlayPause()" aria-label="${sp.playing?'Pause':'Spill av'}">${playIcon()}</button>
+        <button class="ctrl" onclick="doNext()" title="Neste" aria-label="Neste">${icon('next')}</button>
+        <button class="ctrl${sp.repeat!=='off'?' lit':''}" id="rep-btn" onclick="doRepeat(nextRepeatMode())" title="${repeatTitle()}" aria-label="Gjenta">${icon(sp.repeat==='track'?'repeat1':'repeat')}</button>
       </div>
       <div class="prog-wrap">
-        <div class="prog-bar" id="prog-bar" onclick="seekTo(event)">
-          <div class="prog-fill" id="prog-fill" style="width:${pct}%"></div>
-        </div>
-        <div class="prog-times"><span id="prog-cur">${fmtMs(sp.prog)}</span><span>${fmtMs(sp.dur)}</span></div>
+        <div class="prog-bar" id="prog-bar" onclick="seekTo(event)" title="Spol"><div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:${pct}%"></div></div></div>
+        <div class="prog-times num"><span id="prog-cur">${fmtMs(sp.prog)}</span><span>${fmtMs(sp.dur)}</span></div>
       </div>
       <div class="vol-row">
-        <span class="vol-ic" id="vol-ic" onclick="toggleMute()">${volIcon(sp.vol)}</span>
-        <input type="range" min="0" max="100" value="${sp.vol}" id="vol-sl"
+        <button class="vol-ic" id="vol-ic" onclick="toggleMute()" aria-label="Demp">${volIcon(sp.vol)}</button>
+        <input type="range" min="0" max="100" value="${sp.vol}" id="vol-sl" aria-label="Volum"
           oninput="onVolIn(this.value)" onchange="onVolCh(this.value)"/>
-        <span class="vol-pct" id="vol-pct">${sp.vol}%</span>
+        <span class="vol-pct num" id="vol-pct">${sp.vol} %</span>
       </div>
       <div class="pl-toggle-row">
-        <button class="btn ghost" id="pl-btn" onclick="togglePl()">&#9776; ${sp.showPl?'Skjul playlister':'Velg playlist'}</button>
+        <button class="btn" id="pl-btn" onclick="togglePl()">${icon('list')}${sp.showPl?'Skjul spillelister':'Velg spilleliste'}</button>
       </div>
       <div id="pl-container"></div>`;
+    paintVol();
 
     startProgTimer();
     if (sp.showPl) renderPl();
@@ -1539,8 +1755,7 @@ async function loadPlayback() {
 let volChTimer;
 function onVolIn(val) {
   sp.vol = parseInt(val); sp.muted = sp.vol===0;
-  const p=$('vol-pct'),ic=$('vol-ic');
-  if(p)p.textContent=sp.vol+'%'; if(ic)ic.textContent=volIcon(sp.vol);
+  paintVol();
 }
 function onVolCh(val) {
   clearTimeout(volChTimer);
@@ -1550,7 +1765,7 @@ function toggleMute() {
   const sl=$('vol-sl'); if(!sl)return;
   if (sp.muted) { sp.vol=sp.lastMuteVol||50; sp.muted=false; }
   else          { sp.lastMuteVol=sp.vol; sp.vol=0; sp.muted=true; }
-  sl.value=sp.vol; onVolIn(sp.vol);
+  onVolIn(sp.vol);
   clearTimeout(volChTimer);
   volChTimer=setTimeout(()=>{try{api.setVolume(sp.vol);}catch{}},250);
 }
@@ -1567,8 +1782,8 @@ async function doPlayPause() {
   try{await api.playPause(sp.playing);}catch{}
   sp.playing=!sp.playing;
   const btn=$('play-btn'),b=document.querySelector('.badge');
-  if(btn)btn.innerHTML=sp.playing?'&#9646;&#9646;':'&#9654;';
-  if(b){b.classList.toggle('paused',!sp.playing);b.innerHTML=`<span class="bars"><span></span><span></span><span></span></span>${sp.playing?'SPILLES':'PAUSE'}`;}
+  if(btn){btn.innerHTML=playIcon();btn.ariaLabel=sp.playing?'Pause':'Spill av';}
+  if(b){b.classList.toggle('paused',!sp.playing);b.innerHTML=badgeHtml();}
   sp.playing?startProgTimer():stopProgTimer();
 }
 async function doNext() { try{await api.next();}catch{}  stopProgTimer(); setTimeout(loadPlayback,600); }
@@ -1579,8 +1794,7 @@ async function doShuffle() {
   const newState = !sp.shuffle;
   try { await api.shuffle(newState); sp.shuffle=newState; } catch {}
   // Update button immediately, full refresh in background
-  const btn = document.querySelector('.ctrl:first-child');
-  if (btn) btn.classList.toggle('lit', sp.shuffle);
+  $('shuf-btn')?.classList.toggle('lit', sp.shuffle);
   setTimeout(loadPlayback, 400);
 }
 
@@ -1594,26 +1808,26 @@ async function doRepeat(nextMode) {
 function togglePl() {
   sp.showPl = !sp.showPl;
   const btn=$('pl-btn');
-  if(btn) btn.innerHTML='&#9776; '+(sp.showPl?'Skjul playlister':'Velg playlist');
+  if(btn) btn.innerHTML=icon('list')+''+(sp.showPl?'Skjul spillelister':'Velg spilleliste');
   const c=$('pl-container');
   if(sp.showPl) renderPl(); else if(c) c.innerHTML='';
 }
 async function renderPl() {
   const c=$('pl-container'); if(!c)return;
-  c.innerHTML='<div class="pl-section"><div class="pl-title-row"><span class="pl-title">Mine playlister</span></div><div class="loading"><span class="spin">⊙</span> Laster…</div></div>';
+  c.innerHTML=`<div class="pl-section"><div class="pl-title">Dine spillelister</div>${loadingHtml('Henter spillelister…')}</div>`;
   try {
     if(!sp.plCache){const d=await api.getPlaylists(); sp.plCache=d?.items??[];}
-    if(!sp.plCache.length){c.innerHTML='<div class="pl-section"><div class="sp-empty">Ingen playlister</div></div>';return;}
+    if(!sp.plCache.length){c.innerHTML='<div class="pl-section"><div class="empty">Du har ingen spillelister på Spotify ennå.</div></div>';return;}
     const items=sp.plCache.map(pl=>{
       const img=pl.images?.[0]?.url;
-      return`<div class="pl-item" onclick="playPl('${esc(pl.uri)}')">
-        ${img?`<img class="pl-thumb" src="${esc(img)}" alt=""/>`:`<div class="pl-thumb-ph">🎵</div>`}
-        <span class="pl-name">${esc(pl.name)}</span>
-        <span class="pl-count">${pl.tracks?.total??'?'}</span>
-        <button class="pl-play">&#9654;</button>
+      return`<div class="row pl-item" onclick="playPl('${esc(pl.uri)}')" role="button" tabindex="0" title="Spill ${esc(pl.name)}">
+        ${img?`<img class="pl-thumb" src="${esc(img)}" alt=""/>`:`<div class="pl-thumb-ph">${icon('note')}</div>`}
+        <span class="row-text">${esc(pl.name)}</span>
+        <span class="pl-count num">${pl.tracks?.total??''} ${pl.tracks?.total===1?'sang':'sanger'}</span>
+        <span class="pl-play">${icon('play')}</span>
       </div>`;
     }).join('');
-    c.innerHTML=`<div class="pl-section"><div class="pl-title-row"><span class="pl-title">Mine playlister</span></div><div class="pl-list">${items}</div></div>`;
+    c.innerHTML=`<div class="pl-section"><div class="pl-title">Dine spillelister</div><div class="pl-list">${items}</div></div>`;
   } catch {}
 }
 async function playPl(uri) {
@@ -1621,9 +1835,9 @@ async function playPl(uri) {
     const result=await api.playContext(uri);
     if(result?.ok){sp.showPl=false;stopProgTimer();setTimeout(loadPlayback,800);return;}
     let msg='';
-    if(result?.error==='premium_required')msg='<strong>⚠️ Krever Spotify Premium</strong>API-avspilling krever Premium.';
-    else if(result?.error==='no_device')msg='<strong>📱 Ingen aktiv enhet</strong>Åpne Spotify og prøv igjen.';
-    else msg='<strong>⚠️ Feil</strong>Sjekk at Spotify er åpent.';
+    if(result?.error==='premium_required')msg='<strong>Krever Spotify Premium</strong>Spotify lar bare Premium-kontoer styre avspilling fra andre apper.';
+    else if(result?.error==='no_device')msg='<strong>Ingen aktiv Spotify-enhet</strong>Åpne Spotify på PC-en eller telefonen, spill noe kort, og prøv igjen.';
+    else msg='<strong>Fikk ikke startet spillelisten</strong>Sjekk at Spotify er åpent og prøv igjen.';
     const w=document.createElement('div');w.className='dev-warn';w.innerHTML=msg;
     const c=$('pl-container');c?.querySelector('.dev-warn')?.remove();if(c)c.prepend(w);
     setTimeout(()=>w.remove(),7000);
@@ -1635,6 +1849,11 @@ async function playPl(uri) {
 ═══════════════════════════════════════════════════════════════════════════ */
 async function init() {
   applySettings();
+  setSE(getSetting('searchEngine', 'google'));
+  setPrio('');
+  renderSpLogin();
+  const loc = LS.get('dash_wx_loc', null);
+  if (loc && navigator.onLine) loadWx(loc.lat, loc.lon, loc.name);
   loadShortcuts();
   loadHabits();
   loadCountdowns();
@@ -1666,11 +1885,11 @@ try {
     if (!banner) return;
 
     if (status === 'available') {
-      msg.textContent = `⬇️ Laster ned versjon ${version}…`;
+      msg.textContent = `Laster ned versjon ${version}…`;
       btn.style.display = 'none';
       banner.classList.add('show');
     } else if (status === 'downloaded') {
-      msg.textContent = `✅ Versjon ${version} klar til installasjon`;
+      msg.textContent = `Versjon ${version} er klar`;
       btn.style.display = '';
       banner.classList.add('show');
     }

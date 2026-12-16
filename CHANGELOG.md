@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.0.10](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.0.9...v1.0.10) (2026-12-16)
+
+### Design
+
+* Nytt utseende «Blåtime»: nye farger, skriften Schibsted Grotesk (følger med appen) og egne ikoner og værsymboler i stedet for emoji.
+* Stor rullende klokke øverst, med været og maskinbruk ved siden av.
+* Bedre plass: værvarselet viser alle sju dager uten å rulle, nedtellinger og utklippstavle starter sammenfoldet.
+* Tydeligere gjøremål: prioritetsknapp med tekst, filteret «Viktige», og telleren viser hvor mange som er igjen.
+
+### Forbedringer
+
+* Været husker stedet ditt og hentes automatisk når appen starter.
+* Spotify-delen blinker ikke lenger hvert femte sekund, og volumglideren hopper ikke mens du drar i den.
+* Søkemotoren huskes, og Esc lukker innstillinger og dialoger.
+* Respekterer «reduser bevegelse» i Windows.
+
 ### [1.0.9](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.0.8...v1.0.9) (2026-12-16)
 
 ### Sikkerhet

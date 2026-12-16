@@ -6,6 +6,8 @@
 ![Plattform](https://img.shields.io/badge/plattform-Windows-0078d4)
 ![Electron](https://img.shields.io/badge/Electron-41-47848f)
 
+<p align="center"><img src="docs/skjermbilde.png" alt="Mitt Dashboard" width="420"></p>
+
 ---
 
 ## Innhold
