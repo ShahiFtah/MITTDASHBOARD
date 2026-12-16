@@ -17,6 +17,9 @@
    og ett varmt lampelys som aksent. Skrift: Schibsted Grotesk (OFL).
    Klokka øverst er det eneste store elementet; resten er rolig og tett.
 ══════════════════════════════════════════════════════════════════════════ */
+/* Aksentfargen er registrert som farge, så den kan gli over til fargen fra et nytt albumomslag. */
+@property --accent{syntax:'<color>';inherits:true;initial-value:#F2B45E}
+@property --on-accent{syntax:'<color>';inherits:true;initial-value:#1A1206}
 @font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:block;
   src:url('fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -80,7 +83,7 @@
 :root[data-theme="light"] .modal{background:var(--natt)}
 :root[data-theme="light"] .field input{background:#fff}
 html,body{height:100%;overflow:hidden}
-html{transition:background-color .3s}
+html{transition:background-color .3s,--accent 1.2s cubic-bezier(.4,0,.2,1),--on-accent 1.2s}
 body{transition:background-color .3s,color .3s}
 body{
   background:var(--natt);color:var(--sno);
@@ -391,6 +394,15 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .ctrl:hover{background:var(--skumring);color:var(--sno)}
 .ctrl:active{transform:scale(.9)}
 .ctrl.play{width:46px;height:46px;background:var(--sno);color:var(--natt)}
+:root.album-tint .ctrl.play{background:var(--accent);color:var(--on-accent)}
+:root.album-tint .ctrl.play:hover{background:var(--accent)}
+:root.album-tint .prog-fill{background:var(--accent)}
+#sec-spotify{position:relative;overflow:hidden}
+#sec-spotify>*{position:relative}
+#sec-spotify::before{content:'';position:absolute;left:-70px;top:24px;width:360px;height:280px;pointer-events:none;opacity:0;transition:opacity 1.2s;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 26%,transparent),transparent)}
+:root[data-theme="light"] #sec-spotify::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
+:root.album-tint #sec-spotify::before{opacity:1}
 .ctrl.play:hover{background:var(--sno);filter:brightness(1.15);transform:scale(1.04)}
 .ctrl.play svg{width:18px;height:18px;fill:currentColor;stroke:none}
 .ctrl.lit{color:var(--accent)}
@@ -773,6 +785,8 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
     <div class="accent-dot" data-c="#F07C7E" style="background:#F07C7E" onclick="setAccent('#F07C7E')" title="Nype"></div>
     <div class="accent-dot" data-c="#E9EDF4" style="background:#E9EDF4" onclick="setAccent('#E9EDF4')" title="Snø"></div>
   </div>
+  <div class="s-row" style="margin-top:10px"><div><div class="s-label">Farge fra albumomslaget</div><div class="s-sub">Aksentfargen følger musikken du hører på</div></div>
+    <label class="toggle-sw"><input type="checkbox" id="s-albumtint" checked onchange="saveSetting('albumTint',this.checked);applyAccent()"><span class="toggle-track"></span></label></div>
   <div class="s-sect">Lyd</div>
   <div class="s-row"><div class="s-label">Lyd når en fokusøkt er ferdig</div>
     <label class="toggle-sw"><input type="checkbox" id="s-sound" checked onchange="saveSetting('pomoSound',this.checked)"><span class="toggle-track"></span></label></div>
@@ -974,6 +988,7 @@ function applyTheme() {
     const on = b.dataset.t === pref; b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
   });
   setAccent(getSetting('accent', '#F2B45E'), false);
+  $('s-albumtint').checked = getSetting('albumTint', true);
 }
 function setTheme(t) { saveSetting('theme', t); applyTheme(); }
 darkMQ.addEventListener('change', () => { if (getSetting('theme', 'dark') === 'system') applyTheme(); });
@@ -983,15 +998,80 @@ const OLD_ACCENTS = {'#1DB954':'#74D3A9','#3d8fd4':'#86B8FF','#8b5fe0':'#B79CF5'
 function setAccent(color, save = true) {
   color = OLD_ACCENTS[color] ?? color;
   if (save) saveSetting('accent', color);
+  applyAccent();
   const light = isLight();
-  document.documentElement.style.setProperty('--accent', light ? (ACCENT_LIGHT[color] ?? color) : color);
-  document.documentElement.style.setProperty('--on-accent', light ? '#FFFFFF' : (color === '#E9EDF4' ? '#0E1421' : '#1A1206'));
   document.querySelectorAll('.accent-dot').forEach(d => {
     d.style.background = light ? ACCENT_LIGHT[d.dataset.c] : d.dataset.c;
   });
   document.querySelectorAll('.accent-dot').forEach(d =>
     d.classList.toggle('active', d.dataset.c.toLowerCase() === color.toLowerCase())
   );
+}
+
+/* ── Farge fra albumomslaget ─────────────────────────────────────────────
+   Finner den mest framtredende fargerike tonen i omslaget, og justerer
+   lysheten etter temaet så tekst og knapper i aksentfarge er lette å lese. */
+let albumHsl = null, albumArtUrl = null;
+function applyAccent() {
+  const root = document.documentElement, light = isLight();
+  const user = OLD_ACCENTS[getSetting('accent', '#F2B45E')] ?? getSetting('accent', '#F2B45E');
+  const tint = getSetting('albumTint', true) && albumHsl;
+  root.classList.toggle('album-tint', !!tint);
+  if (tint) {
+    const [h, s] = albumHsl;
+    const sat = clamp(s, 42, light ? 72 : 82);
+    // Juster lysheten til teksten i aksentfarge har god kontrast mot bakgrunnen (WCAG 4,5:1 / 6:1).
+    const bg = light ? [246,247,250] : [14,20,33], need = light ? 4.6 : 6;
+    let lig = light ? 42 : 62;
+    while (contrast(hslRgb(h, sat, lig), bg) < need && lig > 18 && lig < 86) lig += light ? -2 : 2;
+    root.style.setProperty('--accent', `hsl(${h} ${sat}% ${lig}%)`);
+    root.style.setProperty('--on-accent', light ? '#FFFFFF' : `hsl(${h} 45% 10%)`);
+  } else {
+    root.style.setProperty('--accent', light ? (ACCENT_LIGHT[user] ?? user) : user);
+    root.style.setProperty('--on-accent', light ? '#FFFFFF' : (user === '#E9EDF4' ? '#0E1421' : '#1A1206'));
+  }
+}
+function hslRgb(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h/30) % 12, a = s * Math.min(l, 1-l);
+  return [0, 8, 4].map(n => 255 * (l - a * Math.max(-1, Math.min(k(n)-3, 9-k(n), 1))));
+}
+function contrast(c1, c2) {
+  const L = c => { const [r,g,b] = c.map(v => { v /= 255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055) ** 2.4; }); return .2126*r + .7152*g + .0722*b; };
+  const a = L(c1), b = L(c2); return (Math.max(a,b) + .05) / (Math.min(a,b) + .05);
+}
+function dominantHue(img) {
+  const N = 28, c = document.createElement('canvas'); c.width = c.height = N;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, N, N);
+  const px = ctx.getImageData(0, 0, N, N).data;
+  const buckets = Array.from({length: 24}, () => ({w: 0, h: 0, s: 0}));
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i]/255, g = px[i+1]/255, b = px[i+2]/255;
+    const max = Math.max(r,g,b), min = Math.min(r,g,b), l = (max+min)/2, d = max-min;
+    if (d < 0.08 || l < 0.12 || l > 0.92) continue;          // grått, svart eller hvitt teller ikke
+    const s = d / (1 - Math.abs(2*l - 1));
+    let h = max === r ? ((g-b)/d) % 6 : max === g ? (b-r)/d + 2 : (r-g)/d + 4;
+    h = (h * 60 + 360) % 360;
+    const w = s * (1 - Math.abs(l - 0.5));                   // mettede mellomtoner veier mest
+    const bk = buckets[Math.floor(h / 15)];
+    bk.w += w; bk.h += h * w; bk.s += s * w;
+  }
+  const best = buckets.reduce((a, b) => b.w > a.w ? b : a);
+  if (best.w < 1.5) return null;                              // nesten gråtoneomslag: bruk valgt farge
+  return [Math.round(best.h / best.w), Math.round(best.s / best.w * 100)];
+}
+async function updateAlbumColor(url) {
+  if (url === albumArtUrl) return;
+  albumArtUrl = url;
+  if (!url) { albumHsl = null; applyAccent(); return; }
+  try {
+    const data = await api.albumArt(url);
+    if (!data || url !== albumArtUrl) return;
+    const img = new Image();
+    img.onload = () => { if (url === albumArtUrl) { albumHsl = dominantHue(img); applyAccent(); } };
+    img.src = data;
+  } catch {}
 }
 
 function exportData() {
@@ -1711,6 +1791,7 @@ async function doSpotifyLogout() {
   clearInterval(sp.pollIv); sp.pollIv=null; stopProgTimer();
   try { await api.logout(); } catch {}
   setAuthUI(false); setDot(false);
+  updateAlbumColor(null);
   renderSpLogin();
 }
 
@@ -1756,6 +1837,7 @@ async function loadPlayback() {
 
     if (!data || data.nothing_playing || !data.item) {
       spTrackId = null;
+      updateAlbumColor(null);
       el.innerHTML = `<div class="empty">Ingenting spilles akkurat nå. Velg en spilleliste, eller start musikk i Spotify.</div>
         <div class="pl-toggle-row"><button class="btn" id="pl-btn" onclick="togglePl()">${icon('list')}${sp.showPl?'Skjul spillelister':'Velg spilleliste'}</button></div>
         <div id="pl-container"></div>`;
@@ -1786,6 +1868,7 @@ async function loadPlayback() {
       return;
     }
     spTrackId = id;
+    updateAlbumColor(track.album?.images?.at(-1)?.url ?? track.album?.images?.[0]?.url ?? null);
 
     const art     = track.album?.images?.[0]?.url;
     const artists = track.artists.map(a => a.name).join(', ');

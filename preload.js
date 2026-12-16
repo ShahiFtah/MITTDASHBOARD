@@ -11,7 +11,7 @@ const INVOKE_CHANNELS = new Set([
   'shortcuts-get', 'shortcuts-save', 'shortcut-launch',
   'todos-get', 'todos-save',
   'notes-get', 'notes-save',
-  'system-info', 'notify',
+  'system-info', 'notify', 'spotify-art',
 ]);
 
 const SEND_CHANNELS = new Set([
@@ -54,6 +54,7 @@ contextBridge.exposeInMainWorld('api', {
   setVolume:    (v)       => safeInvoke('spotify-set-volume', Number(v)),
   seek:         (ms)      => safeInvoke('spotify-seek', Number(ms)),
   getPlaylists: ()        => safeInvoke('spotify-get-playlists'),
+  albumArt:     (url)     => safeInvoke('spotify-art', url),
   playContext:  (uri)     => safeInvoke('spotify-play-context', uri),
   // shuffle(state: boolean), repeat(mode: 'off'|'context'|'track')
   shuffle: (state) => safeInvoke('spotify-shuffle', Boolean(state)),

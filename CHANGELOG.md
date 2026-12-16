@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.0.11](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.0.10...v1.0.11) (2026-12-16)
+
+### Nytt
+
+* Farge fra albumomslaget: aksentfargen glir over til hovedfargen i omslaget på sangen som spilles, med en svak glød bak omslaget. Fargen gjøres mørkere i lyst tema så alt er lett å lese. Kan slås av under Innstillinger → Aksentfarge.
+
 ### [1.0.10](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.0.9...v1.0.10) (2026-12-16)
 
 ### Design
