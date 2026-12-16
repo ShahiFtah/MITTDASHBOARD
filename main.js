@@ -420,6 +420,26 @@ ipcMain.handle('spotify-repeat', async (_, mode) => {
   } catch (e) { return { error: e.message }; }
 });
 
+/* ── Albumomslag ─────────────────────────────────────────────── */
+// UI-et trenger pikslene i omslaget for å finne fargen. Bilder fra en annen
+// opprinnelse kan ikke leses fra et canvas, så main henter dem og sender en data-URL.
+const artCache = new Map();
+ipcMain.handle('spotify-art', async (_, url) => {
+  if (typeof url !== 'string' || !/^https:\/\/i\.scdn\.co\/image\/[a-f0-9]+$/i.test(url)) return null;
+  if (artCache.has(url)) return artCache.get(url);
+  try {
+    const res = await fetch(url, { timeout: 6000 });
+    const type = res.headers.get('content-type') || '';
+    if (!res.ok || !/^image\/(jpeg|png|webp)$/.test(type)) return null;
+    const buf = await res.buffer();
+    if (buf.length > 2 * 1024 * 1024) return null;
+    const dataUrl = `data:${type};base64,${buf.toString('base64')}`;
+    if (artCache.size > 30) artCache.delete(artCache.keys().next().value);
+    artCache.set(url, dataUrl);
+    return dataUrl;
+  } catch { return null; }
+});
+
 /* ── Playlists ───────────────────────────────────────────────── */
 ipcMain.handle('spotify-get-playlists', async () => {
   try {

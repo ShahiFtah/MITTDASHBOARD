@@ -1,6 +1,6 @@
 {
   "name": "mitt-dashboard",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Personlig dashboard med Spotify",
   "main": "main.js",
   "scripts": {
