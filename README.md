@@ -1,63 +1,105 @@
-# 🖥️ Mitt Dashboard
+<div align="center">
 
-**Et personlig skrivebords-dashboard for Windows, bygget med Electron.** Et lite, mørkt vindu som ligger øverst på skjermen og samler det du bruker hele dagen: Spotify, vær, gjøremål, vaner, notater, fokustimer og snarveier til favorittprogrammene dine.
+# Mitt Dashboard
 
-![Versjon](https://img.shields.io/badge/versjon-1.0.8-22d3ee)
-![Plattform](https://img.shields.io/badge/plattform-Windows-0078d4)
-![Electron](https://img.shields.io/badge/Electron-41-47848f)
+**Spotify, vær, gjøremål og fokustimer i ett lite vindu på Windows.**
 
-<p align="center"><img src="docs/skjermbilde.png" alt="Mitt Dashboard i mørkt tema" width="380">&nbsp;&nbsp;<img src="docs/skjermbilde-lyst.png" alt="Mitt Dashboard i lyst tema" width="380"></p>
+[![Siste versjon](https://img.shields.io/github/v/release/ShahiFtah/MITTDASHBOARD?label=versjon&color=F2B45E)](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
+![Windows 10 og 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2D6BCB)
+![Electron 41](https://img.shields.io/badge/Electron-41-47848F)
 
----
+### [Last ned for Windows](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
 
-## Innhold
+<img src="docs/skjermbilde.png" alt="Mitt Dashboard i mørkt tema, med klokke, søkefelt, snarveier og værvarsel" width="380">&nbsp;&nbsp;<img src="docs/skjermbilde-lyst.png" alt="Mitt Dashboard i lyst tema" width="380">
 
-- [Funksjoner](#-funksjoner)
-- [Kom i gang](#-kom-i-gang)
-- [Bygg og publiser](#-bygg-og-publiser)
-- [Spotify-oppsett](#-spotify-oppsett)
-- [Hurtigtaster](#️-hurtigtaster)
-- [Prosjektstruktur](#️-prosjektstruktur)
-- [Slik henger det sammen](#-slik-henger-det-sammen)
-- [Teknologi](#️-teknologi)
+</div>
 
----
+> **In English:** A small always-on-top desktop dashboard for Windows, built with Electron. It brings Spotify controls, a 7-day forecast, to-dos, habits, notes and a focus timer into one window. Spotify login uses OAuth with PKCE, the UI runs sandboxed, and the app updates itself from GitHub Releases. The interface is in Norwegian.
 
-## ✨ Funksjoner
+Jeg laget appen for å slippe å hoppe mellom faner og programmer for små ting: bytte sang, sjekke været, krysse av en oppgave. Vinduet ligger øverst på skjermen, og `Ctrl` + `Shift` + `D` viser eller skjuler det uansett hvilket program du er i.
 
-Dashboardet er delt i seksjoner som kan slås av og på og foldes sammen:
+## Dette kan den
 
-| Seksjon | Hva den gjør |
+### Musikken setter fargen
+
+Styr Spotify uten å bytte vindu: spill av, spol, juster volumet og start spillelistene dine. Aksentfargen glir over til hovedfargen i albumomslaget. I lyst tema gjøres den mørkere, så teksten fortsatt er lett å lese.
+
+<img src="docs/albumfarge.png" alt="Spotify-delen med to ulike album, i mørkt og lyst tema. Knapper og glød følger fargen i omslaget." width="100%">
+
+### Dagen på ett sted
+
+Gjøremål med prioritet og frist, vaner med ukesoversikt og rekker, og en fokustimer som sier fra når det er pause.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/hverdag.png">
+  <img src="docs/hverdag-lyst.png" alt="Gjøremål, vaner og fokustimer side om side" width="100%">
+</picture>
+
+### Og resten
+
+| Seksjon | Hva du får |
 |---|---|
-| **Snarveier** | Åpner Discord, Chrome, Spotify, YouTube og Google med ett klikk. Du kan også legge til egne snarveier til nettsider eller programmer. |
-| **Vær** | Viser nåværende vær og 7-dagersvarsel for valgfritt sted, med temperatur, nedbør, vind, UV og soloppgang/-nedgang. Bruker [Open-Meteo](https://open-meteo.com/), som er gratis og ikke krever API-nøkkel. |
-| **Gjøremål** | Enkel huskeliste som lagres lokalt. |
-| **Vaner** | Spor daglige vaner, for eksempel «Trening» eller «Les 20 min». |
+| **Vær** | Været nå og sju dager fram, med nedbør, vind, UV og soloppgang. Data fra [Open-Meteo](https://open-meteo.com/). |
+| **Snarveier** | Discord, Chrome, Spotify, YouTube og Google, pluss dine egne nettsider og programmer. |
+| **Søk** | Google, DuckDuckGo eller YouTube rett fra vinduet. |
+| **Notater** | Et fritt felt som lagres mens du skriver. |
 | **Nedtellinger** | Tell ned til datoer som betyr noe for deg. |
-| **Notater** | Et fritt notatfelt som lagres automatisk. |
-| **Fokustimer** | Pomodoro-timer med valgfri lyd når økta er ferdig. |
-| **Utklippstavle** | Lagre tekstbiter du trenger ofte. |
-| **Spotify** | Se hva som spilles, styr avspilling (play/pause, forrige/neste, volum, spoling, shuffle og repeat) og start spillelistene dine. |
+| **Utklippstavle** | Tekst du limer inn ofte. Ett trykk kopierer. |
 
-**I tillegg:**
-- 🌗 Mørkt, lyst eller automatisk tema som følger Windows
-- 🔎 Søkefelt for Google, DuckDuckGo eller YouTube
-- 🕐 Klokke og dato i tittelbjelken (12- eller 24-timers)
-- 📊 Systeminfo med CPU- og minnebruk
-- 🔔 Varsler fra Windows
-- 🔄 **Automatiske oppdateringer** – appen sjekker GitHub Releases ved oppstart, laster ned i bakgrunnen og installerer når du lukker den
-- 💾 Husker vindusposisjon og innstillinger mellom hver gang
+Alle seksjoner kan foldes sammen eller skjules. Du velger mellom mørkt og lyst tema, eller lar appen følge Windows, og det er seks aksentfarger å velge mellom.
 
----
+## Kom i gang
 
-## 🚀 Kom i gang
+1. Last ned `Mitt-Dashboard-Setup-….exe` fra [siste versjon](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest).
+2. Kjør filen. Appen er ikke signert, så Windows kan vise en advarsel. Velg **Mer info** og så **Kjør likevel** hvis du stoler på den.
+3. Søk opp stedet ditt under **Vær**, og klikk **Logg inn** under **Spotify** hvis du vil styre musikken.
 
-### Krav
+Nye versjoner lastes ned i bakgrunnen og installeres når du lukker appen.
 
-- [Node.js](https://nodejs.org/) 18 eller nyere (med `npm`)
-- Windows 10/11. Appen kan startes på macOS og Linux, men snarveiene til Discord og Chrome bruker Windows-stier.
+> **Spotify:** Avspillingskontroll krever Spotify Premium og en aktiv enhet, for eksempel Spotify-appen på PC-en. Alt annet virker uten innlogging.
 
-### Installer og kjør
+### Hurtigtaster
+
+| Tast | Handling |
+|---|---|
+| `Ctrl` + `Shift` + `D` | Vis eller skjul dashboardet |
+| `Enter` | Søk, eller legg til det du har skrevet |
+| `Esc` | Lukk innstillinger og dialoger |
+
+## Slik er den bygget
+
+```mermaid
+flowchart LR
+    UI["<b>index.html</b><br/>Grensesnitt i sandbox"]
+    PRE["<b>preload.js</b><br/>Hviteliste over kanaler"]
+    MAIN["<b>main.js</b><br/>Hovedprosess"]
+    UI <--> PRE <-->|IPC| MAIN
+    MAIN --> S["Spotify Web API"]
+    MAIN --> W["Open-Meteo"]
+    MAIN --> G["GitHub Releases"]
+    MAIN --> D[("Lokal lagring")]
+```
+
+Grensesnittet er ren HTML, CSS og JavaScript, uten rammeverk og uten byggesteg.
+
+**Valg jeg vil trekke fram:**
+
+- **Ingen hemmelig nøkkel i appen.** Alle som installerer en skrivebordsapp, får også koden. Spotify-innloggingen bruker derfor PKCE: en ny engangskode for hver innlogging i stedet for en Client Secret. `state` kontrolleres når innloggingen kommer tilbake.
+- **Grensesnittet får bare det det trenger.** Det kjører med `sandbox` og `contextIsolation`, uten tilgang til Node. Det når hovedprosessen bare gjennom kanalene som er godkjent i `preload.js`.
+- **Dataene blir på maskinen.** Oppgaver, notater, vaner og innlogging lagres lokalt. Appen har ingen egen server.
+- **Tilgjengelighet.** Appen respekterer «reduser bevegelse» i Windows, og hver aksentfarge har en egen variant for lyst tema.
+
+| Teknologi | Brukes til |
+|---|---|
+| [Electron](https://www.electronjs.org/) | Selve skrivebordsappen |
+| [electron-store](https://github.com/sindresorhus/electron-store) | Lokal lagring |
+| [electron-builder](https://www.electron.build/) og [electron-updater](https://www.electron.build/auto-update) | Installer og automatiske oppdateringer |
+| [Express](https://expressjs.com/) | Tar imot Spotify-innloggingen på `127.0.0.1:8888` |
+| [GitHub Actions](.github/workflows/release.yml) | Bygger og publiserer nye versjoner |
+
+## For utviklere
+
+Du trenger [Node.js](https://nodejs.org/) 22 og Windows 10 eller 11.
 
 ```bash
 git clone https://github.com/ShahiFtah/MITTDASHBOARD.git
@@ -66,96 +108,55 @@ npm install
 npm start
 ```
 
-Electron er en utviklingsavhengighet, så du trenger ikke installere den globalt.
+`npm run build` lager en installer i `dist/`.
 
----
+<details>
+<summary><b>Bruke din egen Spotify-app</b></summary>
 
-## 📦 Bygg og publiser
+<br>
 
-| Kommando | Hva den gjør |
-|---|---|
-| `npm start` | Starter appen i utviklingsmodus |
-| `npm run build` | Lager en Windows-installer (`.exe`, NSIS) i `dist/` |
-| `npm run release` | Øker versjonsnummeret, oppdaterer `CHANGELOG.md`, pusher tag og publiserer en ny release på GitHub |
+1. Lag en app på [developer.spotify.com](https://developer.spotify.com/dashboard).
+2. Legg til `http://127.0.0.1:8888/callback` som Redirect URI.
+3. Bytt ut `SPOTIFY_CLIENT_ID` i `main.js`. Du trenger ingen Client Secret.
 
-`npm run release` bruker [standard-version](https://github.com/conventional-changelog/standard-version) og [electron-builder](https://www.electron.build/). For å publisere må miljøvariabelen `GH_TOKEN` være satt til et GitHub-token med tilgang til repoet. Når en ny release er ute, oppdaterer alle installerte kopier seg selv neste gang de startes.
+</details>
 
----
+<details>
+<summary><b>Publisere en ny versjon</b></summary>
 
-## 🎵 Spotify-oppsett
+<br>
 
-Spotify-integrasjonen bruker OAuth 2.0 med en liten lokal server på `http://127.0.0.1:8888/callback`.
+1. Øk `version` i `package.json` og beskriv endringene i `CHANGELOG.md`.
+2. Gå til **Actions → Bygg og publiser → Run workflow** og velg **ja** for å publisere.
 
-1. Åpne Spotify-seksjonen og klikk **Logg inn**.
-2. Nettleseren åpner Spotify. Logg inn og godkjenn.
-3. Du ser «Spotify tilkoblet!», og dashboardet begynner å vise hva som spilles.
+Velger du **nei**, bygges bare en test-installer som du kan laste ned fra jobben.
 
-Innloggingen bruker **PKCE**: appen lager en ny engangskode for hver innlogging, så den trenger ingen hemmelig nøkkel (Client Secret). Tokens lagres kryptert på maskinen din og fornyes automatisk. Avspillingskontroll krever **Spotify Premium** og en aktiv enhet (for eksempel Spotify-appen på PC-en).
+</details>
 
-> **Bruker du din egen Spotify-app?** Lag en app på [developer.spotify.com](https://developer.spotify.com/dashboard), legg til `http://127.0.0.1:8888/callback` som Redirect URI og bytt ut `SPOTIFY_CLIENT_ID` i `main.js`.
+<details>
+<summary><b>Filene i prosjektet</b></summary>
 
----
-
-## ⌨️ Hurtigtaster
-
-| Tast | Handling |
-|---|---|
-| `Ctrl` + `Shift` + `D` | Vis eller skjul dashboardet, uansett hvilket program du er i |
-| `Enter` i søkefeltet | Søk |
-| `Enter` i gjøremål, vaner eller utklippstavle | Legg til |
-
----
-
-## 🗂️ Prosjektstruktur
+<br>
 
 ```
 MITTDASHBOARD/
-├── main.js          # Electron main-prosess: vindu, IPC, Spotify-auth, vær, systeminfo, auto-oppdatering
-├── preload.js       # Sikker bro mellom UI og main-prosess (hviteliste over IPC-kanaler)
+├── main.js           Vindu, Spotify, vær, lagring og oppdateringer
+├── preload.js        Broen mellom grensesnittet og main.js
 ├── src/
-│   ├── index.html   # Hele brukergrensesnittet: HTML, CSS og JavaScript i én fil
-│   └── *.png        # Ikoner til snarveiene
-├── icon.ico         # App-ikon
-├── CHANGELOG.md     # Generert av standard-version
-└── package.json     # Skript og byggoppsett for electron-builder
+│   ├── index.html    Hele grensesnittet
+│   └── fonts/        Schibsted Grotesk
+├── docs/             Skjermbilder
+└── .github/          Bygger og publiserer installeren
 ```
+
+</details>
+
+Alle endringer står i [endringsloggen](CHANGELOG.md).
 
 ---
 
-## 🧩 Slik henger det sammen
+<div align="center">
 
-```
-┌──────────────────────┐   window.api.*    ┌──────────────────────┐
-│  src/index.html (UI) │ ───────────────▶  │      preload.js      │
-│   sandbox, ingen     │                   │  hviteliste over     │
-│   Node-tilgang       │ ◀───────────────  │  tillatte kanaler    │
-└──────────────────────┘                   └──────────┬───────────┘
-                                                      │ IPC
-                                           ┌──────────▼───────────┐
-                                           │       main.js        │
-                                           │  electron-store      │──▶ lokal lagring
-                                           │  Spotify Web API     │──▶ api.spotify.com
-                                           │  Open-Meteo          │──▶ api.open-meteo.com
-                                           │  electron-updater    │──▶ GitHub Releases
-                                           └──────────────────────┘
-```
+Laget av [Shahi Ftah](https://shahiftah.me)
 
-Brukergrensesnittet kjører med `contextIsolation`, `sandbox` og uten `nodeIntegration`. Det kan bare snakke med main-prosessen gjennom kanalene som er godkjent i `preload.js`.
-
----
-
-## 🛠️ Teknologi
-
-| Teknologi | Brukes til |
-|---|---|
-| [Electron](https://www.electronjs.org/) | Skrivebordsappen |
-| [electron-store](https://github.com/sindresorhus/electron-store) | Lokal, kryptert lagring av innstillinger, tokens og data |
-| [electron-updater](https://www.electron.build/auto-update) | Automatiske oppdateringer fra GitHub Releases |
-| [electron-builder](https://www.electron.build/) | Pakking til Windows-installer |
-| [Express](https://expressjs.com/) | Lokal OAuth-callback for Spotify |
-| [node-fetch](https://github.com/node-fetch/node-fetch) | HTTP-kall mot Spotify og Open-Meteo |
-| [standard-version](https://github.com/conventional-changelog/standard-version) | Versjonering og changelog |
-
----
-
-Laget av [Shahi Ftah](https://shahiftah.me).
+</div>
