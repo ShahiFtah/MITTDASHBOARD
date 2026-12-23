@@ -10,7 +10,7 @@
 
 ### [Last ned for Windows](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
 
-<img src="docs/skjermbilde.png" alt="Mitt Dashboard i mørkt tema, med klokke, søkefelt, snarveier og værvarsel" width="380">&nbsp;&nbsp;<img src="docs/skjermbilde-lyst.png" alt="Mitt Dashboard i lyst tema" width="380">
+<img src="docs/skjermbilde.png" alt="Mitt Dashboard i mørkt tema, med klokke, søkefelt, snarveier og værvarsel" width="48%"> <img src="docs/skjermbilde-lyst.png" alt="Mitt Dashboard i lyst tema" width="48%">
 
 </div>
 
