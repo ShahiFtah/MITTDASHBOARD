@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### Ikke utgitt
+
+### Design
+
+* Nytt utseende «Klar»: gråtoner, luft og én aksentfarge som bare markerer det som skjer nå. Ny skrift, Figtree.
+* Faner nederst i stedet for én lang liste. Forsiden viser klokka, de tre neste oppgavene, fokustimeren og musikken.
+* Fokustimeren er prikker, der hver prikk er ett minutt.
+* Musikken kan styres fra alle faner.
+
+### Endret
+
+* Søkefeltet legger til en oppgave når du trykker `Enter`. Trykk pil ned og `Enter` for å søke på nettet.
+* Farge fra albumomslaget er av som standard. Slå den på under Innstillinger.
+* Maskinbruk er flyttet til «Mer», og «Last inn på nytt» til Innstillinger.
+* En rekke i «Vaner» står til dagen er over, selv om du ikke har krysset av i dag ennå.
+* Nye hurtigtaster: `Ctrl` + `K` for feltet på forsiden og `Ctrl` + `1` til `5` for fanene.
+
 ### [1.0.11](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.0.10...v1.0.11) (2026-12-16)
 
 ### Nytt

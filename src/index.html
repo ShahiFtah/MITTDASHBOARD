@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="nb">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
@@ -12,481 +12,371 @@
   } catch {}
 </script>
 <style>
-/* ══ Mitt dashboard — «Blåtime» ═══════════════════════════════════════════
-   Farger fra blåtimen i Oslo om vinteren: dyp kveldshimmel, kaldt snølys
-   og ett varmt lampelys som aksent. Skrift: Schibsted Grotesk (OFL).
-   Klokka øverst er det eneste store elementet; resten er rolig og tett.
+/* ══ Mitt dashboard: «Klar» ═══════════════════════════════════════════════
+   Gråtoner, luft og én aksentfarge som bare markerer det som skjer nå.
+   Forsiden viser det du trenger akkurat nå. Resten ligger i fanene.
+   Skrift: Figtree (OFL).
 ══════════════════════════════════════════════════════════════════════════ */
-/* Aksentfargen er registrert som farge, så den kan gli over til fargen fra et nytt albumomslag. */
-@property --accent{syntax:'<color>';inherits:true;initial-value:#F2B45E}
-@property --on-accent{syntax:'<color>';inherits:true;initial-value:#1A1206}
-@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:block;
-  src:url('fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+@property --accent{syntax:'<color>';inherits:true;initial-value:#FF4B3E}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:300 900;font-display:block;
+  src:url('fonts/figtree-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:block;
-  src:url('fonts/schibsted-grotesk-latin-ext-wght-normal.woff2') format('woff2-variations');
+@font-face{font-family:'Figtree';font-style:normal;font-weight:300 900;font-display:block;
+  src:url('fonts/figtree-latin-ext-wght-normal.woff2') format('woff2-variations');
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  /* Himmel */
-  --natt:#0E1421;      /* bakgrunn */
-  --skumring:#151D2E;  /* felt og flater */
-  --is:#1D273B;        /* hover / hevet */
-  --linje:rgba(168,190,232,.09);
-  --linje2:rgba(168,190,232,.17);
-  /* Lys */
-  --sno:#E9EDF4;       /* tekst */
-  --dis:#9CA8BF;       /* dempet tekst  (7,3:1 mot --natt) */
-  --take:#717E97;      /* svak tekst    (4,5:1 mot --natt) */
-  /* Aksent og tilstander */
-  --accent:#F2B45E;    /* lampelys, kan byttes i innstillinger */
-  --on-accent:#1A1206;
-  --nype:#F07C7E;      /* haster / feil */
-  --mynte:#74D3A9;     /* ferdig / ok */
-  --fjord:#86B8FF;     /* info / pause */
-  --r1:7px; --r2:11px;
-  --sh-pop:var(--sh-pop);
-  --sh-art:0 8px 24px rgba(4,8,18,.5);
-  --sh-panel:-20px 0 50px rgba(4,8,18,.45);
-  --sh-modal:var(--sh-modal);
-  --scrim:rgba(6,10,18,.55);
-  color-scheme:dark;
-  --sh-tab:0 1px 0 rgba(255,255,255,.04) inset;
+  --bg:#101113;        /* bakgrunn */
+  --flate:#1D1E21;     /* kort og felt */
+  --hev:#303237;       /* valgt og hover */
+  --blekk:#F5F5F6;     /* tekst */
+  --dempet:#A0A2A9;    /* dempet tekst (6,6:1 mot --flate) */
+  --linje:#2C2E32;
+  --ring:#666970;      /* omriss på avkryssing */
+  --av:#3C3E44;        /* prikker som ikke er fylt */
+  --accent:#FF4B3E;    /* minuttet du er i, frister som er ute, feil */
+  --skygge:none;
+  --sh-pop:0 16px 44px rgba(0,0,0,.5);
+  --scrim:rgba(0,0,0,.5);
   --ease:cubic-bezier(.2,.8,.2,1);
-  --spring:cubic-bezier(.34,1.4,.64,1);
+  color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --natt:#F6F7FA;      /* bakgrunn */
-  --skumring:#ECEFF5;  /* felt og flater */
-  --is:#E1E6EF;        /* hover / hevet */
-  --linje:rgba(22,34,64,.08);
-  --linje2:rgba(22,34,64,.16);
-  --sno:#141B2B;       /* tekst */
-  --dis:#4B566E;       /* dempet tekst  (7,2:1 mot bakgrunn) */
-  --take:#687288;      /* svak tekst    (4,7:1 mot bakgrunn) */
-  --on-accent:#FFFFFF;
-  --nype:#C2414A; --mynte:#1C8558; --fjord:#2D6BCB;
-  --sh-pop:0 12px 32px rgba(22,34,64,.16),0 2px 6px rgba(22,34,64,.06);
-  --sh-art:0 6px 18px rgba(22,34,64,.18);
-  --sh-panel:-16px 0 40px rgba(22,34,64,.12);
-  --sh-modal:0 24px 60px rgba(22,34,64,.22);
-  --sh-tab:0 1px 2px rgba(22,34,64,.10);
-  --scrim:rgba(22,34,64,.22);
+  --bg:#EDEEF0;
+  --flate:#FFFFFF;
+  --hev:#E6E7EA;
+  --blekk:#17181A;
+  --dempet:#62656C;    /* (5,1:1 mot --bg) */
+  --linje:#E7E8EB;
+  --ring:#A9ACB4;
+  --av:#DBDDE1;
+  --accent:#E0301E;
+  --skygge:0 1px 2px rgba(23,24,26,.05);
+  --sh-pop:0 16px 44px rgba(23,24,26,.18);
+  --scrim:rgba(23,24,26,.25);
   color-scheme:light;
 }
-:root[data-theme="light"] .flt.active,:root[data-theme="light"] .filter-row .flt.active{background:var(--natt)}
-:root[data-theme="light"] .search-row,:root[data-theme="light"] .composer,:root[data-theme="light"] .notes-box{background:#fff}
-:root[data-theme="light"] .app-ic{background:#fff;box-shadow:0 1px 2px rgba(22,34,64,.08),inset 0 0 0 1px var(--linje)}
-:root[data-theme="light"] .add-tile .app-ic{background:none;box-shadow:inset 0 0 0 1px var(--linje2)}
-:root[data-theme="light"] .settings-panel{background:var(--natt)}
-:root[data-theme="light"] .modal{background:var(--natt)}
-:root[data-theme="light"] .field input{background:#fff}
 html,body{height:100%;overflow:hidden}
-html{transition:background-color .3s,--accent 1.2s cubic-bezier(.4,0,.2,1),--on-accent 1.2s}
-body{transition:background-color .3s,color .3s}
+html{transition:--accent .8s}
 body{
-  background:var(--natt);color:var(--sno);
-  font:400 13px/1.4 'Schibsted Grotesk','Segoe UI',system-ui,sans-serif;
-  font-feature-settings:'tnum' 0;
+  background:var(--bg);color:var(--blekk);
+  font:400 15px/1.35 'Figtree','Segoe UI',system-ui,sans-serif;
   display:flex;flex-direction:column;user-select:none;-webkit-font-smoothing:antialiased;
 }
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:none}
+button{cursor:pointer;background:none;border:none;text-align:inherit}
+input,textarea{background:none;border:none;user-select:text}
 :focus{outline:none}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r1)}
-input:not([type=range]):focus-visible,textarea:focus-visible{outline:none}
-::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
-.num{}  /* skriftens tabellsiffer gjør komma og kolon for brede; vanlige siffer ser bedre ut */
-svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
-::-webkit-scrollbar{width:8px;height:8px}
+:focus-visible{outline:2px solid var(--blekk);outline-offset:2px;border-radius:10px}
+input:not([type=range]):focus-visible,textarea:focus-visible{outline:none;border-radius:0}
+::placeholder{color:var(--dempet);opacity:1}
+::selection{background:color-mix(in srgb,var(--blekk) 22%,transparent)}
+.num{font-variant-numeric:tabular-nums}
+.dempet{color:var(--dempet)}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
+::-webkit-scrollbar{width:6px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--linje2);border-radius:8px;border:2px solid var(--natt)}
-.content{flex:1;overflow-y:auto;min-height:0;scroll-behavior:smooth}
+::-webkit-scrollbar-thumb{background:var(--av);border-radius:6px}
 
 /* ── Tittellinje ──────────────────────────────────────────────────────── */
-.titlebar{-webkit-app-region:drag;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 14px;position:relative;z-index:100}
-.brand{display:flex;align-items:center;gap:8px;color:var(--dis);font-size:12px;font-weight:500}
-.mark{position:relative;width:14px;height:14px}
-.mark svg{width:14px;height:14px;display:block}
-.status-dot{position:absolute;right:-2px;bottom:-1px;width:6px;height:6px;border-radius:50%;background:var(--take);box-shadow:0 0 0 2px var(--natt);transition:background .3s}
-.tbtn-row{display:flex;gap:2px;-webkit-app-region:no-drag}
-.tbtn{width:28px;height:26px;border-radius:var(--r1);display:grid;place-items:center;color:var(--take);transition:background .15s,color .15s}
-.tbtn:hover{background:var(--skumring);color:var(--sno)}
-.tbtn.close:hover{background:var(--nype);color:var(--natt)}
-.tbtn.active{color:var(--accent);background:var(--skumring)}
-
-/* ── Nå: klokke, dato, vær og maskin ──────────────────────────────────── */
-.now{padding:2px 16px 14px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 12px}
-.clock-wrap{cursor:pointer;-webkit-app-region:no-drag;justify-self:start}
-.clock{display:flex;align-items:baseline;font-size:52px;line-height:1;font-weight:600;letter-spacing:-.035em;color:var(--sno)}
-.clock .sep{padding:0 .03em 0 .05em;color:var(--take);font-weight:500;transform:translateY(-.07em)}
-.clock .sfx{font-size:14px;letter-spacing:0;color:var(--dis);margin-left:6px;font-weight:500}
-.odo{display:inline-block;height:1em;overflow:hidden;width:.58em;text-align:center}
-.odo-strip{display:flex;flex-direction:column;transition:transform .7s var(--ease);will-change:transform}
-.odo-strip span{height:1em;line-height:1}
-.clock-date{grid-column:1;font-size:13px;color:var(--dis);margin-top:6px}
-.clock-date b{color:var(--sno);font-weight:500}
-.now-side{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-bottom:2px}
-.now-wx{display:flex;align-items:center;gap:8px;color:var(--sno);text-align:right;padding:4px 6px;margin:-4px -6px;border-radius:var(--r1);transition:background .15s;-webkit-app-region:no-drag}
-.now-wx:hover{background:var(--skumring)}
-.now-wx svg{width:26px;height:26px}
-.now-wx-t{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1}
-.now-wx-p{font-size:11px;color:var(--take);margin-top:2px}
-.now-wx.empty{color:var(--take);font-size:12px}
-.sys-chips{display:flex;gap:12px}
-.chip{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:11px;color:var(--take)}
-.chip-v{color:var(--dis)}
-.chip-bar{width:42px;height:3px;border-radius:2px;background:var(--linje2);overflow:hidden}
-.chip-bar i{display:block;height:100%;width:0;background:var(--dis);border-radius:2px;transition:width .6s var(--ease),background .3s}
-.chip.warn .chip-v{color:var(--accent)}.chip.warn i{background:var(--accent)}
-.chip.crit .chip-v{color:var(--nype)}.chip.crit i{background:var(--nype)}
+.titlebar{-webkit-app-region:drag;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:flex-end;padding:0 6px;color:var(--dempet);position:relative;z-index:600}
+.tbtn{-webkit-app-region:no-drag;width:34px;height:32px;border-radius:9px;display:grid;place-items:center;transition:background .15s,color .15s}
+.tbtn svg.i{width:16px;height:16px}
+.tbtn:hover,.tbtn.active{background:var(--hev);color:var(--blekk)}
 
 /* ── Bannere ──────────────────────────────────────────────────────────── */
-.update-banner,.offline-banner{display:none;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 10px;padding:8px 10px 8px 12px;border-radius:var(--r2);font-size:12px}
-.update-banner{background:color-mix(in srgb,var(--fjord) 12%,transparent);color:var(--fjord)}
-.offline-banner{background:color-mix(in srgb,var(--nype) 12%,transparent);color:var(--nype)}
-.update-banner.show,.offline-banner.show{display:flex;animation:drop .35s var(--ease)}
-@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
-.update-install-btn{padding:4px 10px;border-radius:99px;background:var(--fjord);color:var(--natt);font-size:11px;font-weight:600;white-space:nowrap}
+.update-banner,.offline-banner{display:none;align-items:center;justify-content:space-between;gap:10px;margin:0 16px 8px;padding:9px 10px 9px 16px;border-radius:18px;background:var(--flate);box-shadow:var(--skygge);font-size:14px;flex-shrink:0}
+.update-banner.show,.offline-banner.show{display:flex}
+.update-install-btn{height:30px;padding:0 14px;border-radius:15px;background:var(--blekk);color:var(--bg);font-weight:600;white-space:nowrap}
 
-/* ── Søk ──────────────────────────────────────────────────────────────── */
-.search-wrap{padding:0 12px 12px}
-.search-row{display:flex;align-items:center;gap:4px;height:38px;padding:0 4px 0 12px;background:var(--skumring);border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--linje);transition:box-shadow .2s}
-.search-row:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent)}
-.search-row>.i{color:var(--take)}
-.search-input{flex:1;min-width:0;height:100%;background:none;border:none;padding:0 6px;font-size:13px}
-.search-input::placeholder,.field-in::placeholder,.notes-area::placeholder{color:var(--take)}
-.se-cycle{height:28px;padding:0 9px;border-radius:var(--r1);font-size:11px;font-weight:500;color:var(--dis);background:var(--is);transition:background .15s,color .15s;white-space:nowrap}
-.se-cycle:hover{color:var(--sno);background:color-mix(in srgb,var(--is) 70%,var(--linje2))}
+/* ── Visninger ────────────────────────────────────────────────────────── */
+.views{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;padding:0 10px 16px;scrollbar-gutter:stable both-edges;overflow-y:auto;-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);display:none;flex-direction:column}
+.view.on{display:flex}
+.view>*{flex-shrink:0}
+.view-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:12px 4px 14px}
+.view-head h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.025em}
+.view-head p{color:var(--dempet)}
+.tilbake{display:flex;align-items:center;gap:6px;height:32px;margin:0 0 -6px -4px;padding:0 10px 0 4px;border-radius:9px;color:var(--dempet);align-self:flex-start}
+.tilbake:hover{color:var(--blekk)}
+.tilbake svg.i{transform:rotate(180deg)}
+.kort{background:var(--flate);border-radius:26px;box-shadow:var(--skygge);padding:6px 18px}
 
-/* ── Seksjoner ────────────────────────────────────────────────────────── */
-.section{border-top:1px solid var(--linje);padding:4px 16px 14px}
-.sec-header{display:flex;align-items:center;justify-content:space-between;min-height:40px}
-.sec-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:40px;text-align:left;color:var(--sno)}
-.sec-label{font-size:14px;font-weight:600;letter-spacing:-.005em}
-.sec-meta{font-size:12px;color:var(--take)}
-.chevron{color:var(--take);transition:transform .3s var(--ease);margin-left:-2px}
-.chevron.open{transform:rotate(90deg)}
-.sec-toggle:hover .chevron{color:var(--sno)}
-.sec-actions{display:flex;gap:2px;align-items:center}
-.collapsible{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s var(--ease),opacity .25s}
-.collapsible>.inner{overflow:hidden;min-height:0}
-.collapsible.closed{grid-template-rows:0fr;opacity:0}
-.collapsible.closed>.inner{visibility:hidden;transition:visibility 0s .32s}
+/* ── Forsiden ─────────────────────────────────────────────────────────── */
+.now{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:16px}
+.clock-date{color:var(--dempet);font-weight:500}
+.clock{display:flex;align-items:baseline;justify-content:center;font-size:106px;line-height:92px;height:94px;font-weight:500;letter-spacing:-.05em;overflow:hidden}
+.clock .sep{transform:translateY(-.05em)}
+.clock .sfx{font-size:18px;letter-spacing:0;color:var(--dempet);margin-left:6px}
+.odo{display:inline-block;height:92px;overflow:hidden;text-align:center}
+.odo-strip{display:flex;flex-direction:column;transition:transform .7s var(--ease)}
+.odo-strip span{height:92px;line-height:92px;display:block;font-variant-numeric:tabular-nums}
+.now-wx{padding:2px 10px;border-radius:9px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now-wx:hover{background:var(--hev)}
+.now-wx.empty{color:var(--dempet)}
 
-/* ── Knapper og felt ──────────────────────────────────────────────────── */
-.icon-btn{width:30px;height:30px;border-radius:var(--r1);display:grid;place-items:center;color:var(--take);flex-shrink:0;transition:background .15s,color .15s,transform .15s}
-.icon-btn:hover{background:var(--skumring);color:var(--sno)}
-.icon-btn:active{transform:scale(.92)}
-.icon-btn.solid{background:var(--is);color:var(--dis)}
-.icon-btn.solid:hover{color:var(--sno)}
-.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:500;color:var(--dis);white-space:nowrap;transition:background .15s,color .15s}
-.btn:hover{background:var(--skumring);color:var(--sno)}
-.btn.primary{background:var(--accent);color:var(--on-accent);font-weight:600}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.quiet{color:var(--take);padding:0 8px}
-.btn.quiet:hover{color:var(--sno)}
-.btn.danger{color:var(--nype)}
-.btn.danger:hover{background:color-mix(in srgb,var(--nype) 14%,transparent)}
-.composer{display:flex;align-items:center;gap:4px;height:38px;padding:0 4px;background:var(--skumring);border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--linje);margin-bottom:10px;transition:box-shadow .2s}
-.composer:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
-.field-in{flex:1;min-width:0;height:100%;background:none;border:none;padding:0 8px;font-size:13px}
-.date-in{height:28px;width:112px;flex-shrink:0;background:var(--is);border:none;border-radius:var(--r1);padding:0 6px;font-size:11px;color:var(--dis);cursor:pointer}
-.date-in.wide{width:150px}
-.date-in::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
-.empty{padding:12px 0 4px;color:var(--take);font-size:12px}
-.loading{padding:14px 0;color:var(--take);font-size:12px;display:flex;align-items:center;gap:8px}
-.spin{width:12px;height:12px;border-radius:50%;border:1.6px solid var(--linje2);border-top-color:var(--dis);animation:spin .8s linear infinite}
+.search-wrap{position:relative;margin-top:14px;z-index:50}
+.search-row{display:flex;align-items:center;gap:12px;height:46px;padding:0 18px;border-radius:23px;background:var(--flate);box-shadow:var(--skygge)}
+.search-row svg.i{color:var(--dempet)}
+.search-input{flex:1;min-width:0;height:100%;font-size:16px}
+.omni{position:absolute;top:52px;left:0;right:0;padding:6px;border-radius:22px;background:var(--flate);box-shadow:var(--sh-pop)}
+.omni-rad{display:flex;align-items:center;border-radius:16px}
+.omni-rad.on{background:var(--hev)}
+.omni-valg{flex:1;min-width:0;height:44px;padding:0 12px;display:flex;align-items:center;gap:10px}
+.omni-valg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.omni-valg kbd{font:inherit;font-size:13px;color:var(--dempet)}
+.se-cycle{height:32px;padding:0 12px;margin-right:6px;border-radius:12px;font-size:14px;color:var(--dempet)}
+.se-cycle:hover{color:var(--blekk);background:var(--bg)}
+
+#home-todo{margin-top:10px;padding:4px 18px}
+#home-todo .row{min-height:44px;border:0}
+.se-alle{width:100%;height:36px;color:var(--dempet);font-size:14px;display:flex;align-items:center;justify-content:space-between}
+.se-alle:hover{color:var(--blekk)}
+.se-alle svg.i{width:15px;height:15px}
+#home-fokus{display:block;width:100%;margin-top:10px;padding:13px 18px 17px}
+#home-fokus .linje{display:flex;justify-content:space-between;margin-bottom:10px}
+.prikker{display:flex;justify-content:space-between}
+.prikker i{width:9px;height:9px;border-radius:50%;background:var(--av);transition:background .3s}
+.prikker i.gjort{background:var(--blekk)}
+.prikker i.naa{background:var(--accent)}
+
+/* ── Knapper, felt og rader ───────────────────────────────────────────── */
+.icon-btn{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:var(--dempet);flex-shrink:0;transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--hev);color:var(--blekk)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:17px;font-size:14px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
+.btn:hover{background:var(--hev)}
+.btn.primary{background:var(--blekk);color:var(--bg);font-weight:600}
+.btn.primary:hover{background:color-mix(in srgb,var(--blekk) 85%,var(--bg))}
+.btn.quiet{color:var(--dempet);padding:0 10px}
+.btn.quiet:hover{color:var(--blekk)}
+.btn.danger{color:var(--accent)}
+.composer{display:flex;align-items:center;gap:4px;height:46px;padding:0 6px;margin-bottom:12px;background:var(--flate);border-radius:23px;box-shadow:var(--skygge)}
+.kort .composer,.acc .composer{background:var(--bg);box-shadow:none}
+.field-in{flex:1;min-width:0;height:100%;padding:0 12px}
+.date-in{height:32px;width:122px;flex-shrink:0;padding:0 6px;font-size:14px;color:var(--dempet);cursor:pointer}
+.date-in.wide{width:172px}
+.date-in::-webkit-calendar-picker-indicator{opacity:.6;cursor:pointer}
+.empty{padding:14px 0;color:var(--dempet);line-height:1.45}
+.loading{padding:16px 0;color:var(--dempet);display:flex;align-items:center;gap:10px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--av);border-top-color:var(--blekk);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-
-/* Rader: liste med hårlinjer, ikke kort */
-.row{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 4px 0 2px;border-top:1px solid var(--linje);position:relative}
-.row:first-child{border-top:none}
-.row .del{width:26px;height:26px;border-radius:var(--r1);display:grid;place-items:center;color:var(--take);opacity:0;transition:opacity .15s,background .15s,color .15s}
-.row:hover .del,.row:focus-within .del{opacity:1}
-.row .del:hover{color:var(--nype);background:color-mix(in srgb,var(--nype) 12%,transparent)}
-.row-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-
-/* ── Snarveier ────────────────────────────────────────────────────────── */
-.apps-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px 4px;padding-top:2px}
-.app-tile,.add-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 6px;border-radius:var(--r2);cursor:pointer;position:relative;transition:background .15s}
-.app-tile:hover,.add-tile:hover{background:var(--skumring)}
-.app-tile:active{transform:scale(.96)}
-.app-ic{width:38px;height:38px;border-radius:11px;background:var(--is);display:grid;place-items:center;transition:transform .25s var(--spring)}
-.app-tile:hover .app-ic{transform:translateY(-2px)}
-.app-ic img{width:24px;height:24px;display:block}
-.app-emoji{font-size:20px;line-height:1}
-.app-label{font-size:11px;color:var(--dis);max-width:100%;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.add-tile .app-ic{background:none;box-shadow:inset 0 0 0 1px var(--linje2);color:var(--take)}
-.add-tile:hover .app-ic{color:var(--sno)}
-.add-tile .app-label{color:var(--take)}
-.del-btn{position:absolute;top:2px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--is);color:var(--dis);display:none;place-items:center;box-shadow:0 0 0 2px var(--natt)}
-.del-btn:hover{background:var(--nype);color:var(--natt)}
-.app-tile.custom:hover .del-btn{display:grid}
-
-/* ── Vær ──────────────────────────────────────────────────────────────── */
-.wx-search{position:relative}
-.ac-box{position:absolute;top:calc(100% - 6px);left:0;right:0;background:var(--is);border-radius:var(--r2);padding:4px;z-index:200;box-shadow:0 14px 40px rgba(4,8,18,.55),inset 0 0 0 1px var(--linje2);animation:drop .2s var(--ease)}
-.ac-item{padding:8px 10px;border-radius:var(--r1);cursor:pointer;font-size:13px;display:flex;align-items:baseline;gap:6px}
-.ac-item:hover{background:color-mix(in srgb,var(--sno) 7%,transparent)}
-.ac-item small{color:var(--take);font-size:11px}
-.wx-now{display:flex;align-items:center;gap:14px;padding:4px 0 14px}
-.wx-icon svg{width:52px;height:52px}
-.wx-temp{font-size:40px;font-weight:600;letter-spacing:-.04em;line-height:1}
-.wx-desc{font-size:14px;font-weight:500;margin-bottom:2px}
-.wx-feels,.wx-loc{font-size:12px;color:var(--dis)}
-.wx-loc{color:var(--take);display:flex;align-items:center;gap:4px;margin-top:2px}
-.wx-loc svg{width:12px;height:12px}
-.wx-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:10px 0;border-top:1px solid var(--linje);border-bottom:1px solid var(--linje);margin-bottom:12px}
-.wx-stat{padding:0 8px;border-left:1px solid var(--linje)}
-.wx-stat:first-child{border-left:none;padding-left:0}
-.wx-stat-lbl{font-size:11px;color:var(--take);margin-bottom:2px;white-space:nowrap}
-.wx-stat-val{font-size:14px;font-weight:500;white-space:nowrap}
-.wx-stat-unit{font-size:11px;color:var(--take);font-weight:400}
-.uv-bar{position:relative;height:3px;border-radius:2px;margin-top:6px;background:linear-gradient(90deg,#74D3A9,#E8D36A,#F2B45E,#F07C7E,#B79CF5)}
-.uv-dot{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:var(--sno);transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--natt)}
-.fc-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.fc-day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 7px;border-radius:var(--r2)}
-.fc-day.today{background:var(--skumring)}
-.fc-lbl{font-size:11px;color:var(--dis);white-space:nowrap}
-.fc-day.today .fc-lbl{color:var(--sno);font-weight:600}
-.fc-icon svg{width:22px;height:22px}
-.fc-hi{font-size:13px;font-weight:600}
-.fc-lo{font-size:11px;color:var(--take);margin-top:-3px}
-.fc-rain{font-size:10px;color:var(--fjord);min-height:13px}
-.fc-rain.none{color:transparent}
-.wx-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--take)}
-.sun{display:flex;gap:12px}
-.sun span{display:flex;align-items:center;gap:5px}
-.sun svg{width:14px;height:14px;color:var(--accent)}
-.wx-err{padding:12px 0 4px;color:var(--nype);font-size:12px}
-
-/* Værsymboler: tegnet her, ikke emoji, så de ser like ut på alle maskiner */
-.wsun{stroke:var(--accent)}
-.wcloud{stroke:var(--sno);fill:var(--natt)}
-.wcloud.dim{stroke:var(--dis)}
-.wdrop{stroke:var(--fjord)}
-.wflake{stroke:var(--sno)}
-.wbolt{stroke:var(--accent);fill:var(--accent)}
-.wfog{stroke:var(--dis)}
+.row{display:flex;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--linje)}
+.row:first-child{border-top:0}
+.row-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .del{width:30px;height:30px;margin-right:-8px;border-radius:10px;display:grid;place-items:center;color:var(--dempet);opacity:0;transition:opacity .15s}
+.row:hover .del,.row .del:focus-visible{opacity:1}
+.row .del:hover{color:var(--accent);background:var(--hev)}
+.row .del svg.i{width:16px;height:16px}
 
 /* ── Gjøremål ─────────────────────────────────────────────────────────── */
-.prio-btn{height:28px;padding:0 8px;border-radius:var(--r1);display:flex;align-items:center;gap:5px;color:var(--take);font-size:11px;font-weight:500;flex-shrink:0;transition:background .15s,color .15s}
+.prio-btn{height:34px;padding:0 10px;border-radius:12px;display:flex;align-items:center;gap:6px;color:var(--dempet);font-size:14px;flex-shrink:0}
 #todo-prio-lbl:empty{display:none}
-.prio-btn:hover{background:var(--is);color:var(--sno)}
-.prio-btn[data-p="h"]{color:var(--nype)}
-.prio-btn[data-p="m"]{color:var(--accent)}
-.prio-btn[data-p="l"]{color:var(--fjord)}
-.todo-progress{height:3px;border-radius:2px;background:var(--linje);overflow:hidden;margin:2px 0 10px}
-.todo-fill{height:100%;background:var(--mynte);border-radius:2px;transition:width .6s var(--ease)}
-.filter-row{display:flex;gap:2px;margin-bottom:4px;padding:2px;background:var(--skumring);border-radius:9px;width:max-content}
-.flt{height:26px;padding:0 11px;border-radius:7px;font-size:12px;color:var(--dis);transition:background .2s,color .2s}
-.flt:hover{color:var(--sno)}
-.flt.active{background:var(--is);color:var(--sno);box-shadow:var(--sh-tab)}
-.todo-list{max-height:228px;overflow-y:auto}
-.todo-item .row-text{transition:color .3s}
-.todo-item.done .row-text{color:var(--take);text-decoration:line-through;text-decoration-color:var(--take)}
-.todo-check{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;box-shadow:inset 0 0 0 1.6px var(--linje2);transition:box-shadow .2s,background .25s var(--ease)}
-.todo-check:hover{box-shadow:inset 0 0 0 1.6px var(--dis)}
-.todo-check svg{width:12px;height:12px;stroke:var(--natt);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14}
-.todo-check.on{background:var(--mynte);box-shadow:none}
-.todo-check.on svg{stroke-dashoffset:0}
-.todo-item.just .todo-check.on{animation:pop .35s var(--spring)}
-.todo-item.just .todo-check.on svg{transition:stroke-dashoffset .3s .08s var(--ease)}
-@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
-.todo-item.ph .todo-check{box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--nype) 70%,transparent)}
-.todo-item.pm .todo-check{box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--accent) 70%,transparent)}
-.todo-item.pl .todo-check{box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--fjord) 70%,transparent)}
-.todo-item.done .todo-check{box-shadow:none}
-.todo-due{font-size:11px;color:var(--take);flex-shrink:0}
-.todo-due.ov{color:var(--nype)}
-.todo-footer{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--take);min-height:28px}
+.prio-btn:hover{background:var(--hev);color:var(--blekk)}
+.prio-btn[data-p="h"]{color:var(--accent)}
+.prio-btn[data-p="m"],.prio-btn[data-p="l"]{color:var(--blekk)}
+.seg,.filter-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:4px;margin-bottom:12px;background:var(--flate);border-radius:20px;box-shadow:var(--skygge)}
+.seg button,.flt{height:32px;border-radius:16px;font-size:14px;text-align:center;color:var(--dempet)}
+.seg button:hover,.flt:hover{color:var(--blekk)}
+.seg button.on,.flt.active{background:var(--hev);color:var(--blekk);font-weight:500}
+.todo-check{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--ring);transition:background .2s,box-shadow .2s}
+.todo-check:hover{box-shadow:inset 0 0 0 1.5px var(--blekk)}
+.todo-check svg{width:13px;height:13px;stroke:var(--flate);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.todo-check.on{background:var(--blekk);box-shadow:none}
+.todo-check.on svg{opacity:1}
+.todo-item.ph:not(.done) .todo-check{box-shadow:inset 0 0 0 2px var(--accent)}
+.todo-item.done .row-text{color:var(--dempet);text-decoration:line-through}
+.todo-due{font-size:14px;color:var(--dempet);flex-shrink:0}
+.todo-due.ov{color:var(--accent)}
+.todo-footer{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:4px 4px 0;font-size:14px;color:var(--dempet)}
+
+/* ── Vær ──────────────────────────────────────────────────────────────── */
+.wx-search{position:relative;z-index:20}
+.ac-box{position:absolute;top:50px;left:0;right:0;background:var(--flate);border-radius:22px;padding:6px;box-shadow:var(--sh-pop)}
+.ac-item{width:100%;min-height:42px;padding:6px 12px;border-radius:16px;display:flex;align-items:baseline;gap:8px}
+.ac-item:hover,.ac-item:focus-visible{background:var(--hev)}
+.ac-item strong{font-weight:500}
+.ac-item small{color:var(--dempet);font-size:14px}
+.wx-now{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 14px}
+.wx-now h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.025em}
+.wx-temp{font-size:76px;line-height:80px;font-weight:500;letter-spacing:-.05em}
+.wx-dag{display:grid;grid-template-columns:78px 26px 1fr 34px 78px 34px;gap:6px;align-items:center;min-height:43px;text-align:right}
+.wx-dag>:first-child{text-align:left}
+.wx-dag svg{width:26px;height:26px;display:block}
+.wx-dag .mm{font-size:14px;color:var(--dempet);white-space:nowrap}
+.wx-spenn{position:relative;height:4px;border-radius:2px;background:var(--linje)}
+.wx-spenn i{position:absolute;top:0;height:4px;border-radius:2px;background:var(--blekk)}
+.wx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;margin-top:12px;padding:16px 18px}
+.wx-stats span{display:block;font-size:14px;color:var(--dempet)}
+.wx-err{padding:14px 4px;color:var(--accent)}
+.wx-footer{display:flex;justify-content:flex-end;padding-top:6px}
+.wsun,.wdrop,.wflake,.wfog{stroke:var(--blekk)}
+.wcloud{stroke:var(--blekk);fill:var(--flate)}
+.wbolt{stroke:var(--blekk);fill:var(--blekk)}
 
 /* ── Vaner ────────────────────────────────────────────────────────────── */
-.habit-head{display:flex;justify-content:flex-end;gap:4px;padding:0 40px 2px 0}
-.habit-head span{width:20px;text-align:center;font-size:10px;color:var(--take)}
-.habit-head span.t{color:var(--sno);font-weight:600}
-.habit-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.habit-streak{font-size:11px;color:var(--take);flex-shrink:0;width:52px;text-align:right}
-.habit-streak.hot{color:var(--accent)}
-.habit-days{display:flex;gap:4px}
-.hday{width:20px;height:20px;border-radius:6px;background:var(--skumring);box-shadow:inset 0 0 0 1px var(--linje);transition:background .2s,box-shadow .2s,transform .2s var(--spring)}
-.hday:hover{box-shadow:inset 0 0 0 1px var(--linje2)}
-.hday.done{background:var(--accent);box-shadow:none}
-.hday.today{box-shadow:inset 0 0 0 1.5px var(--dis)}
-.hday.today.done{box-shadow:none}
-.hday.just{animation:pop .35s var(--spring)}
+.habit-uke{display:grid;grid-template-columns:repeat(7,25px)}
+.habit-head{display:flex;justify-content:flex-end;padding:10px 0 2px}
+.habit-head span{text-align:center;font-size:13px;color:var(--dempet)}
+.habit-head span.t{color:var(--blekk);font-weight:600}
+.habit-item{min-height:72px;position:relative}
+.habit-navn{flex:1;min-width:0}
+.habit-navn b{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.habit-navn span{font-size:14px;color:var(--dempet)}
+.hday{width:25px;height:36px;display:grid;place-items:center}
+.hday::before{content:'';width:18px;height:18px;border-radius:50%;background:var(--av);transition:background .2s,transform .15s}
+.hday:hover::before{transform:scale(1.12)}
+.hday.done::before{background:var(--blekk)}
+.hday.today:not(.done)::before{background:none;box-shadow:inset 0 0 0 1.5px var(--ring)}
+.habit-item .del{position:absolute;right:-17px;margin:0;width:18px}
+.habit-head+.row{border-top:0}
 
-/* ── Nedtellinger ─────────────────────────────────────────────────────── */
-.cd-time{font-size:13px;font-weight:500;flex-shrink:0}
-.cd-time.soon{color:var(--accent)}
-.cd-time.past{color:var(--take);font-weight:400}
-
-/* ── Notater ──────────────────────────────────────────────────────────── */
-.notes-box{background:var(--skumring);border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--linje);transition:box-shadow .2s}
-.notes-box:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
-.notes-toolbar{display:flex;gap:2px;align-items:center;padding:4px 4px 0}
-.fmt-btn{height:26px;min-width:28px;padding:0 6px;border-radius:var(--r1);color:var(--take);font-size:12px;transition:background .15s,color .15s}
-.fmt-btn:hover{background:var(--is);color:var(--sno)}
-.notes-area{display:block;width:100%;background:none;border:none;padding:6px 12px 12px;font-size:13px;line-height:1.6;resize:none;min-height:96px;max-height:180px;user-select:text}
-.notes-footer{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--take)}
-#notes-saved{color:var(--mynte);transition:opacity .3s}
-
-/* ── Fokustimer ───────────────────────────────────────────────────────── */
-.pomo-wrap{display:grid;grid-template-columns:132px 1fr;gap:6px 18px;align-items:center;padding-top:2px}
-.pomo-display{position:relative;width:132px;height:132px;grid-row:span 2}
-.pomo-svg{width:132px;height:132px;transform:rotate(-90deg)}
-.pomo-ring-bg{fill:none;stroke:var(--skumring);stroke-width:5}
-.pomo-ring{fill:none;stroke:var(--nype);stroke-width:5;stroke-linecap:round;stroke-dasharray:276.46;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .4s}
+/* ── Fokus ────────────────────────────────────────────────────────────── */
+#view-fokus{align-items:center;justify-content:space-evenly}
+.pomo-display{position:relative;width:252px;height:252px}
+.pomo-display svg{width:100%;height:100%;display:block}
+.pomo-display circle{fill:var(--av);transition:fill .3s}
+.pomo-display circle.gjort{fill:var(--blekk)}
+.pomo-display circle.naa{fill:var(--accent)}
 .pomo-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.pomo-digits{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1}
-.pomo-phase{font-size:12px;color:var(--dis);margin-top:4px}
-.pomo-info{display:flex;flex-direction:column;gap:8px}
-.pomo-sessions{font-size:13px;font-weight:500}
-.pomo-dots{display:flex;gap:5px}
-.pomo-dot{width:16px;height:4px;border-radius:2px;background:var(--skumring);box-shadow:inset 0 0 0 1px var(--linje2);transition:background .3s}
-.pomo-dot.done{background:var(--mynte);box-shadow:none}
-.pomo-dot.active{background:var(--nype);box-shadow:none;animation:breathe 2s ease-in-out infinite}
-@keyframes breathe{50%{opacity:.45}}
-.pomo-today{font-size:12px;color:var(--take)}
-.pomo-today b{color:var(--sno);font-weight:500}
-.pomo-controls{display:flex;gap:4px;align-self:start}
-.pomo-btn{white-space:nowrap;height:32px;padding:0 13px;border-radius:99px;font-size:12px;font-weight:500;color:var(--dis);background:var(--skumring);transition:background .15s,color .15s,transform .15s}
-.pomo-btn:hover{color:var(--sno);background:var(--is)}
-.pomo-btn:active{transform:scale(.96)}
-.pomo-btn.primary{background:var(--accent);color:var(--on-accent);font-weight:600;min-width:84px}
-.pomo-btn.primary:hover{background:var(--accent);filter:brightness(1.08)}
-.pomo-config{grid-column:1 / -1;display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--linje)}
-.pcfg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--take)}
-.pcfg input{width:42px;height:26px;background:var(--skumring);border:none;border-radius:var(--r1);text-align:center;font-size:12px;box-shadow:inset 0 0 0 1px var(--linje);user-select:text}
-.pcfg input:focus{box-shadow:inset 0 0 0 1px var(--accent)}
-.pcfg input::-webkit-inner-spin-button,.pcfg input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pomo-digits{font-size:64px;line-height:68px;font-weight:500;letter-spacing:-.045em}
+.pomo-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%}
+.pomo-controls .btn:last-child{justify-self:start}.pomo-controls .btn:first-child{justify-self:end}
+#pomo-start{height:50px;min-width:132px;padding:0 30px;border-radius:25px;font-size:16px;justify-content:center}
+.pomo-config{width:100%;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 18px}
+.pcfg{font-size:14px;color:var(--dempet);display:flex;flex-direction:column;gap:2px}
+.pcfg span{display:flex;align-items:baseline;gap:4px;color:var(--blekk);font-size:16px}
+.pcfg input{width:34px;height:26px;font-size:18px;font-weight:500;border-bottom:1.5px solid var(--linje)}
+.pcfg input:focus{border-color:var(--blekk)}
+.pcfg input:disabled{color:var(--dempet);border-color:transparent}
+.pcfg input::-webkit-inner-spin-button{-webkit-appearance:none}
 
-/* ── Utklippstavle ────────────────────────────────────────────────────── */
-.clip-list{max-height:200px;overflow-y:auto}
-.clip-item{cursor:pointer;border-radius:0;transition:background .15s}
-.clip-item:hover{background:color-mix(in srgb,var(--skumring) 70%,transparent)}
-.clip-item .row-text{color:var(--dis);font-size:12px}
-.clip-item:hover .row-text{color:var(--sno)}
-.clip-time{font-size:11px;color:var(--take);flex-shrink:0}
-.clip-ic{color:var(--take);opacity:0;transition:opacity .15s}
-.clip-item:hover .clip-ic{opacity:1}
-.clip-item.copied .clip-ic{opacity:1;color:var(--mynte)}
-.clip-item.copied .row-text{color:var(--mynte)}
+/* ── Mer ──────────────────────────────────────────────────────────────── */
+.apps-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.app-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.app-open{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:18px}
+.app-ic{width:100%;height:58px;border-radius:18px;background:var(--flate);box-shadow:var(--skygge);display:grid;place-items:center;transition:background .15s}
+.app-open:hover .app-ic{background:var(--hev)}
+.app-ic img{width:26px;height:26px;display:block;filter:grayscale(1);transition:filter .2s}
+.app-open:hover img,.app-open:focus-visible img{filter:none}
+.app-emoji{font-size:22px;line-height:1;filter:grayscale(1)}
+.app-label{font-size:13px;color:var(--dempet);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.del-btn{position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:var(--blekk);color:var(--bg);display:grid;place-items:center;opacity:0}
+.del-btn svg.i{width:12px;height:12px;stroke-width:2}
+.app-tile:hover .del-btn,.del-btn:focus-visible{opacity:1}
+.acc{background:var(--flate);border-radius:22px;box-shadow:var(--skygge);margin-bottom:8px;padding:0 18px}
+.sec-toggle{width:100%;height:52px;display:flex;align-items:center;gap:10px}
+.sec-label{flex:1}
+.sec-meta{color:var(--dempet)}
+.chevron{color:var(--dempet);transition:transform .25s var(--ease)}
+.chevron.open{transform:rotate(90deg)}
+.acc>.inner{padding-bottom:14px}
+.acc.closed>.inner{display:none}
+.cd-time{color:var(--dempet);flex-shrink:0}
+.cd-time.soon{color:var(--blekk);font-weight:500}
+.notes-toolbar{display:flex;gap:2px;margin-left:-8px}
+.fmt-btn{height:32px;min-width:32px;padding:0 9px;border-radius:10px;color:var(--dempet);text-align:center}
+.fmt-btn:hover{background:var(--hev);color:var(--blekk)}
+.notes-area{display:block;width:100%;padding:6px 0;line-height:1.55;resize:none;min-height:130px}
+.notes-footer{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--dempet);min-height:34px}
+#notes-saved{transition:opacity .3s}
+.clip-item{cursor:pointer}
+.clip-time{font-size:14px;color:var(--dempet)}
+.clip-ic{color:var(--dempet)}
+.clip-item.copied .clip-ic{color:var(--blekk)}
+#sys-info{display:flex;justify-content:space-between;padding:12px 18px 4px;color:var(--dempet);font-size:14px}
 
-/* ── Spotify ──────────────────────────────────────────────────────────── */
-.music-top{display:flex;align-items:center;gap:14px;margin:2px 0 14px}
-.album-art,.album-art-ph{width:64px;height:64px;border-radius:9px;flex-shrink:0;object-fit:cover;background:var(--skumring);box-shadow:var(--sh-art)}
-.album-art-ph{display:grid;place-items:center;color:var(--take)}
-.track-info{flex:1;min-width:0}
-.track-name{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track-artist{font-size:13px;color:var(--dis);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--take);margin-top:6px}
-.badge:not(.paused){color:var(--accent)}
-.bars{display:inline-flex;gap:2px;align-items:flex-end;height:10px}
-.bars span{width:2px;height:10px;background:currentColor;border-radius:1px;transform-origin:bottom;animation:bars .9s ease-in-out infinite}
-.bars span:nth-child(2){animation-delay:.2s}.bars span:nth-child(3){animation-delay:.4s}
-@keyframes bars{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-.paused .bars span{animation:none;transform:scaleY(.3)}
-.sp-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
-.ctrl{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--dis);transition:background .15s,color .15s,transform .15s}
-.ctrl:hover{background:var(--skumring);color:var(--sno)}
-.ctrl:active{transform:scale(.9)}
-.ctrl.play{width:46px;height:46px;background:var(--sno);color:var(--natt)}
-:root.album-tint .ctrl.play{background:var(--accent);color:var(--on-accent)}
-:root.album-tint .ctrl.play:hover{background:var(--accent)}
-:root.album-tint .prog-fill{background:var(--accent)}
-#sec-spotify{position:relative;overflow:hidden}
-#sec-spotify>*{position:relative}
-#sec-spotify::before{content:'';position:absolute;left:-70px;top:24px;width:360px;height:280px;pointer-events:none;opacity:0;transition:opacity 1.2s;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 26%,transparent),transparent)}
-:root[data-theme="light"] #sec-spotify::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
-:root.album-tint #sec-spotify::before{opacity:1}
-.ctrl.play:hover{background:var(--sno);filter:brightness(1.15);transform:scale(1.04)}
-.ctrl.play svg{width:18px;height:18px;fill:currentColor;stroke:none}
-.ctrl.lit{color:var(--accent)}
-.ctrl.lit::after{content:'';position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
-.prog-bar{height:14px;display:flex;align-items:center;cursor:pointer}
-.prog-track{width:100%;height:4px;border-radius:2px;background:var(--skumring);overflow:hidden;transition:height .15s}
-.prog-bar:hover .prog-track{height:6px}
-.prog-fill{height:100%;background:var(--dis);border-radius:2px;transition:width .5s linear;width:0%}
-.prog-bar:hover .prog-fill{background:var(--accent)}
-.prog-times{display:flex;justify-content:space-between;font-size:11px;color:var(--take);margin-top:2px}
-.vol-row{display:flex;align-items:center;gap:10px;margin-top:10px}
-.vol-ic{color:var(--take);width:26px;height:26px;border-radius:var(--r1);display:grid;place-items:center}
-.vol-ic:hover{color:var(--sno);background:var(--skumring)}
-input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--dis) var(--v,50%),var(--skumring) var(--v,50%));cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--sno);box-shadow:0 0 0 3px var(--natt);transition:transform .15s}
-input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
-.vol-pct{font-size:11px;color:var(--take);width:30px;text-align:right}
-.pl-toggle-row{display:flex;justify-content:center;margin-top:10px}
-.pl-section{margin-top:8px}
-.pl-title{font-size:12px;color:var(--take);margin:4px 0 4px 2px}
-.pl-list{max-height:200px;overflow-y:auto}
-.pl-item{cursor:pointer;gap:10px}
-.pl-item:hover{background:color-mix(in srgb,var(--skumring) 70%,transparent)}
-.pl-thumb,.pl-thumb-ph{width:30px;height:30px;border-radius:5px;object-fit:cover;flex-shrink:0;background:var(--skumring)}
-.pl-thumb-ph{display:grid;place-items:center;color:var(--take)}
-.pl-count{font-size:11px;color:var(--take)}
-.pl-play{width:26px;height:26px;border-radius:50%;background:var(--sno);color:var(--natt);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .15s,transform .2s var(--spring)}
-.pl-play svg{width:11px;height:11px;fill:currentColor;stroke:none}
-.pl-item:hover .pl-play{opacity:1;transform:scale(1)}
-.dev-warn{margin:6px 0;padding:10px 12px;border-radius:var(--r2);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:12px;line-height:1.5}
+/* ── Musikk ───────────────────────────────────────────────────────────── */
+.mini{height:60px;flex-shrink:0;margin:0 16px 10px;padding:0 10px 0 11px;display:flex;align-items:center;gap:4px;background:var(--flate);border-radius:22px;box-shadow:var(--skygge)}
+body[data-view="musikk"] .mini{display:none}
+.mini-info{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:12px;line-height:19px;border-radius:14px}
+.mini-info>span:last-child{min-width:0}
+.mini-art{width:38px;height:38px;border-radius:10px;flex-shrink:0;object-fit:cover;background:var(--hev);display:grid;place-items:center;color:var(--dempet)}
+.mini-navn,.mini-artist{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-navn{font-weight:500}
+.mini-artist{color:var(--dempet);font-size:14px}
+.ctrl{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;transition:background .15s}
+.ctrl:hover{background:var(--hev)}
+.ctrl svg.i{width:16px;height:16px}
+#mini-play svg.i,.ctrl.play svg.i{fill:currentColor;stroke:none}
+#mini-play svg.i{width:19px;height:19px}
+.ctrl.play{width:62px;height:62px;background:var(--blekk);color:var(--bg)}
+.ctrl.play:hover{background:color-mix(in srgb,var(--blekk) 85%,var(--bg))}
+.ctrl.play svg.i{width:24px;height:24px}
+.ctrl.dim{color:var(--dempet)}
+.ctrl.lit{color:var(--blekk)}
+.ctrl.lit::after{content:'';position:absolute;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
+.sp-status{display:flex;align-items:center;gap:8px;color:var(--dempet);font-size:14px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--av)}
+.album-art,.album-art-ph{display:block;width:188px;height:188px;margin:2px auto 14px;border-radius:22px;object-fit:cover;background:var(--flate)}
+.album-art-ph{display:grid;place-items:center;color:var(--dempet)}
+.track-info{text-align:center;margin-bottom:8px}
+.track-name{font-size:21px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-artist{color:var(--dempet);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 8px}
+.prog-bar{height:18px;display:flex;align-items:center;cursor:pointer}
+.prog-track{width:100%;height:4px;border-radius:2px;background:var(--av);overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);transition:width .5s linear}
+.prog-times{display:flex;justify-content:space-between;font-size:14px;color:var(--dempet)}
+.vol-row{display:flex;align-items:center;gap:10px}
+.vol-ic{color:var(--dempet);width:34px;height:34px;border-radius:12px;display:grid;place-items:center}
+.vol-ic:hover{color:var(--blekk)}
+input[type=range]{flex:1;min-width:0;-webkit-appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--blekk) var(--v,50%),var(--av) var(--v,50%));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--blekk);box-shadow:0 0 0 3px var(--bg)}
+.vol-pct{font-size:14px;color:var(--dempet);width:42px;text-align:right}
+.pl-toggle-row{display:flex;justify-content:center;margin-top:6px}
+.pl-list{background:var(--flate);border-radius:22px;padding:4px 14px;margin-top:8px;box-shadow:var(--skygge)}
+.pl-item{cursor:pointer}
+.pl-thumb,.pl-thumb-ph{width:36px;height:36px;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--hev);display:grid;place-items:center;color:var(--dempet)}
+.pl-count{font-size:14px;color:var(--dempet);white-space:nowrap}
+.dev-warn{margin:8px 0;padding:12px 16px;border-radius:18px;background:var(--flate);line-height:1.45}
 .dev-warn strong{display:block;font-weight:600}
-.sp-login{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 2px}
-.sp-login p{color:var(--dis);font-size:13px;max-width:220px}
+
+/* ── Fanelinje ────────────────────────────────────────────────────────── */
+.tabs{height:56px;flex-shrink:0;margin:0 16px 14px;padding:5px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--flate);border-radius:28px;box-shadow:var(--skygge)}
+.tab{border-radius:23px;display:grid;place-items:center;color:var(--dempet);transition:background .2s,color .2s}
+.tab:hover{color:var(--blekk)}
+.tab[aria-current]{background:var(--hev);color:var(--blekk)}
+.tab svg.i{width:21px;height:21px;stroke-width:1.25}
+#tab-mer svg.i{stroke-width:2.2}
 
 /* ── Innstillinger ────────────────────────────────────────────────────── */
-.scrim{position:fixed;inset:36px 0 0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s;z-index:400}
+.scrim{position:fixed;inset:40px 0 0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s;z-index:400}
 .scrim.open{opacity:1;pointer-events:auto}
-.settings-panel{position:fixed;top:36px;right:0;bottom:0;width:272px;background:var(--skumring);z-index:500;padding:6px 16px 18px;overflow-y:auto;transform:translateX(100%);transition:transform .38s var(--ease);box-shadow:var(--sh-panel)}
-.settings-panel:not(.open){box-shadow:none;visibility:hidden;transition:transform .38s var(--ease),visibility 0s .38s,box-shadow 0s .38s}
-.settings-panel.open{transform:none}
-.s-title{font-size:16px;font-weight:600;padding:10px 0 4px}
-.s-sect{font-size:12px;color:var(--take);margin:18px 0 4px}
-.s-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;border-top:1px solid var(--linje)}
-.s-sect+.s-row,.s-sect+div>.s-row:first-child{border-top:none}
-.s-label{font-size:13px}
-.s-sub{font-size:11px;color:var(--take);margin-top:1px}
-.toggle-sw{position:relative;width:34px;height:20px;flex-shrink:0}
+.settings-panel{position:fixed;top:40px;right:0;bottom:0;width:316px;background:var(--bg);z-index:500;padding:4px 18px 20px;overflow-y:auto;transition:transform .32s var(--ease)}
+.settings-panel:not(.open){transform:translateX(100%);visibility:hidden;transition:transform .32s var(--ease),visibility 0s .32s}
+.settings-panel h1{font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.025em;padding:6px 0 2px}
+.s-sect{font-size:14px;color:var(--dempet);margin:20px 0 6px}
+.s-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px}
+.s-sub{font-size:14px;color:var(--dempet)}
+.toggle-sw{position:relative;width:42px;height:26px;flex-shrink:0}
 .toggle-sw input{opacity:0;width:0;height:0;position:absolute}
-.toggle-track{position:absolute;inset:0;background:var(--is);border-radius:10px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--linje2);transition:background .25s}
-.toggle-track::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--dis);transition:transform .3s var(--spring),background .25s}
-.toggle-sw input:checked+.toggle-track{background:var(--accent);box-shadow:none}
-.toggle-sw input:checked+.toggle-track::after{transform:translateX(14px);background:var(--on-accent)}
-.toggle-sw input:focus-visible+.toggle-track{outline:2px solid var(--accent);outline-offset:2px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;background:var(--is);border-radius:9px;margin-top:6px}
-:root[data-theme="light"] .seg{background:var(--skumring)}
-.seg button{height:30px;border-radius:7px;font-size:12px;color:var(--dis);transition:background .2s,color .2s}
-.seg button:hover{color:var(--sno)}
-.seg button.on{background:var(--natt);color:var(--sno);box-shadow:var(--sh-tab)}
-:root:not([data-theme="light"]) .seg button.on{background:var(--skumring)}
-.accent-grid{display:flex;gap:10px;margin-top:8px}
-.accent-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;position:relative;transition:transform .2s var(--spring)}
-.accent-dot:hover{transform:scale(1.1)}
-.accent-dot.active::after{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--sno)}
-.s-actions{display:flex;flex-direction:column;gap:2px;margin-top:4px}
-.s-actions .btn{justify-content:flex-start;display:flex;align-items:center;gap:8px;border-radius:var(--r1);height:34px;padding:0 8px}
+.toggle-track{position:absolute;inset:0;background:var(--av);border-radius:13px;cursor:pointer;transition:background .2s}
+.toggle-track::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s var(--ease),background .2s}
+.toggle-sw input:checked+.toggle-track{background:var(--blekk)}
+.toggle-sw input:checked+.toggle-track::after{transform:translateX(16px);background:var(--bg)}
+.toggle-sw input:focus-visible+.toggle-track{outline:2px solid var(--blekk);outline-offset:2px}
+.settings-panel .seg{margin-bottom:0}
+.accent-grid{display:flex;gap:14px;padding:6px 4px}
+.accent-dot{width:26px;height:26px;border-radius:50%}
+.accent-dot.active{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--blekk)}
+.s-actions{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-left:-12px}
 
-/* ── Modal ────────────────────────────────────────────────────────────── */
-.overlay{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:1000;animation:fade .2s ease}
-@keyframes fade{from{opacity:0}}
-.modal{background:var(--skumring);border-radius:14px;padding:18px;width:332px;animation:rise .35s var(--ease);box-shadow:0 30px 80px rgba(2,5,12,.6),inset 0 0 0 1px var(--linje2)}
-@keyframes rise{from{transform:translateY(12px) scale(.98);opacity:0}}
-.modal-title{font-size:16px;font-weight:600;margin-bottom:14px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:12px;color:var(--dis);margin-bottom:5px}
-.field input{width:100%;height:36px;background:var(--natt);border:none;border-radius:var(--r1);padding:0 10px;font-size:13px;box-shadow:inset 0 0 0 1px var(--linje2);user-select:text}
-.field input:focus{box-shadow:inset 0 0 0 1px var(--accent)}
-.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:118px;overflow-y:auto}
-.emo{height:34px;border-radius:var(--r1);font-size:17px;display:grid;place-items:center;transition:background .12s}
-.emo:hover{background:var(--is)}
-.emo.sel{background:var(--is);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.modal-footer{display:flex;gap:6px;justify-content:flex-end;margin-top:16px}
-
-/* ── Toast ────────────────────────────────────────────────────────────── */
-.toast{position:fixed;bottom:16px;left:50%;transform:translate(-50%,16px);background:var(--sno);color:var(--natt);border-radius:99px;padding:8px 16px;font-size:12px;font-weight:500;z-index:2000;opacity:0;transition:opacity .2s,transform .4s var(--spring);pointer-events:none;white-space:nowrap;box-shadow:var(--sh-pop)}
+/* ── Dialog og melding ────────────────────────────────────────────────── */
+.overlay{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:1000}
+.modal{background:var(--bg);border-radius:28px;padding:22px;width:364px;box-shadow:var(--sh-pop)}
+.modal-title{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label,.field .lbl{display:block;font-size:14px;color:var(--dempet);margin-bottom:6px}
+.field input{width:100%;height:44px;background:var(--flate);border-radius:16px;padding:0 14px}
+.field input:focus{box-shadow:inset 0 0 0 1.5px var(--blekk)}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:124px;overflow-y:auto}
+.emo{height:38px;border-radius:12px;font-size:18px;text-align:center}
+.emo:hover,.emo.sel{background:var(--flate)}
+.emo.sel{box-shadow:inset 0 0 0 1.5px var(--blekk)}
+.modal-footer{display:flex;gap:6px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translate(-50%,10px);background:var(--blekk);color:var(--bg);border-radius:20px;padding:9px 18px;font-size:14px;font-weight:500;z-index:2000;opacity:0;transition:opacity .2s,transform .3s var(--ease);pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (prefers-reduced-motion:reduce){
@@ -505,13 +395,10 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
   <symbol id="i-chev" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></symbol>
   <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></symbol>
-  <symbol id="i-enter" viewBox="0 0 16 16"><path d="M12.5 3.5v4a2 2 0 0 1-2 2H4"/><path d="M6.5 7 4 9.5 6.5 12"/></symbol>
   <symbol id="i-loc" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14Z"/><circle cx="8" cy="6.5" r="1.6"/></symbol>
   <symbol id="i-flag" viewBox="0 0 16 16"><path d="M4 14V2.5M4 3h7.5l-1.6 2.7L11.5 8.5H4"/></symbol>
   <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.5"/><path d="M10.5 3.5v-.5A1 1 0 0 0 9.5 2H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h.5"/></symbol>
   <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5"/></symbol>
-  <symbol id="i-sunrise" viewBox="0 0 16 16"><path d="M3 12h10M5 12a3 3 0 0 1 6 0M8 3v3M5.5 5 6.5 6M10.5 5l-1 1"/><path d="m6.5 4 1.5-1.5L9.5 4"/></symbol>
-  <symbol id="i-sunset" viewBox="0 0 16 16"><path d="M3 12h10M5 12a3 3 0 0 1 6 0M8 2.5v3.5M5.5 5 6.5 6M10.5 5l-1 1"/><path d="m6.5 4.5 1.5 1.5 1.5-1.5"/></symbol>
   <symbol id="i-shuffle" viewBox="0 0 16 16"><path d="M2 4.5h2.2c1.4 0 2.2.7 3 1.9l1.6 3.2c.8 1.2 1.6 1.9 3 1.9H14"/><path d="M2 11.5h2.2c1 0 1.6-.3 2.2-1M14 4.5h-2.2c-1 0-1.6.3-2.2 1"/><path d="m12.3 2.8 1.7 1.7-1.7 1.7M12.3 9.8l1.7 1.7-1.7 1.7"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 16 16"><path d="M3 7V6a2 2 0 0 1 2-2h8"/><path d="m11 2 2 2-2 2"/><path d="M13 9v1a2 2 0 0 1-2 2H3"/><path d="m5 14-2-2 2-2"/></symbol>
   <symbol id="i-repeat1" viewBox="0 0 16 16"><path d="M3 7V6a2 2 0 0 1 2-2h8"/><path d="m11 2 2 2-2 2"/><path d="M13 9v1a2 2 0 0 1-2 2H3"/><path d="m5 14-2-2 2-2"/><path d="M7.6 7.2 8.5 6.6v3.2"/></symbol>
@@ -526,243 +413,206 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
   <symbol id="i-note" viewBox="0 0 16 16"><path d="M6 12.5V4l7-1.5v8"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="10.5" r="1.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></symbol>
   <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></symbol>
-  <symbol id="i-skip" viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 9-3M12.5 2.5v3h-3"/><path d="M8 8h5"/></symbol>
+  <symbol id="i-tema" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.4"/><path d="M8 2.6a5.4 5.4 0 0 1 0 10.8Z" fill="currentColor"/></symbol>
+  <symbol id="i-idag" viewBox="0 0 16 16"><path d="M3.3 4.7h9.4M3.3 8h9.4M3.3 11.300h6"/></symbol>
+  <symbol id="i-sky" viewBox="0 0 16 16"><path d="M4.700 11.700a2.500 2.500 0 0 1 .3-5 3.300 3.300 0 0 1 6.300.8 2.100 2.100 0 0 1 .1 4.200Z"/></symbol>
+  <symbol id="i-klokke" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.300"/><path d="M8 5.200V8l2 1.300"/></symbol>
+  <symbol id="i-mer" viewBox="0 0 16 16"><path d="M4 8h.01M8 8h.01M12 8h.01"/></symbol>
 </svg>
 
 <!-- TITTELLINJE -->
 <div class="titlebar">
-  <div class="brand">
-    <span class="mark" aria-hidden="true">
-      <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--dis)" stroke-width="1.4"/><path d="M1.6 8.6h10.8" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round"/></svg>
-      <span class="status-dot" id="status-dot" title="Spotify-tilkobling"></span>
-    </span>
-    <span class="app-title">Mitt dashboard</span>
-  </div>
-  <div class="tbtn-row">
-    <button class="tbtn cfg" id="cfg-btn" onclick="toggleSettings()" title="Innstillinger" aria-label="Innstillinger"><svg class="i"><use href="#i-cog"/></svg></button>
-    <button class="tbtn" onclick="api.reload()" title="Last inn på nytt" aria-label="Last inn på nytt"><svg class="i"><use href="#i-reload"/></svg></button>
-    <button class="tbtn min" onclick="api.minimize()" title="Minimer" aria-label="Minimer"><svg class="i"><use href="#i-min"/></svg></button>
-    <button class="tbtn close" onclick="api.close()" title="Lukk" aria-label="Lukk"><svg class="i"><use href="#i-x"/></svg></button>
-  </div>
+  <button class="tbtn" onclick="toggleTheme()" title="Bytt mellom lyst og mørkt" aria-label="Bytt mellom lyst og mørkt tema"><svg class="i"><use href="#i-tema"/></svg></button>
+  <button class="tbtn" id="cfg-btn" onclick="toggleSettings()" title="Innstillinger" aria-label="Innstillinger"><svg class="i"><use href="#i-cog"/></svg></button>
+  <button class="tbtn" onclick="api.minimize()" title="Minimer" aria-label="Minimer"><svg class="i"><use href="#i-min"/></svg></button>
+  <button class="tbtn" onclick="api.close()" title="Lukk" aria-label="Lukk"><svg class="i"><use href="#i-x"/></svg></button>
 </div>
 
-<!-- NÅ -->
-<div class="now">
-  <button class="clock-wrap" onclick="toggleClockFmt()" title="Bytt mellom 24- og 12-timersklokke">
-    <div class="clock num" id="clock" aria-live="off"></div>
-  </button>
-  <div class="clock-date" id="clock-date"></div>
-  <div class="now-side">
-    <button class="now-wx empty" id="now-wx" onclick="scrollToSec('weather')" title="Gå til været">Velg sted for vær</button>
-    <div class="sys-chips num" id="sys-chips">
-      <div class="chip" id="chip-cpu"><span><span class="chip-v">–</span> CPU</span><span class="chip-bar"><i></i></span></div>
-      <div class="chip" id="chip-ram"><span><span class="chip-v">–</span> RAM</span><span class="chip-bar"><i></i></span></div>
-      <div class="chip" id="chip-bat" style="display:none"><span><span class="chip-v">–</span> Batteri</span><span class="chip-bar"><i></i></span></div>
-    </div>
-  </div>
-</div>
-
-<div class="offline-banner" id="offline-banner">Du er frakoblet. Vær og Spotify kommer tilbake når nettet er der igjen.</div>
-<div class="update-banner" id="update-banner">
+<div class="offline-banner" id="offline-banner" role="status">Du er frakoblet. Vær og Spotify kommer tilbake når nettet er der igjen.</div>
+<div class="update-banner" id="update-banner" role="status">
   <span id="update-msg">Ny versjon tilgjengelig</span>
-  <button class="update-install-btn" id="update-btn" onclick="installUpdate()">Start på nytt og oppdater</button>
+  <button class="update-install-btn" id="update-btn" onclick="installUpdate()">Oppdater</button>
 </div>
 
-<!-- SØK -->
-<div class="search-wrap" id="search-wrap">
-  <div class="search-row">
-    <svg class="i"><use href="#i-search"/></svg>
-    <input class="search-input" id="search-input" type="text" placeholder="Søk på Google" onkeydown="onSearchKey(event)" autocomplete="off" aria-label="Søk på nettet"/>
-    <button class="se-cycle" id="se-cycle" onclick="cycleSE()" title="Bytt søkemotor">Google</button>
-  </div>
-</div>
+<main class="views">
 
-<div class="content" id="content">
-
-<!-- SNARVEIER -->
-<section class="section" id="sec-apps">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('apps')" aria-controls="body-apps"><span class="sec-label">Snarveier</span><svg class="i chevron open" id="chev-apps"><use href="#i-chev"/></svg></button>
+<!-- I DAG -->
+<section class="view on" id="view-idag" aria-label="I dag">
+  <div class="now">
+    <div class="clock-date" id="clock-date"></div>
+    <button onclick="toggleClockFmt()" title="Bytt mellom 24- og 12-timersklokke"><span class="clock" id="clock" role="img"></span></button>
+    <button class="now-wx empty" id="now-wx" onclick="showView('vaer')">Velg sted for vær</button>
   </div>
-  <div class="collapsible" id="body-apps"><div class="inner">
-    <div class="apps-grid" id="apps-grid">
-      <div class="app-tile" onclick="electronAPI.openDiscord()" title="Åpne Discord"><span class="app-ic"><img src="discord.png" alt=""></span><span class="app-label">Discord</span></div>
-      <div class="app-tile" onclick="electronAPI.openChrome()" title="Åpne Chrome"><span class="app-ic"><img src="chrome.png" alt=""></span><span class="app-label">Chrome</span></div>
-      <div class="app-tile" onclick="electronAPI.openYouTube()" title="Åpne YouTube"><span class="app-ic"><img src="youtube.png" alt=""></span><span class="app-label">YouTube</span></div>
-      <div class="app-tile" onclick="electronAPI.openGoogle()" title="Åpne Google"><span class="app-ic"><img src="google.png" alt=""></span><span class="app-label">Google</span></div>
-      <div class="app-tile" onclick="electronAPI.openSpotify()" title="Åpne Spotify"><span class="app-ic"><img src="spotify.png" alt=""></span><span class="app-label">Spotify</span></div>
-      <button class="add-tile" id="add-tile" onclick="openAddModal()" title="Legg til snarvei"><span class="app-ic"><svg class="i"><use href="#i-plus"/></svg></span><span class="app-label">Legg til</span></button>
+
+  <div class="search-wrap" id="search-wrap">
+    <div class="search-row">
+      <svg class="i"><use href="#i-search"/></svg>
+      <input class="search-input" id="search-input" type="text" placeholder="Søk eller legg til oppgave" oninput="renderOmni()" onfocus="renderOmni()" onkeydown="onSearchKey(event)" maxlength="200" autocomplete="off" aria-label="Søk på nettet eller legg til oppgave"/>
     </div>
-  </div></div>
+    <div class="omni" id="omni" hidden>
+      <div class="omni-rad" id="omni-0"><button class="omni-valg" onclick="omniRun(0)"><svg class="i"><use href="#i-plus"/></svg><span id="omni-add"></span><kbd>Enter</kbd></button></div>
+      <div class="omni-rad" id="omni-1"><button class="omni-valg" onclick="omniRun(1)"><svg class="i"><use href="#i-search"/></svg><span id="omni-web"></span></button><button class="se-cycle" id="se-cycle" onclick="cycleSE()" title="Bytt søkemotor">Bytt</button></div>
+    </div>
+  </div>
+
+  <div class="kort" id="home-todo"></div>
+  <button class="kort" id="home-fokus" onclick="pomoToggle()">
+    <span class="linje"><span id="hf-navn">Fokus</span><span class="dempet num" id="hf-tid"></span></span>
+    <span class="prikker" id="hf-prikker" aria-hidden="true"></span>
+  </button>
+</section>
+
+<!-- ALLE GJØREMÅL -->
+<section class="view" id="view-todo" aria-label="Gjøremål">
+  <button class="tilbake" onclick="showView('idag')"><svg class="i"><use href="#i-chev"/></svg>I dag</button>
+  <div class="view-head"><h1>Gjøremål</h1><p class="num" id="todo-badge"></p></div>
+  <div class="composer">
+    <button class="prio-btn" id="todo-prio" value="" data-p="" onclick="cyclePrio()"><svg class="i"><use href="#i-flag"/></svg><span id="todo-prio-lbl"></span></button>
+    <input class="field-in" id="todo-input" type="text" placeholder="Ny oppgave" onkeydown="onTodoKey(event)" maxlength="80" aria-label="Ny oppgave"/>
+    <input type="date" class="date-in" id="todo-due" title="Frist (valgfritt)" aria-label="Frist"/>
+    <button class="icon-btn" onclick="addTodo()" title="Legg til oppgave" aria-label="Legg til oppgave"><svg class="i"><use href="#i-plus"/></svg></button>
+  </div>
+  <div class="filter-row" id="todo-filter">
+    <button class="flt active" id="flt-all"    onclick="setFilter('all')">Alle</button>
+    <button class="flt"        id="flt-active" onclick="setFilter('active')">Aktive</button>
+    <button class="flt"        id="flt-done"   onclick="setFilter('done')">Fullførte</button>
+    <button class="flt"        id="flt-h"      onclick="setFilter('h')">Viktige</button>
+  </div>
+  <div class="kort" id="todo-list"></div>
+  <div class="todo-footer">
+    <span id="todo-count" class="num"></span>
+    <button class="btn quiet" id="clear-done-btn" onclick="clearDone()" style="display:none">Fjern fullførte</button>
+  </div>
 </section>
 
 <!-- VÆR -->
-<section class="section" id="sec-weather">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('weather')" aria-controls="body-weather"><span class="sec-label">Vær</span><svg class="i chevron open" id="chev-weather"><use href="#i-chev"/></svg></button>
-    <div class="sec-actions"><button class="icon-btn" onclick="detectLocation()" title="Bruk posisjonen min" aria-label="Bruk posisjonen min"><svg class="i"><use href="#i-loc"/></svg></button></div>
-  </div>
-  <div class="collapsible" id="body-weather"><div class="inner">
-    <div class="wx-search">
-      <div class="composer">
-        <input class="field-in" id="wx-input" type="text" placeholder="Søk etter sted" oninput="onWxInput(this.value)" onkeydown="onWxKey(event)" autocomplete="off" aria-label="Søk etter sted"/>
-        <button class="icon-btn" onclick="doWxSearch()" title="Hent vær" aria-label="Hent vær"><svg class="i"><use href="#i-enter"/></svg></button>
-      </div>
-      <div class="ac-box" id="ac-box" style="display:none"></div>
-    </div>
-    <div id="wx-content"><div class="empty">Skriv inn et sted, eller bruk posisjonsknappen.</div></div>
-  </div></div>
-</section>
-
-<!-- GJØREMÅL -->
-<section class="section" id="sec-todo">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('todo')" aria-controls="body-todo"><span class="sec-label">Gjøremål</span><span class="sec-meta num" id="todo-badge"></span><svg class="i chevron open" id="chev-todo"><use href="#i-chev"/></svg></button>
-  </div>
-  <div class="collapsible" id="body-todo"><div class="inner">
+<section class="view" id="view-vaer" aria-label="Vær">
+  <div class="wx-search">
     <div class="composer">
-      <button class="prio-btn" id="todo-prio" value="" data-p="" onclick="cyclePrio()" title="Prioritet: ingen" aria-label="Prioritet: ingen"><svg class="i"><use href="#i-flag"/></svg><span id="todo-prio-lbl"></span></button>
-      <input class="field-in" id="todo-input" type="text" placeholder="Ny oppgave" onkeydown="onTodoKey(event)" maxlength="80" aria-label="Ny oppgave"/>
-      <input type="date" class="date-in" id="todo-due" title="Frist (valgfritt)" aria-label="Frist"/>
-      <button class="icon-btn solid" onclick="addTodo()" title="Legg til oppgave" aria-label="Legg til oppgave"><svg class="i"><use href="#i-plus"/></svg></button>
+      <input class="field-in" id="wx-input" type="text" placeholder="Søk etter sted" oninput="onWxInput(this.value)" onkeydown="onWxKey(event)" autocomplete="off" aria-label="Søk etter sted"/>
+      <button class="icon-btn" onclick="detectLocation()" title="Bruk posisjonen min" aria-label="Bruk posisjonen min"><svg class="i"><use href="#i-loc"/></svg></button>
     </div>
-    <div class="todo-progress"><div class="todo-fill" id="todo-fill" style="width:0%"></div></div>
-    <div class="filter-row" role="tablist">
-      <button class="flt active" id="flt-all"    onclick="setFilter('all')">Alle</button>
-      <button class="flt"        id="flt-active" onclick="setFilter('active')">Aktive</button>
-      <button class="flt"        id="flt-done"   onclick="setFilter('done')">Fullførte</button>
-      <button class="flt"        id="flt-h"      onclick="setFilter('h')">Viktige</button>
-    </div>
-    <div class="todo-list" id="todo-list"></div>
-    <div class="todo-footer">
-      <span id="todo-count" class="num"></span>
-      <button class="btn quiet" id="clear-done-btn" onclick="clearDone()" style="display:none">Fjern fullførte</button>
-    </div>
-  </div></div>
+    <div class="ac-box" id="ac-box" style="display:none"></div>
+  </div>
+  <div id="wx-content"><div class="empty">Skriv inn et sted, eller bruk posisjonsknappen.</div></div>
 </section>
 
 <!-- VANER -->
-<section class="section" id="sec-habits">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('habits')" aria-controls="body-habits"><span class="sec-label">Vaner</span><span class="sec-meta num" id="habits-badge"></span><svg class="i chevron open" id="chev-habits"><use href="#i-chev"/></svg></button>
+<section class="view" id="view-vaner" aria-label="Vaner">
+  <div class="view-head"><h1>Vaner</h1><p class="num" id="habits-badge"></p></div>
+  <div class="composer">
+    <input class="field-in" id="habit-input" type="text" placeholder="Ny vane, for eksempel «Les 20 minutter»" onkeydown="if(event.key==='Enter')addHabit()" maxlength="30" aria-label="Ny vane"/>
+    <button class="icon-btn" onclick="addHabit()" title="Legg til vane" aria-label="Legg til vane"><svg class="i"><use href="#i-plus"/></svg></button>
   </div>
-  <div class="collapsible" id="body-habits"><div class="inner">
-    <div class="composer">
-      <input class="field-in" id="habit-input" type="text" placeholder="Ny vane, for eksempel «Les 20 minutter»" onkeydown="if(event.key==='Enter')addHabit()" maxlength="30" aria-label="Ny vane"/>
-      <button class="icon-btn solid" onclick="addHabit()" title="Legg til vane" aria-label="Legg til vane"><svg class="i"><use href="#i-plus"/></svg></button>
-    </div>
-    <div class="habits-list" id="habits-list"></div>
-  </div></div>
+  <div class="kort" id="habits-list"></div>
 </section>
 
-<!-- NEDTELLINGER -->
-<section class="section" id="sec-cd">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('cd')" aria-controls="body-cd"><span class="sec-label">Nedtellinger</span><span class="sec-meta num" id="cd-badge"></span><svg class="i chevron open" id="chev-cd"><use href="#i-chev"/></svg></button>
-  </div>
-  <div class="collapsible" id="body-cd"><div class="inner">
-    <div class="composer">
-      <input class="field-in" id="cd-name" type="text" placeholder="Hva teller du ned til?" maxlength="25" aria-label="Navn på hendelse"/>
-      <input class="date-in wide" id="cd-date" type="datetime-local" aria-label="Dato og tid"/>
-      <button class="icon-btn solid" onclick="addCountdown()" title="Legg til nedtelling" aria-label="Legg til nedtelling"><svg class="i"><use href="#i-plus"/></svg></button>
+<!-- FOKUS -->
+<section class="view" id="view-fokus" aria-label="Fokus">
+  <div class="pomo-display">
+    <svg viewBox="0 0 252 252" id="pomo-ring" aria-hidden="true"></svg>
+    <div class="pomo-time">
+      <div class="pomo-digits num" id="pomo-digits">25:00</div>
+      <div class="dempet"><span id="pomo-phase">Fokus</span>, <span id="pomo-sess">økt 1 av 4</span></div>
     </div>
-    <div class="cd-list" id="cd-list"></div>
-  </div></div>
+  </div>
+  <div class="pomo-controls">
+    <button class="btn quiet" onclick="pomoReset()">Nullstill</button>
+    <button class="btn primary" id="pomo-start" onclick="pomoToggle()">Start</button>
+    <button class="btn quiet" onclick="pomoSkip()" title="Hopp til neste fase">Hopp over</button>
+  </div>
+  <div class="kort pomo-config">
+    <label class="pcfg">Fokus <span><input class="num" type="number" id="cfg-focus" value="25" min="1" max="90" onchange="pomoCfgChange()"/>min</span></label>
+    <label class="pcfg">Pause <span><input class="num" type="number" id="cfg-break" value="5" min="1" max="30" onchange="pomoCfgChange()"/>min</span></label>
+    <label class="pcfg">Økter <span><input class="num" type="number" id="cfg-sess" value="4" min="1" max="12" onchange="pomoCfgChange()"/></span></label>
+  </div>
+  <div class="dempet num"><span id="pomo-today">0</span> min fokus i dag</div>
 </section>
 
-<!-- NOTATER -->
-<section class="section" id="sec-notes">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('notes')" aria-controls="body-notes"><span class="sec-label">Notater</span><svg class="i chevron open" id="chev-notes"><use href="#i-chev"/></svg></button>
-    <div class="sec-actions"><button class="btn quiet" onclick="clearNotes()">Tøm</button></div>
-  </div>
-  <div class="collapsible" id="body-notes"><div class="inner">
-    <div class="notes-box">
+<!-- MER -->
+<section class="view" id="view-mer" aria-label="Mer">
+  <div class="view-head"><h1>Mer</h1></div>
+
+  <div id="sec-apps"><div class="apps-grid" id="apps-grid">
+    <div class="app-tile"><button class="app-open" onclick="electronAPI.openDiscord()" title="Åpne Discord"><span class="app-ic"><img src="discord.png" alt=""></span><span class="app-label">Discord</span></button></div>
+    <div class="app-tile"><button class="app-open" onclick="electronAPI.openChrome()" title="Åpne Chrome"><span class="app-ic"><img src="chrome.png" alt=""></span><span class="app-label">Chrome</span></button></div>
+    <div class="app-tile"><button class="app-open" onclick="electronAPI.openYouTube()" title="Åpne YouTube"><span class="app-ic"><img src="youtube.png" alt=""></span><span class="app-label">YouTube</span></button></div>
+    <div class="app-tile"><button class="app-open" onclick="electronAPI.openGoogle()" title="Åpne Google"><span class="app-ic"><img src="google.png" alt=""></span><span class="app-label">Google</span></button></div>
+    <div class="app-tile"><button class="app-open" onclick="electronAPI.openSpotify()" title="Åpne Spotify"><span class="app-ic"><img src="spotify.png" alt=""></span><span class="app-label">Spotify</span></button></div>
+    <div class="app-tile" id="add-tile"><button class="app-open" onclick="openAddModal()" title="Legg til snarvei"><span class="app-ic"><svg class="i"><use href="#i-plus"/></svg></span><span class="app-label">Legg til</span></button></div>
+  </div></div>
+
+  <div id="sec-cd"><div class="acc" id="body-cd">
+    <button class="sec-toggle" onclick="toggleSec('cd')" aria-expanded="true"><span class="sec-label">Nedtellinger</span><span class="sec-meta num" id="cd-badge"></span><svg class="i chevron open" id="chev-cd"><use href="#i-chev"/></svg></button>
+    <div class="inner">
+      <div class="composer">
+        <input class="field-in" id="cd-name" type="text" placeholder="Hva?" maxlength="25" aria-label="Navn på hendelse"/>
+        <input class="date-in wide" id="cd-date" type="datetime-local" aria-label="Dato og tid"/>
+        <button class="icon-btn" onclick="addCountdown()" title="Legg til nedtelling" aria-label="Legg til nedtelling"><svg class="i"><use href="#i-plus"/></svg></button>
+      </div>
+      <div id="cd-list"></div>
+    </div>
+  </div></div>
+
+  <div id="sec-notes"><div class="acc" id="body-notes">
+    <button class="sec-toggle" onclick="toggleSec('notes')" aria-expanded="true"><span class="sec-label">Notater</span><span class="sec-meta num" id="notes-info"></span><svg class="i chevron open" id="chev-notes"><use href="#i-chev"/></svg></button>
+    <div class="inner">
       <div class="notes-toolbar">
-        <button class="fmt-btn" onclick="fmtNote('bold')" title="Fet"><b>F</b></button>
-        <button class="fmt-btn" onclick="fmtNote('italic')" title="Kursiv"><i>K</i></button>
+        <button class="fmt-btn" onclick="fmtNote('bold')" title="Fet" aria-label="Fet"><b>F</b></button>
+        <button class="fmt-btn" onclick="fmtNote('italic')" title="Kursiv" aria-label="Kursiv"><i>K</i></button>
         <button class="fmt-btn" onclick="fmtNote('bullet')" title="Punkt">• Punkt</button>
       </div>
-      <textarea class="notes-area" id="notes-area" placeholder="Skriv noe du vil huske" oninput="onNotesInput()" rows="4" aria-label="Notater"></textarea>
-    </div>
-    <div class="notes-footer">
-      <span id="notes-info" class="num"></span>
-      <span id="notes-saved" style="opacity:0">Lagret</span>
+      <textarea class="notes-area" id="notes-area" placeholder="Skriv noe du vil huske" oninput="onNotesInput()" rows="6" aria-label="Notater"></textarea>
+      <div class="notes-footer"><span id="notes-saved" style="opacity:0">Lagret</span><button class="btn quiet" onclick="clearNotes()">Tøm</button></div>
     </div>
   </div></div>
-</section>
 
-<!-- FOKUSTIMER -->
-<section class="section" id="sec-pomo">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('pomo')" aria-controls="body-pomo"><span class="sec-label">Fokustimer</span><span class="sec-meta" id="pomo-hdr"></span><svg class="i chevron open" id="chev-pomo"><use href="#i-chev"/></svg></button>
-  </div>
-  <div class="collapsible" id="body-pomo"><div class="inner">
-    <div class="pomo-wrap">
-      <div class="pomo-display">
-        <svg class="pomo-svg" viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="pomo-ring-bg" cx="50" cy="50" r="44"/>
-          <circle class="pomo-ring" id="pomo-ring" cx="50" cy="50" r="44"/>
-        </svg>
-        <div class="pomo-time">
-          <div class="pomo-digits num" id="pomo-digits">25:00</div>
-          <div class="pomo-phase" id="pomo-phase">Fokus</div>
-        </div>
+  <div id="sec-clip"><div class="acc" id="body-clip">
+    <button class="sec-toggle" onclick="toggleSec('clip')" aria-expanded="true"><span class="sec-label">Utklippstavle</span><span class="sec-meta num" id="clip-badge"></span><svg class="i chevron open" id="chev-clip"><use href="#i-chev"/></svg></button>
+    <div class="inner">
+      <div class="composer">
+        <input class="field-in" id="clip-input" type="text" placeholder="Lagre tekst du bruker ofte" onkeydown="if(event.key==='Enter')addClip()" maxlength="200" aria-label="Ny tekst"/>
+        <button class="icon-btn" onclick="addClip()" title="Lagre" aria-label="Lagre"><svg class="i"><use href="#i-plus"/></svg></button>
       </div>
-      <div class="pomo-info">
-        <div><div class="pomo-sessions" id="pomo-sess">Økt 1 av 4</div></div>
-        <div class="pomo-dots" id="pomo-dots"></div>
-        <div class="pomo-today num"><b id="pomo-today">0</b> min fokus i dag</div>
-      </div>
-      <div class="pomo-controls">
-        <button class="pomo-btn primary" id="pomo-start" onclick="pomoToggle()">Start</button>
-        <button class="pomo-btn" onclick="pomoReset()">Nullstill</button>
-        <button class="pomo-btn" onclick="pomoSkip()" title="Hopp til neste fase">Neste</button>
-      </div>
-      <div class="pomo-config">
-        <label class="pcfg">Fokus <input type="number" id="cfg-focus" value="25" min="1" max="90" onchange="pomoCfgChange()"/> min</label>
-        <label class="pcfg">Pause <input type="number" id="cfg-break" value="5" min="1" max="30" onchange="pomoCfgChange()"/> min</label>
-        <label class="pcfg">Økter <input type="number" id="cfg-sess" value="4" min="1" max="12" onchange="pomoCfgChange()"/></label>
-      </div>
+      <div id="clip-list"></div>
+      <div class="notes-footer"><span></span><button class="btn quiet" onclick="clearClipboard()">Tøm</button></div>
     </div>
   </div></div>
+
+  <div id="sys-info" class="num"><span>Maskin</span><span id="sys-tekst"></span></div>
 </section>
 
-<!-- UTKLIPPSTAVLE -->
-<section class="section" id="sec-clip">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('clip')" aria-controls="body-clip"><span class="sec-label">Utklippstavle</span><span class="sec-meta num" id="clip-badge"></span><svg class="i chevron open" id="chev-clip"><use href="#i-chev"/></svg></button>
-    <div class="sec-actions"><button class="btn quiet" onclick="clearClipboard()">Tøm</button></div>
-  </div>
-  <div class="collapsible" id="body-clip"><div class="inner">
-    <div class="composer">
-      <input class="field-in" id="clip-input" type="text" placeholder="Lagre tekst du bruker ofte" onkeydown="if(event.key==='Enter')addClip()" maxlength="200" aria-label="Ny tekst"/>
-      <button class="icon-btn solid" onclick="addClip()" title="Lagre" aria-label="Lagre"><svg class="i"><use href="#i-plus"/></svg></button>
-    </div>
-    <div class="clip-list" id="clip-list"></div>
-  </div></div>
-</section>
-
-<!-- SPOTIFY -->
-<section class="section" id="sec-spotify">
-  <div class="sec-header">
-    <button class="sec-toggle" onclick="toggleSec('spotify')" aria-controls="body-spotify"><span class="sec-label">Spotify</span><svg class="i chevron open" id="chev-spotify"><use href="#i-chev"/></svg></button>
-    <div class="sec-actions">
+<!-- MUSIKK -->
+<section class="view" id="view-musikk" aria-label="Musikk">
+  <button class="tilbake" onclick="showView('idag')"><svg class="i"><use href="#i-chev"/></svg>I dag</button>
+  <div class="view-head">
+    <span class="sp-status"><span class="status-dot" id="status-dot"></span><span id="sp-status-txt">Spotify er ikke tilkoblet</span></span>
+    <span>
       <button class="btn primary" id="sp-login-btn" onclick="doSpotifyLogin()">Logg inn</button>
       <button class="btn quiet" id="sp-logout-btn" onclick="doSpotifyLogout()" style="display:none">Logg ut</button>
-    </div>
+    </span>
   </div>
-  <div class="collapsible" id="body-spotify"><div class="inner">
-    <div id="sp-content"></div>
-  </div></div>
+  <div id="sp-content"></div>
 </section>
 
-</div><!-- /content -->
+</main>
+
+<!-- MINISPILLER -->
+<div class="mini" id="mini"></div>
+
+<!-- FANER -->
+<nav class="tabs" aria-label="Faner">
+  <button class="tab" id="tab-idag"  onclick="showView('idag')"  title="I dag" aria-label="I dag" aria-current="page"><svg class="i"><use href="#i-idag"/></svg></button>
+  <button class="tab" id="tab-vaer"  onclick="showView('vaer')"  title="Vær"   aria-label="Vær"><svg class="i"><use href="#i-sky"/></svg></button>
+  <button class="tab" id="tab-vaner" onclick="showView('vaner')" title="Vaner" aria-label="Vaner"><svg class="i"><use href="#i-check"/></svg></button>
+  <button class="tab" id="tab-fokus" onclick="showView('fokus')" title="Fokus" aria-label="Fokus"><svg class="i"><use href="#i-klokke"/></svg></button>
+  <button class="tab" id="tab-mer"   onclick="showView('mer')"   title="Mer"   aria-label="Mer"><svg class="i"><use href="#i-mer"/></svg></button>
+</nav>
 
 <!-- INNSTILLINGER -->
 <div class="scrim" id="scrim" onclick="toggleSettings()"></div>
 <aside class="settings-panel" id="settings-panel" aria-label="Innstillinger">
-  <div class="s-title">Innstillinger</div>
+  <h1>Innstillinger</h1>
   <div class="s-sect">Tema</div>
   <div class="seg" id="theme-seg" role="radiogroup" aria-label="Tema">
     <button data-t="dark"   onclick="setTheme('dark')"   role="radio">Mørkt</button>
@@ -770,42 +620,43 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
     <button data-t="system" onclick="setTheme('system')" role="radio" title="Følger lyst eller mørkt tema i Windows">Auto</button>
   </div>
   <div class="s-sect">Visning</div>
-  <div class="s-row"><div class="s-label">24-timersklokke</div>
-    <label class="toggle-sw"><input type="checkbox" id="s-24h" checked onchange="saveSetting('clock24h',this.checked);updateClock()"><span class="toggle-track"></span></label></div>
-  <div class="s-row"><div class="s-label">Søkefelt</div>
-    <label class="toggle-sw"><input type="checkbox" id="s-search" checked onchange="toggleSearchBar(this.checked)"><span class="toggle-track"></span></label></div>
-  <div class="s-row"><div><div class="s-label">Maskinbruk</div><div class="s-sub">CPU og minne øverst</div></div>
-    <label class="toggle-sw"><input type="checkbox" id="s-sysinfo" checked onchange="toggleSysInfo(this.checked)"><span class="toggle-track"></span></label></div>
+  <div class="s-row"><div>24-timersklokke</div>
+    <label class="toggle-sw"><input type="checkbox" id="s-24h" aria-label="24-timersklokke" checked onchange="saveSetting('clock24h',this.checked);updateClock()"><span class="toggle-track"></span></label></div>
+  <div class="s-row"><div>Søkefelt på forsiden</div>
+    <label class="toggle-sw"><input type="checkbox" id="s-search" aria-label="Søkefelt på forsiden" checked onchange="toggleSearchBar(this.checked)"><span class="toggle-track"></span></label></div>
+  <div class="s-row"><div>Maskinbruk<div class="s-sub">CPU og minne under Mer</div></div>
+    <label class="toggle-sw"><input type="checkbox" id="s-sysinfo" aria-label="Maskinbruk" checked onchange="toggleSysInfo(this.checked)"><span class="toggle-track"></span></label></div>
   <div class="s-sect">Aksentfarge</div>
   <div class="accent-grid" id="accent-grid">
-    <div class="accent-dot" data-c="#F2B45E" style="background:#F2B45E" onclick="setAccent('#F2B45E')" title="Lampelys"></div>
-    <div class="accent-dot" data-c="#74D3A9" style="background:#74D3A9" onclick="setAccent('#74D3A9')" title="Nordlys"></div>
-    <div class="accent-dot" data-c="#86B8FF" style="background:#86B8FF" onclick="setAccent('#86B8FF')" title="Fjord"></div>
-    <div class="accent-dot" data-c="#B79CF5" style="background:#B79CF5" onclick="setAccent('#B79CF5')" title="Lyng"></div>
-    <div class="accent-dot" data-c="#F07C7E" style="background:#F07C7E" onclick="setAccent('#F07C7E')" title="Nype"></div>
-    <div class="accent-dot" data-c="#E9EDF4" style="background:#E9EDF4" onclick="setAccent('#E9EDF4')" title="Snø"></div>
+    <button class="accent-dot" data-c="#FF4B3E" title="Rød" aria-label="Rød"></button>
+    <button class="accent-dot" data-c="#F2B45E" title="Lampelys" aria-label="Lampelys"></button>
+    <button class="accent-dot" data-c="#74D3A9" title="Nordlys" aria-label="Nordlys"></button>
+    <button class="accent-dot" data-c="#86B8FF" title="Fjord" aria-label="Fjord"></button>
+    <button class="accent-dot" data-c="#B79CF5" title="Lyng" aria-label="Lyng"></button>
+    <button class="accent-dot" data-c="#F5F5F6" title="Ingen farge" aria-label="Ingen farge"></button>
   </div>
-  <div class="s-row" style="margin-top:10px"><div><div class="s-label">Farge fra albumomslaget</div><div class="s-sub">Aksentfargen følger musikken du hører på</div></div>
-    <label class="toggle-sw"><input type="checkbox" id="s-albumtint" checked onchange="saveSetting('albumTint',this.checked);applyAccent()"><span class="toggle-track"></span></label></div>
+  <div class="s-row"><div>Farge fra albumomslaget<div class="s-sub">Aksentfargen følger musikken</div></div>
+    <label class="toggle-sw"><input type="checkbox" id="s-albumtint" aria-label="Farge fra albumomslaget" onchange="saveSetting('albumTint',this.checked);applyAccent()"><span class="toggle-track"></span></label></div>
   <div class="s-sect">Lyd</div>
-  <div class="s-row"><div class="s-label">Lyd når en fokusøkt er ferdig</div>
-    <label class="toggle-sw"><input type="checkbox" id="s-sound" checked onchange="saveSetting('pomoSound',this.checked)"><span class="toggle-track"></span></label></div>
-  <div class="s-sect">Vis seksjoner</div>
+  <div class="s-row"><div>Lyd når en fokusøkt er ferdig</div>
+    <label class="toggle-sw"><input type="checkbox" id="s-sound" aria-label="Lyd når en fokusøkt er ferdig" checked onchange="saveSetting('pomoSound',this.checked)"><span class="toggle-track"></span></label></div>
+  <div class="s-sect">Vis</div>
   <div id="sec-vis"></div>
   <div class="s-sect">Data</div>
   <div class="s-actions">
     <button class="btn" onclick="exportData()"><svg class="i"><use href="#i-download"/></svg>Eksporter data</button>
+    <button class="btn" onclick="api.reload()"><svg class="i"><use href="#i-reload"/></svg>Last inn på nytt</button>
     <button class="btn danger" onclick="confirmReset()"><svg class="i"><use href="#i-trash"/></svg>Slett alt og start på nytt</button>
   </div>
 </aside>
 
 <!-- NY SNARVEI -->
 <div class="overlay" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
-  <div class="modal" role="dialog" aria-labelledby="modal-title">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-title" id="modal-title">Ny snarvei</div>
     <div class="field"><label for="sc-name">Navn</label><input id="sc-name" placeholder="VS Code" maxlength="20"/></div>
     <div class="field"><label for="sc-path">Nettadresse eller program</label><input id="sc-path" placeholder="https://… eller C:\Program Files\…"/></div>
-    <div class="field"><label>Ikon</label><div class="emoji-grid" id="emoji-grid"></div></div>
+    <div class="field"><span class="lbl">Ikon</span><div class="emoji-grid" id="emoji-grid"></div></div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal()">Avbryt</button>
       <button class="btn primary" onclick="saveShortcut()">Lagre snarvei</button>
@@ -876,19 +727,20 @@ const SE_URLS = {
 };
 const SE_LABELS = { google: 'Søk på Google', ddg: 'Søk med DuckDuckGo', yt: 'Søk på YouTube' };
 
-// Sjeldnere brukte seksjoner starter sammenfoldet, så vinduet ikke blir så langt.
-const DEFAULT_OPEN = { cd:false, clip:false };
+// Seksjonene under Mer starter sammenfoldet, så siden er rolig.
+const FOLDABLE = ['cd', 'notes', 'clip'];
 
+// Hver del kan skjules i innstillinger. «els» er elementene som hører til.
 const SEC_META = [
-  {id:'apps',    label:'Snarveier'},
-  {id:'weather', label:'Vær'},
-  {id:'todo',    label:'Gjøremål'},
-  {id:'habits',  label:'Vaner'},
-  {id:'cd',      label:'Nedtellinger'},
-  {id:'notes',   label:'Notater'},
-  {id:'pomo',    label:'Fokustimer'},
-  {id:'clip',    label:'Utklippstavle'},
-  {id:'spotify', label:'Spotify'},
+  {id:'todo',    label:'Gjøremål',      els:['home-todo']},
+  {id:'weather', label:'Vær',           els:['tab-vaer', 'now-wx'], view:'vaer'},
+  {id:'habits',  label:'Vaner',         els:['tab-vaner'], view:'vaner'},
+  {id:'pomo',    label:'Fokustimer',    els:['tab-fokus', 'home-fokus'], view:'fokus'},
+  {id:'spotify', label:'Spotify',       els:['mini'], view:'musikk'},
+  {id:'apps',    label:'Snarveier',     els:['sec-apps']},
+  {id:'cd',      label:'Nedtellinger',  els:['sec-cd']},
+  {id:'notes',   label:'Notater',       els:['sec-notes']},
+  {id:'clip',    label:'Utklippstavle', els:['sec-clip']},
 ];
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -923,26 +775,30 @@ function applySettings() {
   // Sys info
   const showSys = getSetting('showSysInfo', true);
   $('s-sysinfo').checked = showSys;
-  $('sys-chips').style.display = showSys ? '' : 'none';
+  $('sys-info').hidden = !showSys;
   // Sound
   $('s-sound').checked = getSetting('pomoSound', true);
   // Tema og aksent
   applyTheme();
-  // Section visibility
-  SEC_META.forEach(({id}) => {
-    if (getSetting('hide_sec_' + id, false)) {
-      const s = $('sec-' + id);
-      if (s) s.style.display = 'none';
-    }
-  });
-  // Collapsed sections
-  SEC_META.forEach(({id}) => {
-    if (getSetting('sec_' + id, DEFAULT_OPEN[id] ?? true) === false) {
-      const body = $('body-' + id), chev = $('chev-' + id);
-      if (body) body.classList.add('closed');
-      if (chev) chev.classList.remove('open');
-    }
-  });
+  SEC_META.forEach(({id}) => applySecVis(id));
+  FOLDABLE.forEach(id => setFold(id, getSetting('sec_' + id, false)));
+}
+
+/* ── Faner ───────────────────────────────────────────────────────────────── */
+const TABS = ['idag', 'vaer', 'vaner', 'fokus', 'mer'];
+let currentView = 'idag';
+function showView(name) {
+  currentView = name;
+  document.body.dataset.view = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
+  const tab = name === 'todo' ? 'idag' : name;
+  TABS.forEach(t => t === tab ? $('tab-' + t).setAttribute('aria-current', 'page') : $('tab-' + t).removeAttribute('aria-current'));
+  $('view-' + name).scrollTop = 0;
+}
+function applySecVis(id) {
+  const meta = SEC_META.find(m => m.id === id), hide = getSetting('hide_sec_' + id, false);
+  meta.els.forEach(e => { $(e).hidden = hide; });
+  if (hide && meta.view === currentView) showView('idag');
 }
 
 function toggleSettings() {
@@ -952,6 +808,16 @@ function toggleSettings() {
   if (open) buildSecVis();
 }
 document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (getSetting('showSearch', true)) { showView('idag'); $('search-input').focus(); }
+    return;
+  }
+  if (e.ctrlKey && /^[1-5]$/.test(e.key)) {
+    const t = TABS[e.key - 1];
+    if (!$('tab-' + t).hidden) showView(t);
+    return;
+  }
   if (e.key !== 'Escape') return;
   if ($('modal').style.display !== 'none') closeModal();
   else if ($('settings-panel').classList.contains('open')) toggleSettings();
@@ -960,9 +826,9 @@ document.addEventListener('keydown', e => {
 function buildSecVis() {
   $('sec-vis').innerHTML = SEC_META.map(({id, label}) => `
     <div class="s-row">
-      <div class="s-label">${label}</div>
+      <div>${label}</div>
       <label class="toggle-sw">
-        <input type="checkbox" ${!getSetting('hide_sec_'+id, false) ? 'checked' : ''}
+        <input type="checkbox" aria-label="Vis ${label}" ${!getSetting('hide_sec_'+id, false) ? 'checked' : ''}
           onchange="toggleSecVis('${id}',this.checked)">
         <span class="toggle-track"></span>
       </label>
@@ -971,13 +837,14 @@ function buildSecVis() {
 
 function toggleSecVis(id, show) {
   saveSetting('hide_sec_' + id, !show);
-  const s = $('sec-' + id); if (s) s.style.display = show ? '' : 'none';
+  applySecVis(id);
 }
 function toggleSearchBar(show) { saveSetting('showSearch', show); $('search-wrap').style.display = show ? '' : 'none'; }
-function toggleSysInfo(show)   { saveSetting('showSysInfo', show); $('sys-chips').style.display = show ? '' : 'none'; }
+function toggleSysInfo(show)   { saveSetting('showSysInfo', show); $('sys-info').hidden = !show; }
 
 // Hver aksentfarge har en mørkere variant for lyst tema, så tekst i aksentfarge er lett å lese.
-const ACCENT_LIGHT = {'#F2B45E':'#B36A0E','#74D3A9':'#1C8558','#86B8FF':'#2D6BCB','#B79CF5':'#7650D2','#F07C7E':'#C2414A','#E9EDF4':'#141B2B'};
+const ACCENT_LIGHT = {'#FF4B3E':'#E0301E','#F2B45E':'#B36A0E','#74D3A9':'#1C8558','#86B8FF':'#2D6BCB','#B79CF5':'#7650D2','#F5F5F6':'#17181A'};
+const DEFAULT_ACCENT = '#FF4B3E';
 const isLight = () => document.documentElement.dataset.theme === 'light';
 const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
@@ -987,14 +854,15 @@ function applyTheme() {
   document.querySelectorAll('#theme-seg button').forEach(b => {
     const on = b.dataset.t === pref; b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
   });
-  setAccent(getSetting('accent', '#F2B45E'), false);
-  $('s-albumtint').checked = getSetting('albumTint', true);
+  setAccent(getSetting('accent', DEFAULT_ACCENT), false);
+  $('s-albumtint').checked = getSetting('albumTint', false);
 }
 function setTheme(t) { saveSetting('theme', t); applyTheme(); }
+const toggleTheme = () => setTheme(isLight() ? 'dark' : 'light');
 darkMQ.addEventListener('change', () => { if (getSetting('theme', 'dark') === 'system') applyTheme(); });
 
 // Gamle aksentfarger fra forrige design byttes til nærmeste nye.
-const OLD_ACCENTS = {'#1DB954':'#74D3A9','#3d8fd4':'#86B8FF','#8b5fe0':'#B79CF5','#d94f4f':'#F07C7E','#e8a820':'#F2B45E','#2ac4c4':'#74D3A9'};
+const OLD_ACCENTS = {'#1DB954':'#74D3A9','#3d8fd4':'#86B8FF','#8b5fe0':'#B79CF5','#d94f4f':'#FF4B3E','#F07C7E':'#FF4B3E','#E9EDF4':'#F5F5F6','#e8a820':'#F2B45E','#2ac4c4':'#74D3A9'};
 function setAccent(color, save = true) {
   color = OLD_ACCENTS[color] ?? color;
   if (save) saveSetting('accent', color);
@@ -1003,10 +871,12 @@ function setAccent(color, save = true) {
   document.querySelectorAll('.accent-dot').forEach(d => {
     d.style.background = light ? ACCENT_LIGHT[d.dataset.c] : d.dataset.c;
   });
-  document.querySelectorAll('.accent-dot').forEach(d =>
-    d.classList.toggle('active', d.dataset.c.toLowerCase() === color.toLowerCase())
-  );
+  document.querySelectorAll('.accent-dot').forEach(d => {
+    const on = d.dataset.c.toLowerCase() === color.toLowerCase();
+    d.classList.toggle('active', on); d.setAttribute('aria-pressed', on);
+  });
 }
+$('accent-grid').addEventListener('click', e => { const d = e.target.closest('.accent-dot'); if (d) setAccent(d.dataset.c); });
 
 /* ── Farge fra albumomslaget ─────────────────────────────────────────────
    Finner den mest framtredende fargerike tonen i omslaget, og justerer
@@ -1014,21 +884,17 @@ function setAccent(color, save = true) {
 let albumHsl = null, albumArtUrl = null;
 function applyAccent() {
   const root = document.documentElement, light = isLight();
-  const user = OLD_ACCENTS[getSetting('accent', '#F2B45E')] ?? getSetting('accent', '#F2B45E');
-  const tint = getSetting('albumTint', true) && albumHsl;
-  root.classList.toggle('album-tint', !!tint);
-  if (tint) {
+  const saved = getSetting('accent', DEFAULT_ACCENT), user = OLD_ACCENTS[saved] ?? saved;
+  if (getSetting('albumTint', false) && albumHsl) {
     const [h, s] = albumHsl;
     const sat = clamp(s, 42, light ? 72 : 82);
-    // Juster lysheten til teksten i aksentfarge har god kontrast mot bakgrunnen (WCAG 4,5:1 / 6:1).
-    const bg = light ? [246,247,250] : [14,20,33], need = light ? 4.6 : 6;
+    // Juster lysheten til fargen har god kontrast mot flatene (WCAG 4,5:1 / 6:1).
+    const bg = light ? [255,255,255] : [29,30,33], need = light ? 4.6 : 6;
     let lig = light ? 42 : 62;
     while (contrast(hslRgb(h, sat, lig), bg) < need && lig > 18 && lig < 86) lig += light ? -2 : 2;
     root.style.setProperty('--accent', `hsl(${h} ${sat}% ${lig}%)`);
-    root.style.setProperty('--on-accent', light ? '#FFFFFF' : `hsl(${h} 45% 10%)`);
   } else {
     root.style.setProperty('--accent', light ? (ACCENT_LIGHT[user] ?? user) : user);
-    root.style.setProperty('--on-accent', light ? '#FFFFFF' : (user === '#E9EDF4' ? '#0E1421' : '#1A1206'));
   }
 }
 function hslRgb(h, s, l) {
@@ -1117,7 +983,7 @@ function odo(id) {
   return `<span class="odo" id="${id}"><span class="odo-strip">${[0,1,2,3,4,5,6,7,8,9].map(n=>`<span>${n}</span>`).join('')}</span></span>`;
 }
 function setOdo(id, n) {
-  const el = $(id); if (el) el.firstChild.style.transform = `translateY(${-n}em)`;
+  const el = $(id); if (el) el.firstChild.style.transform = `translateY(${-n*10}%)`;
 }
 function updateClock() {
   const n = new Date(), use24 = getSetting('clock24h', true);
@@ -1150,52 +1016,40 @@ setInterval(updateClock, 1000);
 /* ═══════════════════════════════════════════════════════════════════════════
    SECTION COLLAPSE
 ═══════════════════════════════════════════════════════════════════════════ */
-function toggleSec(id) {
-  const body = $('body-'+id), chev = $('chev-'+id);
-  if (!body) return;
-  const closed = body.classList.toggle('closed');
-  if (chev) chev.classList.toggle('open', !closed);
-  saveSetting('sec_'+id, !closed);
+function setFold(id, open) {
+  $('body-' + id).classList.toggle('closed', !open);
+  $('chev-' + id).classList.toggle('open', open);
+  $('body-' + id).querySelector('.sec-toggle').setAttribute('aria-expanded', open);
 }
-function scrollToSec(id) {
-  const body = $('body-'+id);
-  if (body?.classList.contains('closed')) toggleSec(id);
-  $('sec-'+id)?.scrollIntoView({behavior:'smooth', block:'start'});
+function toggleSec(id) {
+  const open = $('body-' + id).classList.contains('closed');
+  setFold(id, open);
+  saveSetting('sec_' + id, open);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    STATUS DOT
 ═══════════════════════════════════════════════════════════════════════════ */
 function setDot(on) {
-  $('status-dot').style.background = on ? 'var(--mynte)' : 'var(--take)';
-  $('status-dot').title = on ? 'Spotify er tilkoblet' : 'Spotify er ikke tilkoblet';
+  $('status-dot').style.background = on ? 'var(--blekk)' : '';
+  $('sp-status-txt').textContent = on ? 'Spotify er tilkoblet' : 'Spotify er ikke tilkoblet';
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    SYSTEM INFO
 ═══════════════════════════════════════════════════════════════════════════ */
-function setChip(id, pct, warnAt, critAt, invert = false) {
-  const el = $(id); if (!el) return;
-  el.querySelector('.chip-v').textContent = `${pct} %`;
-  el.querySelector('i').style.width = `${clamp(pct,0,100)}%`;
-  const bad = invert ? 100 - pct : pct;
-  el.className = 'chip' + (bad > critAt ? ' crit' : bad > warnAt ? ' warn' : '');
-}
 async function refreshSysInfo() {
+  const parts = [];
   try {
     const {cpuPct, memPct} = await api.systemInfo();
-    setChip('chip-cpu', cpuPct, 60, 85);
-    setChip('chip-ram', memPct, 70, 85);
+    parts.push(`CPU ${cpuPct} %`, `minne ${memPct} %`);
   } catch {}
   try {
-    if (!navigator.getBattery) return;
     const bat = await navigator.getBattery();
-    // Stasjonære maskiner rapporterer 100 % og lading; da skjules batteriet.
-    if (bat.charging && bat.level === 1 && bat.chargingTime === 0) return;
-    const pct = Math.round(bat.level * 100);
-    $('chip-bat').style.display = '';
-    setChip('chip-bat', pct, bat.charging ? 101 : 60, bat.charging ? 101 : 80, true);
+    // Stasjonære maskiner rapporterer 100 % og lading; da vises ikke batteriet.
+    if (!(bat.charging && bat.level === 1 && bat.chargingTime === 0)) parts.push(`batteri ${Math.round(bat.level * 100)} %`);
   } catch {}
+  $('sys-tekst').textContent = parts.join(', ');
 }
 refreshSysInfo();
 setInterval(refreshSysInfo, 15000);
@@ -1203,23 +1057,36 @@ setInterval(refreshSysInfo, 15000);
 /* ═══════════════════════════════════════════════════════════════════════════
    SEARCH
 ═══════════════════════════════════════════════════════════════════════════ */
-let currentSE = 'google';
+let currentSE = 'google', omniSel = 0;
 const SE_ORDER = ['google','ddg','yt'];
-const SE_NAMES = { google:'Google', ddg:'DuckDuckGo', yt:'YouTube' };
 function setSE(name) {
   currentSE = name;
-  $('se-cycle').textContent = SE_NAMES[name];
-  $('search-input').placeholder = SE_LABELS[name];
   saveSetting('searchEngine', name);
 }
-const cycleSE = () => setSE(SE_ORDER[(SE_ORDER.indexOf(currentSE) + 1) % SE_ORDER.length]);
-function doSearch() {
-  const q = $('search-input').value.trim(); if (!q) return;
-  const url = SE_URLS[currentSE] + encodeURIComponent(q);
-  try { api.shortcutLaunch({url}); } catch { /* outside Electron */ }
-  $('search-input').value = '';
+const cycleSE = () => { setSE(SE_ORDER[(SE_ORDER.indexOf(currentSE) + 1) % SE_ORDER.length]); renderOmni(); $('search-input').focus(); };
+// Ett felt til to ting: Enter legger til en oppgave, pil ned og Enter søker på nettet.
+function renderOmni() {
+  const q = $('search-input').value.trim();
+  $('omni').hidden = !q;
+  if (!q) { omniSel = 0; return; }
+  $('omni-add').textContent = `Ny oppgave: ${q}`;
+  $('omni-web').textContent = `${SE_LABELS[currentSE]}: ${q}`;
+  [0, 1].forEach(i => $('omni-' + i).classList.toggle('on', i === omniSel));
 }
-const onSearchKey = e => { if (e.key === 'Enter') doSearch(); };
+async function omniRun(i) {
+  const inp = $('search-input'), q = inp.value.trim(); if (!q) return;
+  inp.value = ''; renderOmni();
+  if (i === 1) { try { api.shortcutLaunch({url: SE_URLS[currentSE] + encodeURIComponent(q)}); } catch { /* utenfor Electron */ } return; }
+  await createTodo(q);
+  if (getSetting('hide_sec_todo', false)) showToast('Lagt til i gjøremål');
+  inp.focus();
+}
+function onSearchKey(e) {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); omniSel = e.key === 'ArrowDown' ? 1 : 0; renderOmni(); }
+  if (e.key === 'Enter') omniRun(omniSel);
+  if (e.key === 'Escape') { $('search-input').value = ''; renderOmni(); }
+}
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) $('omni').hidden = true; });
 
 /* ═══════════════════════════════════════════════════════════════════════════
    WEATHER
@@ -1241,7 +1108,7 @@ async function detectLocation() {
 
 async function doWxSearch() {
   const q = $('wx-input').value.trim(); if (!q) return;
-  hideAC();
+  hideAC(); clearTimeout(acTimer);
   if (!navigator.onLine) { $('wx-content').innerHTML = '<div class="wx-err">Du er frakoblet. Prøv igjen når nettet er tilbake.</div>'; return; }
   $('wx-content').innerHTML = loadingHtml('Søker…');
   try {
@@ -1253,7 +1120,7 @@ async function doWxSearch() {
 }
 
 async function loadWx(lat, lon, name) {
-  if (!$('wx-content').querySelector('.wx-now')) $('wx-content').innerHTML = loadingHtml('Henter vær…');
+  if (!$('wx-content').querySelector('.wx-dag')) $('wx-content').innerHTML = loadingHtml('Henter vær…');
   try {
     const data = await api.weatherByCoords({lat, lon});
     if (!data || data.error) throw new Error();
@@ -1263,59 +1130,51 @@ async function loadWx(lat, lon, name) {
   } catch { $('wx-content').innerHTML = '<div class="wx-err">Fikk ikke hentet været. Sjekk nettet og trykk på posisjonsknappen igjen.</div>'; }
 }
 
+const deg = v => `${String(Math.round(v)).replace('-', '\u2212')}°`;
+const nb = (v, n=1) => v.toFixed(n).replace('.', ',');
 function renderWx(data, name) {
   const c = data.current, d = data.daily, w = wmo(c.weather_code);
-  const short = String(name).split(',')[0];
-  const uv = c.uv_index ?? c.uv_index_instant ?? null;
-  const uvHtml = uv !== null ? (() => {
-    const pct = clamp(uv/11*100, 0, 100);
-    const lbl = uv<=2?'lav':uv<=5?'moderat':uv<=7?'høy':uv<=10?'svært høy':'ekstrem';
-    return `<div class="wx-stat"><div class="wx-stat-lbl">UV</div>
-      <div class="wx-stat-val num">${uv.toFixed(1).replace('.', ',')} <span class="wx-stat-unit">${lbl}</span></div>
-      <div class="uv-bar"><div class="uv-dot" style="left:${pct}%"></div></div></div>`;
-  })() : '';
+  const short = String(name).split(',')[0], mine = short === 'Min posisjon';
+  const days = (d.time ?? []).slice(0,7);
+  const lo = Math.min(...d.temperature_2m_min.slice(0,7)), hi = Math.max(...d.temperature_2m_max.slice(0,7));
+  const pos = v => (v - lo) / ((hi - lo) || 1) * 100;
 
-  const fcHtml = (d.time ?? []).slice(0,7).map((t, i) => {
+  const fcHtml = days.map((t, i) => {
     const fw = wmo(d.weather_code[i]), dn = new Date(t + 'T12:00');
-    const lbl = i===0?'I dag':i===1?'I morgen':WDAYS[dn.getDay()];
-    const mm = d.precipitation_sum?.[i] ?? 0;
-    return `<div class="fc-day${i===0?' today':''}" title="${fw.d}">
-      <div class="fc-lbl">${lbl}</div><div class="fc-icon">${wxSvg(fw.k)}</div>
-      <div class="fc-hi num">${Math.round(d.temperature_2m_max[i])}°</div>
-      <div class="fc-lo num">${Math.round(d.temperature_2m_min[i])}°</div>
-      <div class="fc-rain num${mm > 0.1 ? '' : ' none'}">${mm > 0.1 ? mm.toFixed(1).replace('.', ',') + ' mm' : '–'}</div></div>`;
+    const mm = d.precipitation_sum?.[i] ?? 0, a = d.temperature_2m_min[i], b = d.temperature_2m_max[i];
+    return `<div class="row wx-dag num" title="${fw.d}">
+      <span>${i===0?'I dag':DAYS[dn.getDay()]}</span>${wxSvg(fw.k)}
+      <span class="mm">${mm > 0.1 ? nb(mm) + ' mm' : ''}</span>
+      <span class="dempet">${deg(a)}</span>
+      <span class="wx-spenn"><i style="left:${pos(a)}%;width:${Math.max(6, pos(b)-pos(a))}%"></i></span>
+      <span>${deg(b)}</span></div>`;
   }).join('');
 
   const tf = dt => `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
-  const sunHtml = d.sunrise?.[0] && d.sunset?.[0]
-    ? `<div class="sun num"><span title="Soloppgang">${icon('sunrise')}${tf(new Date(d.sunrise[0]))}</span><span title="Solnedgang">${icon('sunset')}${tf(new Date(d.sunset[0]))}</span></div>`
-    : '<span></span>';
-  const dec = v => String(v).replace('.', ',');
+  const uv = c.uv_index ?? null;
+  const uvLbl = uv===null ? '' : uv<=2?'lav':uv<=5?'moderat':uv<=7?'høy':uv<=10?'svært høy':'ekstrem';
+  const stats = [
+    ['Vind', `${Math.round(c.wind_speed_10m/3.6)} m/s`],
+    ['Vindkast', `${Math.round((c.wind_gusts_10m ?? c.wind_speed_10m)/3.6)} m/s`],
+    ['Nedbør nå', `${String(c.precipitation).replace('.', ',')} mm`],
+    ['Luftfuktighet', `${c.relative_humidity_2m} %`],
+    uv !== null && ['UV', `${nb(uv)}, ${uvLbl}`],
+    d.sunrise?.[0] && d.sunset?.[0] && ['Sol opp og ned', `${tf(new Date(d.sunrise[0]))}\u2013${tf(new Date(d.sunset[0]))}`],
+  ].filter(Boolean);
 
   $('wx-content').innerHTML = `
     <div class="wx-now">
-      <div class="wx-icon">${wxSvg(w.k)}</div>
-      <div class="wx-temp num">${Math.round(c.temperature_2m)}°</div>
-      <div>
-        <div class="wx-desc">${w.d}</div>
-        <div class="wx-feels num">Føles som ${Math.round(c.apparent_temperature)}°</div>
-        <div class="wx-loc">${icon('loc')}${esc(name)}</div>
-      </div>
+      <div><h1 title="${esc(name)}">${esc(short)}</h1><span class="dempet">${w.d}, føles som ${deg(c.apparent_temperature)}</span></div>
+      <div class="wx-temp">${deg(c.temperature_2m)}</div>
     </div>
-    <div class="wx-stats">
-      <div class="wx-stat"><div class="wx-stat-lbl">Fukt</div><div class="wx-stat-val num">${c.relative_humidity_2m}<span class="wx-stat-unit"> %</span></div></div>
-      <div class="wx-stat"><div class="wx-stat-lbl">Vind</div><div class="wx-stat-val num">${Math.round(c.wind_speed_10m/3.6)}<span class="wx-stat-unit"> m/s</span></div></div>
-      <div class="wx-stat"><div class="wx-stat-lbl">Kast</div><div class="wx-stat-val num">${Math.round((c.wind_gusts_10m ?? c.wind_speed_10m)/3.6)}<span class="wx-stat-unit"> m/s</span></div></div>
-      <div class="wx-stat"><div class="wx-stat-lbl">Nedbør</div><div class="wx-stat-val num">${dec(c.precipitation)}<span class="wx-stat-unit"> mm</span></div></div>
-      ${uvHtml}
-    </div>
-    <div class="fc-row">${fcHtml}</div>
-    <div class="wx-footer">${sunHtml}<button class="btn quiet num" onclick="refreshWx()" title="Hent været på nytt">Oppdatert ${tf(new Date())}</button></div>`;
+    <div class="kort">${fcHtml}</div>
+    <div class="kort wx-stats num">${stats.map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join('')}</div>
+    <div class="wx-footer"><button class="btn quiet num" onclick="refreshWx()" title="Hent været på nytt">Oppdatert ${tf(new Date())}</button></div>`;
 
   const now = $('now-wx');
   now.classList.remove('empty');
-  now.innerHTML = `${wxSvg(w.k)}<div><div class="now-wx-t num">${Math.round(c.temperature_2m)}°</div><div class="now-wx-p">${esc(short)}</div></div>`;
-  now.title = `${w.d} i ${short}. Trykk for detaljer.`;
+  now.textContent = `${deg(c.temperature_2m)} og ${w.d.toLowerCase()} ${mine ? 'der du er' : 'i ' + short}`;
+  now.title = 'Se været de neste dagene';
 }
 
 const refreshWx = () => { if (wxLast && navigator.onLine) loadWx(wxLast.lat, wxLast.lon, wxLast.name); };
@@ -1332,14 +1191,14 @@ function showAC(results) {
   const box = $('ac-box');
   if (!results.length) { hideAC(); return; }
   box.innerHTML = results.slice(0,5).map((r,i) =>
-    `<div class="ac-item" onclick="selectAC(${i})"><strong>${esc(r.name)}</strong><small>${esc([r.admin1,r.country].filter(Boolean).join(', '))}</small></div>`
+    `<button class="ac-item" onclick="selectAC(${i})"><strong>${esc(r.name)}</strong><small>${esc([r.admin1,r.country].filter(Boolean).join(', '))}</small></button>`
   ).join('');
   box.style.display = 'block';
 }
 const hideAC = () => $('ac-box').style.display = 'none';
 async function selectAC(i) {
   const r = acResults[i]; if (!r) return;
-  $('wx-input').value = r.name; hideAC();
+  $('wx-input').value = ''; hideAC();
   await loadWx(r.latitude, r.longitude, [r.name, r.admin1, r.country].filter(Boolean).join(', '));
 }
 const onWxKey = e => { if (e.key==='Enter') { hideAC(); doWxSearch(); } if (e.key==='Escape') hideAC(); };
@@ -1375,17 +1234,45 @@ function setPrio(p) {
   b.title = b.ariaLabel = `Prioritet: ${PRIO_NAME[p]}. Trykk for å bytte.`;
 }
 const cyclePrio = () => setPrio(PRIOS[(PRIOS.indexOf($('todo-prio').value) + 1) % PRIOS.length]);
-let justToggled = null;
+
+function todoRow(t, del) {
+  const idx = todos.indexOf(t), now = new Date(); now.setHours(0,0,0,0);
+  let dueHtml = '';
+  if (t.due) {
+    const due = new Date(t.due + 'T00:00');
+    const days = Math.round((due - now) / 86400000);
+    const ov = !t.done && days < 0;
+    const txt = days === 0 ? 'i dag' : days === 1 ? 'i morgen' : days > 1 && days < 7 ? DAYS[due.getDay()].toLowerCase()
+      : due.toLocaleDateString('nb-NO',{day:'numeric',month:'short'});
+    dueHtml = `<span class="todo-due num${ov?' ov':''}" title="${ov ? 'Fristen har gått ut' : 'Frist'}">${txt}</span>`;
+  }
+  const prio = t.priority ? ` ${PRIO_CLASS[t.priority]}` : '';
+  return `<div class="row todo-item${t.done?' done':''}${prio}"${t.priority ? ` title="Prioritet: ${PRIO_NAME[t.priority]}"` : ''}>
+      <button class="todo-check${t.done?' on':''}" onclick="toggleTodo(${idx})" aria-label="${t.done?'Marker som ikke gjort':'Marker som gjort'}: ${esc(t.text)}"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5"/></svg></button>
+      <span class="row-text" title="${esc(t.text)}">${esc(t.text)}</span>
+      ${dueHtml}
+      ${del ? `<button class="del" onclick="deleteTodo(${idx})" aria-label="Slett oppgave">${icon('x')}</button>` : ''}
+    </div>`;
+}
+
+// Forsiden viser de tre neste. En oppgave du nettopp krysset av, blir stående litt, så du ser hva som skjedde.
+const homeKeep = new Set();
+function renderHomeTodos() {
+  const open = todos.filter(t => !t.done).length;
+  const next = todos.filter(t => !t.done || homeKeep.has(t.id)).slice(0, 3);
+  const msg = todos.length ? 'Alt er gjort.' : 'Ingen oppgaver ennå. Skriv en i feltet over.';
+  $('home-todo').innerHTML = (next.length ? next.map(t => todoRow(t, false)).join('') : `<div class="empty">${msg}</div>`)
+    + `<button class="se-alle num" onclick="showView('todo')"><span>Alle gjøremål${open > 3 ? `, ${open} igjen` : ''}</span>${icon('chev')}</button>`;
+}
 
 function renderTodos() {
   const done  = todos.filter(t => t.done).length;
   const total = todos.length;
-  $('todo-fill').style.width  = total ? `${Math.round(done/total*100)}%` : '0%';
+  renderHomeTodos();
   $('todo-count').textContent = total ? `${done} av ${total} fullført` : '';
   $('todo-badge').textContent = total ? (total-done ? `${total-done} igjen` : 'alt gjort') : '';
   $('clear-done-btn').style.display = done ? '' : 'none';
-  document.querySelector('.filter-row').style.display = total ? '' : 'none';
-  document.querySelector('.todo-progress').style.display = total ? '' : 'none';
+  $('todo-filter').style.display = total ? '' : 'none';
 
   const filtered = todos.filter(t => {
     if (todoFilter === 'active') return !t.done;
@@ -1401,39 +1288,25 @@ function renderTodos() {
       : 'Alt er gjort.';
     $('todo-list').innerHTML = `<div class="empty">${msg}</div>`; return;
   }
-  const now = new Date(); now.setHours(0,0,0,0);
-  $('todo-list').innerHTML = filtered.map(t => {
-    const idx = todos.indexOf(t);
-    let dueHtml = '';
-    if (t.due) {
-      const due = new Date(t.due + 'T00:00');
-      const days = Math.round((due - now) / 86400000);
-      const ov = !t.done && days < 0;
-      const txt = days === 0 ? 'i dag' : days === 1 ? 'i morgen' : due.toLocaleDateString('nb-NO',{day:'numeric',month:'short'});
-      dueHtml = `<span class="todo-due num${ov?' ov':''}" title="${ov ? 'Fristen har gått ut' : 'Frist'}">${txt}</span>`;
-    }
-    const prio = t.priority ? ` ${PRIO_CLASS[t.priority]}` : '';
-    return `<div class="row todo-item${t.done?' done':''}${prio}${t.id===justToggled?' just':''}">
-      <button class="todo-check${t.done?' on':''}" onclick="toggleTodo(${idx})" aria-label="${t.done?'Marker som ikke gjort':'Marker som gjort'}"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5"/></svg></button>
-      <span class="row-text" title="${esc(t.text)}">${esc(t.text)}</span>
-      ${dueHtml}
-      <button class="del" onclick="deleteTodo(${idx})" aria-label="Slett oppgave">${icon('x')}</button>
-    </div>`;
-  }).join('');
-  justToggled = null;
+  $('todo-list').innerHTML = filtered.map(t => todoRow(t, true)).join('');
 }
 
 const onTodoKey = e => { if (e.key === 'Enter') addTodo(); };
-async function addTodo() {
-  const inp = $('todo-input'), text = inp.value.trim(); if (!text) return;
-  todos.unshift({text, done:false, id:Date.now(),
-    priority: $('todo-prio').value || null,
-    due:      $('todo-due').value  || null,
-  });
-  inp.value = ''; setPrio(''); $('todo-due').value = '';
+async function createTodo(text, priority = null, due = null) {
+  todos.unshift({text, done:false, id:Date.now(), priority, due});
   await saveTodos(); renderTodos();
 }
-async function toggleTodo(i) { todos[i].done = !todos[i].done; justToggled = todos[i].id; await saveTodos(); renderTodos(); }
+async function addTodo() {
+  const inp = $('todo-input'), text = inp.value.trim(); if (!text) return;
+  const prio = $('todo-prio').value || null, due = $('todo-due').value || null;
+  inp.value = ''; setPrio(''); $('todo-due').value = '';
+  await createTodo(text, prio, due);
+}
+async function toggleTodo(i) {
+  const t = todos[i]; t.done = !t.done;
+  if (t.done) { homeKeep.add(t.id); setTimeout(() => { homeKeep.delete(t.id); renderHomeTodos(); }, 1400); }
+  await saveTodos(); renderTodos();
+}
 async function deleteTodo(i) { todos.splice(i,1); await saveTodos(); renderTodos(); }
 async function clearDone()   { todos = todos.filter(t => !t.done); await saveTodos(); renderTodos(); }
 
@@ -1450,45 +1323,38 @@ function weekKeys() {
     return d.toISOString().slice(0,10);
   });
 }
+// Dager på rad fram til i dag. Rekken står selv om du ikke har krysset av i dag ennå.
 function calcStreak(dates) {
-  let streak = 0, d = new Date();
-  while (true) {
-    if (dates.includes(d.toISOString().slice(0,10))) streak++;
-    else if (streak > 0) break;
-    else if (d.toDateString() !== new Date().toDateString()) break;
-    d.setDate(d.getDate()-1);
-    if (streak === 0 && d.toDateString() !== new Date().toDateString()) break;
-  }
+  const d = new Date(), key = () => d.toISOString().slice(0,10);
+  if (!dates.includes(key())) d.setDate(d.getDate()-1);
+  let streak = 0;
+  while (dates.includes(key())) { streak++; d.setDate(d.getDate()-1); }
   return streak;
 }
 
-let justHabit = null;
 function renderHabits() {
   const today = todayKey(), week = weekKeys();
   const doneCnt = habits.filter(h => (h.dates??[]).includes(today)).length;
   $('habits-badge').textContent = habits.length ? `${doneCnt} av ${habits.length} i dag` : '';
   if (!habits.length) { $('habits-list').innerHTML = '<div class="empty">Ingen vaner ennå. Legg til noe du vil gjøre hver dag.</div>'; return; }
-  const head = `<div class="habit-head" aria-hidden="true">${week.map(day => {
+  const head = `<div class="habit-head" aria-hidden="true"><div class="habit-uke">${week.map(day => {
     const dn = new Date(day + 'T12:00');
     return `<span class="${day===today?'t':''}">${WDAYS[dn.getDay()][0]}</span>`;
-  }).join('')}</div>`;
+  }).join('')}</div></div>`;
   $('habits-list').innerHTML = head + habits.map((h,i) => {
     const dates = h.dates ?? [];
     const streak = calcStreak(dates);
     const days = week.map(day => {
       const dn = new Date(day + 'T12:00');
       const isToday = day === today, done = dates.includes(day);
-      const just = justHabit === `${i}|${day}`;
-      return `<button class="hday${done?' done':''}${isToday?' today':''}${just?' just':''}" onclick="toggleHabit(${i},'${day}')" aria-label="${DAYS[dn.getDay()]}: ${done?'gjort':'ikke gjort'}" title="${DAYS[dn.getDay()]}"></button>`;
+      return `<button class="hday${done?' done':''}${isToday?' today':''}" onclick="toggleHabit(${i},'${day}')" aria-pressed="${done}" aria-label="${esc(h.name)}, ${DAYS[dn.getDay()].toLowerCase()}" title="${DAYS[dn.getDay()]}"></button>`;
     }).join('');
     return `<div class="row habit-item">
-      <span class="habit-name">${esc(h.name)}</span>
-      <span class="habit-streak num${streak>=3?' hot':''}">${streak ? `${streak} på rad` : ''}</span>
-      <div class="habit-days">${days}</div>
+      <div class="habit-navn"><b title="${esc(h.name)}">${esc(h.name)}</b><span class="num">${streak > 1 ? `${streak} dager på rad` : streak ? '1 dag' : 'Ingen rekke ennå'}</span></div>
+      <div class="habit-uke">${days}</div>
       <button class="del" onclick="deleteHabit(${i})" aria-label="Slett vane">${icon('x')}</button>
     </div>`;
   }).join('');
-  justHabit = null;
 }
 
 function addHabit() {
@@ -1500,7 +1366,6 @@ function toggleHabit(i, day) {
   const dates = habits[i].dates ?? (habits[i].dates = []);
   const idx = dates.indexOf(day);
   idx >= 0 ? dates.splice(idx,1) : dates.push(day);
-  justHabit = `${i}|${day}`;
   saveHabits(); renderHabits();
 }
 function deleteHabit(i) { habits.splice(i,1); saveHabits(); renderHabits(); }
@@ -1613,6 +1478,7 @@ function pomoBeep() {
 }
 function pomoCfgChange() {
   if (pomo.running) return;
+  clearInterval(pomo.iv);
   pomo.focusMins  = clamp(parseInt($('cfg-focus').value)||25, 1, 90);
   pomo.breakMins  = clamp(parseInt($('cfg-break').value)||5,  1, 30);
   pomo.totalSess  = clamp(parseInt($('cfg-sess').value) ||4,  1, 12);
@@ -1621,9 +1487,10 @@ function pomoCfgChange() {
 }
 function pomoToggle() {
   if (pomo.running) {
-    clearInterval(pomo.iv); pomo.running=false; $('pomo-start').textContent='Fortsett';
+    clearInterval(pomo.iv); pomo.running=false;
   } else {
-    pomo.running=true; $('pomo-start').textContent='Pause';
+    if (pomo.phase==='done') pomoReset();
+    pomo.running=true;
     pomo.iv = setInterval(pomoTick, 1000);
   }
   pomoRender();
@@ -1631,7 +1498,7 @@ function pomoToggle() {
 function pomoReset() {
   clearInterval(pomo.iv); pomo.running=false; pomo.phase='focus';
   pomo.session=1; pomo.done=0; pomo.secsLeft=pomo.focusMins*60;
-  $('pomo-start').textContent='Start'; pomoRender();
+  pomoRender();
 }
 function pomoSkip() {
   clearInterval(pomo.iv); pomo.running=false;
@@ -1641,7 +1508,7 @@ function pomoSkip() {
   } else {
     pomo.phase='focus'; pomo.session++; pomo.secsLeft=pomo.focusMins*60;
   }
-  $('pomo-start').textContent='Start'; pomoRender();
+  pomoRender();
 }
 function pomoTick() {
   pomo.secsLeft--;
@@ -1651,33 +1518,48 @@ function pomoTick() {
     pomoAddMins(pomo.focusMins); pomo.done++;
     if (pomo.done >= pomo.totalSess) {
       clearInterval(pomo.iv); pomo.running=false; pomo.phase='done';
-      try { api.notify({title:'🎉 Alle fokusøkter fullført!', body:'Bra jobbet!'}); } catch {}
-      $('pomo-start').textContent='Start'; pomoRender(); return;
+      try { api.notify({title:'Alle fokusøkter er fullført', body:'Bra jobbet!'}); } catch {}
+      pomoRender(); return;
     }
     pomo.phase='break'; pomo.secsLeft=pomo.breakMins*60;
-    try { api.notify({title:'☕ Pausetid!', body:`${pomo.breakMins} min pause.`}); } catch {}
+    try { api.notify({title:'Pause', body:`${pomo.breakMins} min pause.`}); } catch {}
   } else {
     pomo.phase='focus'; pomo.session++; pomo.secsLeft=pomo.focusMins*60;
-    try { api.notify({title:'🎯 Fokustid!', body:`Økt ${pomo.session} av ${pomo.totalSess}.`}); } catch {}
+    try { api.notify({title:'Fokus', body:`Økt ${pomo.session} av ${pomo.totalSess}.`}); } catch {}
   }
   pomoRender();
 }
+// Hver prikk er ett minutt. Er økten lang, deler vi den i like deler, så prikkene får plass.
+function pomoDots(total, secsLeft, max) {
+  const mins = Math.max(1, Math.round(total / 60)), per = Math.ceil(mins / max), n = Math.ceil(mins / per);
+  const gone = total - secsLeft, at = gone > 0 ? Math.floor(gone / (per * 60)) : -1;
+  return Array.from({length: n}, (_, i) => gone >= total || i < at ? 'gjort' : i === at ? 'naa' : '');
+}
+function paintDots(el, cls, make) {
+  if (el.childElementCount !== cls.length) el.innerHTML = make(cls.length);
+  cls.forEach((c, i) => { if (el.children[i].getAttribute('class') !== c) el.children[i].setAttribute('class', c); });
+}
 function pomoRender() {
-  const {secsLeft,phase,session,done,focusMins,breakMins,totalSess,running} = pomo;
-  const m = Math.floor(secsLeft/60), s = secsLeft%60;
-  $('pomo-digits').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  $('pomo-phase').textContent  = {focus:'Fokus',break:'Pause',done:'Ferdig'}[phase]??'Fokus';
-  const total = phase==='break' ? breakMins*60 : focusMins*60;
-  const C = 2*Math.PI*44;
-  $('pomo-ring').style.strokeDashoffset = C*(1-secsLeft/total);
-  $('pomo-ring').style.stroke = phase==='break'?'var(--fjord)':phase==='done'?'var(--mynte)':'var(--nype)';
-  $('pomo-sess').textContent  = `Økt ${Math.min(session,totalSess)} av ${totalSess}`;
-  $('pomo-dots').innerHTML    = Array.from({length:totalSess},(_,i)=>
-    `<div class="pomo-dot${i<done?' done':i===done&&running&&phase==='focus'?' active':''}"></div>`
-  ).join('');
-  $('pomo-hdr').textContent   = running ? `${phase==='break'?'Pause':'Fokus'} ${$('pomo-digits').textContent}` : '';
-  $('pomo-hdr').classList.add('num');
-  $('pomo-today').textContent = pomoGetToday();
+  const {secsLeft,phase,session,focusMins,breakMins,totalSess,running} = pomo;
+  const total = (phase==='break' ? breakMins : focusMins) * 60, left = phase==='done' ? 0 : secsLeft;
+  const tid = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+  const navn = {focus:'Fokus',break:'Pause',done:'Ferdig'}[phase] ?? 'Fokus';
+  const startet = left < total && phase !== 'done';
+  $('pomo-digits').textContent = tid;
+  $('pomo-phase').textContent  = navn;
+  $('pomo-sess').textContent   = `økt ${Math.min(session,totalSess)} av ${totalSess}`;
+  $('pomo-start').textContent  = running ? 'Pause' : startet ? 'Fortsett' : 'Start';
+  $('pomo-today').textContent  = pomoGetToday();
+  ['cfg-focus','cfg-break','cfg-sess'].forEach(id => { $(id).disabled = running; });
+
+  paintDots($('pomo-ring'), pomoDots(total, left, 60), n => Array.from({length:n}, (_, i) => {
+    const a = 2*Math.PI*i/n, R = 116, r = Math.min(7.5, Math.PI*R/n*.62);
+    return `<circle cx="${(126+R*Math.sin(a)).toFixed(1)}" cy="${(126-R*Math.cos(a)).toFixed(1)}" r="${r.toFixed(1)}"/>`;
+  }).join(''));
+  paintDots($('hf-prikker'), pomoDots(total, left, 30), n => '<i></i>'.repeat(n));
+  $('hf-navn').textContent = navn;
+  $('hf-tid').textContent  = running ? tid : startet ? `Pauset, ${tid}` : phase==='done' ? 'Start på nytt' : `Start ${total/60} min`;
+  $('home-fokus').setAttribute('aria-label', `${navn}, ${tid} igjen. Trykk for å ${running ? 'pause' : 'starte'}.`);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1731,10 +1613,9 @@ function renderShortcuts() {
   shortcuts.forEach((sc, i) => {
     const tile = document.createElement('div');
     tile.className = 'app-tile custom';
-    tile.title = `Åpne ${sc.name}`;
-    tile.innerHTML = `<span class="app-ic"><span class="app-emoji">${sc.emoji||'🌐'}</span></span><span class="app-label">${esc(sc.name)}</span>
-      <button class="del-btn" onclick="event.stopPropagation();delShortcut(${i})" aria-label="Fjern ${esc(sc.name)}">${icon('x')}</button>`;
-    tile.onclick = () => { try { api.shortcutLaunch(sc); } catch { if (sc.url) window.open(sc.url,'_blank'); } };
+    tile.innerHTML = `<button class="app-open" title="Åpne ${esc(sc.name)}"><span class="app-ic"><span class="app-emoji">${esc(sc.emoji||'🌐')}</span></span><span class="app-label">${esc(sc.name)}</span></button>
+      <button class="del-btn" onclick="delShortcut(${i})" aria-label="Fjern ${esc(sc.name)}">${icon('x')}</button>`;
+    tile.firstChild.onclick = () => { try { api.shortcutLaunch(sc); } catch { if (sc.url) window.open(sc.url,'_blank'); } };
     addTile.parentNode.insertBefore(tile, addTile);
   });
 }
@@ -1742,7 +1623,7 @@ function openAddModal() {
   selEmoji = EMOJIS[0];
   $('sc-name').value = ''; $('sc-path').value = '';
   $('emoji-grid').innerHTML = EMOJIS.map((em,i) =>
-    `<div class="emo${i===0?' sel':''}" onclick="pickEmoji('${em}',${i})">${em}</div>`
+    `<button class="emo${i===0?' sel':''}" onclick="pickEmoji('${em}',${i})">${em}</button>`
   ).join('');
   $('modal').style.display = 'flex';
   setTimeout(() => $('sc-name').focus(), 100);
@@ -1773,7 +1654,28 @@ const sp = {
   progIv:null, pollIv:null,
   showPl:false, plCache:null,
   lastMuteVol:70, muted:false,
+  track:null,                        // {name, artist, art} for minispilleren
 };
+
+// Minispilleren står nederst i alle faner. Trykk på sangen for resten av kontrollene.
+let miniKey = '', spTrackId = null;
+function renderMini() {
+  const t = sp.track;
+  const navn   = t ? t.name : sp.authed ? 'Ingenting spilles' : 'Koble til Spotify';
+  const artist = t ? t.artist : sp.authed ? 'Velg en spilleliste' : 'Styr musikken herfra';
+  const key = JSON.stringify([t, sp.authed]);
+  if (key !== miniKey) {
+    miniKey = key;
+    $('mini').innerHTML = `<button class="mini-info" onclick="showView('musikk')" title="Åpne musikk">
+        ${t?.art ? `<img class="mini-art" src="${esc(t.art)}" alt="">` : `<span class="mini-art">${icon('note')}</span>`}
+        <span><span class="mini-navn">${esc(navn)}</span><span class="mini-artist">${esc(artist)}</span></span></button>
+      ${t ? `<button class="ctrl" onclick="doPrev()" title="Forrige" aria-label="Forrige">${icon('prev')}</button>
+        <button class="ctrl" id="mini-play" onclick="doPlayPause()"></button>
+        <button class="ctrl" onclick="doNext()" title="Neste" aria-label="Neste">${icon('next')}</button>` : ''}`;
+  }
+  const b = $('mini-play');
+  if (b) { b.innerHTML = playIcon(); b.title = b.ariaLabel = sp.playing ? 'Pause' : 'Spill av'; }
+}
 
 const setAuthUI = a => {
   $('sp-login-btn').style.display  = a ? 'none' : '';
@@ -1783,6 +1685,7 @@ const volIcon = v => icon(v===0?'vol0':v<50?'vol1':'vol2');
 const fmtMs   = ms => { const s=Math.floor(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
 
 function renderSpLogin() {
+  sp.track = null; spTrackId = null; renderMini();
   $('sp-content').innerHTML = '<div class="empty">Logg inn med Spotify for å se hva som spilles og styre musikken herfra.</div>';
 }
 async function doSpotifyLogin()  { try { await api.login();  } catch {} }
@@ -1797,7 +1700,7 @@ async function doSpotifyLogout() {
 
 try {
   api.onSpotifyAuthed(async () => {
-    sp.authed=true; setAuthUI(true); setDot(true);
+    sp.authed=true; setAuthUI(true); setDot(true); renderMini();
     await loadPlayback(); startPoll();
   });
 } catch {}
@@ -1818,7 +1721,6 @@ function startProgTimer() {
 }
 
 const playIcon = () => sp.playing ? icon('pause') : icon('play');
-const badgeHtml = () => `<span class="bars"><span></span><span></span><span></span></span>${sp.playing?'Spilles nå':'Pause'}`;
 const repeatTitle = () => `Gjenta: ${sp.repeat==='off'?'av':sp.repeat==='context'?'spillelisten':'sangen'}`;
 const nextRepeatMode = () => sp.repeat==='off'?'context':sp.repeat==='context'?'track':'off';
 function paintVol() {
@@ -1826,17 +1728,16 @@ function paintVol() {
   const p=$('vol-pct'), ic=$('vol-ic');
   if (p) p.textContent = sp.vol + ' %'; if (ic) ic.innerHTML = volIcon(sp.vol);
 }
-let spTrackId = null;
 
 async function loadPlayback() {
   try {
     const data = await api.getPlayback();
     const el = $('sp-content'); if (!el) return;
 
-    if (data?.offline) { el.innerHTML='<div class="empty">Du er frakoblet. Musikken vises igjen når nettet er tilbake.</div>'; spTrackId=null; stopProgTimer(); return; }
+    if (data?.offline) { el.innerHTML='<div class="empty">Du er frakoblet. Musikken vises igjen når nettet er tilbake.</div>'; spTrackId=null; sp.track=null; renderMini(); stopProgTimer(); return; }
 
     if (!data || data.nothing_playing || !data.item) {
-      spTrackId = null;
+      spTrackId = null; sp.track = null; sp.playing = false; renderMini();
       updateAlbumColor(null);
       el.innerHTML = `<div class="empty">Ingenting spilles akkurat nå. Velg en spilleliste, eller start musikk i Spotify.</div>
         <div class="pl-toggle-row"><button class="btn" id="pl-btn" onclick="togglePl()">${icon('list')}${sp.showPl?'Skjul spillelister':'Velg spilleliste'}</button></div>
@@ -1854,12 +1755,15 @@ async function loadPlayback() {
     sp.repeat   = repeat_state  ?? sp.repeat;
     const pct   = Math.round(sp.prog/sp.dur*100);
     const id    = track.id ?? track.uri ?? track.name;
+    const artists = (track.artists ?? []).map(a => a.name).join(', ') || (track.show?.name ?? '');
+    const images  = track.album?.images ?? track.images ?? [];
+    sp.track = { name: track.name, artist: artists, art: (images.at(-2) ?? images[0])?.url ?? null };
+    renderMini();
 
     // Samme sang: oppdater bare det som endrer seg, så bildet ikke blinker og glideren ikke hopper.
     if (id === spTrackId && $('play-btn')) {
       $('play-btn').innerHTML = playIcon();
       $('play-btn').ariaLabel = sp.playing ? 'Pause' : 'Spill av';
-      const b = el.querySelector('.badge'); b.classList.toggle('paused', !sp.playing); b.innerHTML = badgeHtml();
       $('shuf-btn').classList.toggle('lit', sp.shuffle);
       const rb = $('rep-btn'); rb.classList.toggle('lit', sp.repeat!=='off'); rb.innerHTML = icon(sp.repeat==='track'?'repeat1':'repeat'); rb.title = repeatTitle();
       $('prog-fill').style.width = pct + '%'; $('prog-cur').textContent = fmtMs(sp.prog);
@@ -1868,26 +1772,22 @@ async function loadPlayback() {
       return;
     }
     spTrackId = id;
-    updateAlbumColor(track.album?.images?.at(-1)?.url ?? track.album?.images?.[0]?.url ?? null);
+    updateAlbumColor(images.at(-1)?.url ?? null);
 
-    const art     = track.album?.images?.[0]?.url;
-    const artists = track.artists.map(a => a.name).join(', ');
+    const art = images[0]?.url;
 
     el.innerHTML = `
-      <div class="music-top">
-        ${art ? `<img class="album-art" src="${esc(art)}" alt="Albumomslag"/>` : `<div class="album-art-ph">${icon('note')}</div>`}
-        <div class="track-info">
-          <div class="track-name" title="${esc(track.name)}">${esc(track.name)}</div>
-          <div class="track-artist">${esc(artists)}</div>
-          <div class="badge ${sp.playing?'':'paused'}">${badgeHtml()}</div>
-        </div>
+      ${art ? `<img class="album-art" src="${esc(art)}" alt="Albumomslag"/>` : `<div class="album-art-ph">${icon('note')}</div>`}
+      <div class="track-info">
+        <div class="track-name" title="${esc(track.name)}">${esc(track.name)}</div>
+        <div class="track-artist">${esc(artists)}</div>
       </div>
       <div class="sp-controls">
-        <button class="ctrl${sp.shuffle?' lit':''}" id="shuf-btn" onclick="doShuffle()" title="Tilfeldig rekkefølge" aria-label="Tilfeldig rekkefølge">${icon('shuffle')}</button>
+        <button class="ctrl dim${sp.shuffle?' lit':''}" id="shuf-btn" onclick="doShuffle()" title="Tilfeldig rekkefølge" aria-label="Tilfeldig rekkefølge">${icon('shuffle')}</button>
         <button class="ctrl" onclick="doPrev()" title="Forrige" aria-label="Forrige">${icon('prev')}</button>
         <button class="ctrl play" id="play-btn" onclick="doPlayPause()" aria-label="${sp.playing?'Pause':'Spill av'}">${playIcon()}</button>
         <button class="ctrl" onclick="doNext()" title="Neste" aria-label="Neste">${icon('next')}</button>
-        <button class="ctrl${sp.repeat!=='off'?' lit':''}" id="rep-btn" onclick="doRepeat(nextRepeatMode())" title="${repeatTitle()}" aria-label="Gjenta">${icon(sp.repeat==='track'?'repeat1':'repeat')}</button>
+        <button class="ctrl dim${sp.repeat!=='off'?' lit':''}" id="rep-btn" onclick="doRepeat(nextRepeatMode())" title="${repeatTitle()}" aria-label="Gjenta">${icon(sp.repeat==='track'?'repeat1':'repeat')}</button>
       </div>
       <div class="prog-wrap">
         <div class="prog-bar" id="prog-bar" onclick="seekTo(event)" title="Spol"><div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:${pct}%"></div></div></div>
@@ -1940,9 +1840,9 @@ function seekTo(e) {
 async function doPlayPause() {
   try{await api.playPause(sp.playing);}catch{}
   sp.playing=!sp.playing;
-  const btn=$('play-btn'),b=document.querySelector('.badge');
+  const btn=$('play-btn');
   if(btn){btn.innerHTML=playIcon();btn.ariaLabel=sp.playing?'Pause':'Spill av';}
-  if(b){b.classList.toggle('paused',!sp.playing);b.innerHTML=badgeHtml();}
+  renderMini();
   sp.playing?startProgTimer():stopProgTimer();
 }
 async function doNext() { try{await api.next();}catch{}  stopProgTimer(); setTimeout(loadPlayback,600); }
@@ -1973,7 +1873,7 @@ function togglePl() {
 }
 async function renderPl() {
   const c=$('pl-container'); if(!c)return;
-  c.innerHTML=`<div class="pl-section"><div class="pl-title">Dine spillelister</div>${loadingHtml('Henter spillelister…')}</div>`;
+  c.innerHTML=`<div class="pl-section">${loadingHtml('Henter spillelister…')}</div>`;
   try {
     if(!sp.plCache){const d=await api.getPlaylists(); sp.plCache=d?.items??[];}
     if(!sp.plCache.length){c.innerHTML='<div class="pl-section"><div class="empty">Du har ingen spillelister på Spotify ennå.</div></div>';return;}
@@ -1986,7 +1886,7 @@ async function renderPl() {
         <span class="pl-play">${icon('play')}</span>
       </div>`;
     }).join('');
-    c.innerHTML=`<div class="pl-section"><div class="pl-title">Dine spillelister</div><div class="pl-list">${items}</div></div>`;
+    c.innerHTML=`<div class="pl-section"><div class="pl-list">${items}</div></div>`;
   } catch {}
 }
 async function playPl(uri) {
@@ -2011,6 +1911,7 @@ async function init() {
   setSE(getSetting('searchEngine', 'google'));
   setPrio('');
   renderSpLogin();
+  renderHomeTodos();
   const loc = LS.get('dash_wx_loc', null);
   if (loc && navigator.onLine) loadWx(loc.lat, loc.lon, loc.name);
   loadShortcuts();
@@ -2026,7 +1927,7 @@ async function init() {
 
   try {
     const authed = await api.isAuthed();
-    sp.authed = authed; setAuthUI(authed); setDot(authed);
+    sp.authed = authed; setAuthUI(authed); setDot(authed); renderMini();
     if (authed) { await loadPlayback(); startPoll(); }
   } catch { setAuthUI(false); }
 }
@@ -2058,7 +1959,6 @@ try {
 function installUpdate() {
   try { api.installUpdate(); } catch {}
 }
-
 </script>
 </body>
 </html>
