@@ -12,7 +12,7 @@
 
 ### [Last ned for Windows](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
 
-<img src="docs/skjermbilde.png" alt="Nowdot i mørkt tema, med klokke, søkefelt, oppgaver, fokustimer og musikk" width="48%"> <img src="docs/skjermbilde-lyst.png" alt="Nowdot i lyst tema" width="48%">
+<img src="docs/skjermbilde.png" alt="Nowdot i mørkt tema, med klokke, søkefelt, oppgaver, dagen som prikker og musikk" width="48%"> <img src="docs/skjermbilde-lyst.png" alt="Nowdot i lyst tema" width="48%">
 
 </div>
 
@@ -24,15 +24,21 @@ Navnet kommer av den røde prikken i fokustimeren, som viser minuttet du er i: *
 
 ## Dette kan den
 
-Forsiden viser det du trenger akkurat nå: klokka, de tre neste oppgavene, fokustimeren og sangen som spilles. Resten ligger i fanene nederst.
+Forsiden viser det du trenger akkurat nå: klokka, de tre neste oppgavene, hvor mye som er igjen av dagen og sangen som spilles. Resten ligger i fanene nederst.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/faner.png">
   <img src="docs/faner-lyst.png" alt="Fanene for vær, vaner og fokus, og musikkspilleren" width="100%">
 </picture>
 
+Trenger du mindre, trykker du på pillen øverst i vinduet. Da blir hele appen til **miniprikken**, som viser klokka eller minuttene som er igjen av økta. Dra den dit du vil, og trykk på den for å åpne appen igjen.
+
+<img src="docs/miniprikk.png" alt="Miniprikken: klokka, fokus, pause, og med knapper når musa er over" width="100%">
+
 | Del | Hva du får |
 |---|---|
+| **Miniprikken** | Appen som en liten pille på skjermen. Hold musa over for å starte eller pause fokus og bytte sang. |
+| **Dagen** | Hver prikk er en halvtime, og den fargede er nå. Du velger selv når dagen starter og slutter. |
 | **Ett felt** | Skriv og trykk `Enter` for å legge til en oppgave, eller søk med Google, DuckDuckGo eller YouTube. |
 | **Gjøremål** | Prioritet, frist og filtre. Forsiden viser de tre neste. |
 | **Fokus** | Hver prikk er ett minutt, og den fargede er minuttet du er i. Appen sier fra når det er pause. |
@@ -57,7 +63,7 @@ Nye versjoner lastes ned i bakgrunnen og installeres når du lukker appen.
 
 | Tast | Handling |
 |---|---|
-| `Ctrl` + `Shift` + `D` | Vis eller skjul dashboardet |
+| `Ctrl` + `Shift` + `D` | Vis eller skjul appen eller miniprikken |
 | `Ctrl` + `K` | Gå til feltet på forsiden |
 | `Ctrl` + `1` til `5` | Bytt fane |
 | `Enter` | Legg til det du har skrevet. Trykk pil ned først for å søke på nettet |
@@ -71,6 +77,7 @@ flowchart LR
     PRE["<b>preload.js</b><br/>Hviteliste over kanaler"]
     MAIN["<b>main.js</b><br/>Hovedprosess"]
     UI <--> PRE <-->|IPC| MAIN
+    MAIN <--> MINI["<b>mini.html</b><br/>Miniprikken, eget vindu"]
     MAIN --> S["Spotify Web API"]
     MAIN --> W["Open-Meteo"]
     MAIN --> G["GitHub Releases"]
@@ -139,8 +146,10 @@ Velger du **nei**, bygges bare en test-installer som du kan laste ned fra jobben
 MITTDASHBOARD/
 ├── main.js           Vindu, Spotify, vær, lagring og oppdateringer
 ├── preload.js        Broen mellom grensesnittet og main.js
+├── preload-mini.js   Broen til miniprikken
 ├── src/
 │   ├── index.html    Hele grensesnittet
+│   ├── mini.html     Miniprikken
 │   └── fonts/        Figtree
 ├── docs/             Skjermbilder
 └── .github/          Bygger og publiserer installeren

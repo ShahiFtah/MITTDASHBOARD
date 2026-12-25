@@ -11,11 +11,12 @@ const INVOKE_CHANNELS = new Set([
   'shortcuts-get', 'shortcuts-save', 'shortcut-launch',
   'todos-get', 'todos-save',
   'notes-get', 'notes-save',
-  'system-info', 'notify', 'spotify-art',
+  'system-info', 'notify', 'spotify-art', 'mini-show',
 ]);
 
 const SEND_CHANNELS = new Set([
   'reload-app', 'open-discord', 'open-chrome', 'open-youtube', 'open-google', 'open-spotify',
+  'mini-state', 'mini-message',
 ]);
 
 function safeInvoke(channel, ...args) {
@@ -41,6 +42,11 @@ contextBridge.exposeInMainWorld('api', {
   reload:   () => safeSend('reload-app'),
   installUpdate: () => safeInvoke('update-install-now'),
   onUpdateStatus: (cb) => ipcRenderer.on('update-status', (_e, data) => cb(data)),
+  // Miniprikken
+  miniShow:     ()  => safeInvoke('mini-show'),
+  miniState:    (d) => safeSend('mini-state', d),
+  miniMessage:  (d) => safeSend('mini-message', d),
+  onMiniAction: (cb) => ipcRenderer.on('mini-action', (_e, a) => cb(a)),
   // Auth
   login:           () => safeInvoke('spotify-login'),
   logout:          () => safeInvoke('spotify-logout'),

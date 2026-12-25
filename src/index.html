@@ -138,7 +138,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stro
 #home-fokus{display:block;width:100%;margin-top:10px;padding:13px 18px 17px}
 #home-fokus .linje{display:flex;justify-content:space-between;margin-bottom:10px}
 .prikker{display:flex;justify-content:space-between}
-.prikker i{width:9px;height:9px;border-radius:50%;background:var(--av);transition:background .3s}
+.prikker i{width:var(--p,9px);height:var(--p,9px);border-radius:50%;background:var(--av);transition:background .3s}
 .prikker i.gjort{background:var(--blekk)}
 .prikker i.naa{background:var(--accent)}
 
@@ -349,6 +349,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .settings-panel h1{font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.025em;padding:6px 0 2px}
 .s-sect{font-size:14px;color:var(--dempet);margin:20px 0 6px}
 .s-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px}
+.s-row select{height:32px;padding:0 8px;border:0;border-radius:12px;background:var(--hev);font-size:14px}
+.s-row select option{background:var(--flate)}
+.s-fra{display:flex;align-items:center;gap:8px;color:var(--dempet)}.s-fra select{color:var(--blekk)}
+#home-fokus .hf-start{display:none}
+#home-fokus.dag:not(:disabled):hover .hf-start,#home-fokus.dag:focus-visible .hf-start{display:inline;color:var(--blekk)}
+#home-fokus.dag:not(:disabled):hover #hf-tid,#home-fokus.dag:focus-visible #hf-tid{display:none}
+#home-fokus:disabled{cursor:default}
 .s-sub{font-size:14px;color:var(--dempet)}
 .toggle-sw{position:relative;width:42px;height:26px;flex-shrink:0}
 .toggle-sw input{opacity:0;width:0;height:0;position:absolute}
@@ -414,6 +421,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></symbol>
   <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></symbol>
   <symbol id="i-tema" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.4"/><path d="M8 2.6a5.4 5.4 0 0 1 0 10.8Z" fill="currentColor"/></symbol>
+  <symbol id="i-mini" viewBox="0 0 16 16"><rect x="1.800" y="4.800" width="12.400" height="6.400" rx="3.200"/><circle cx="5.200" cy="8" r=".9" fill="currentColor"/></symbol>
   <symbol id="i-idag" viewBox="0 0 16 16"><path d="M3.3 4.7h9.4M3.3 8h9.4M3.3 11.300h6"/></symbol>
   <symbol id="i-sky" viewBox="0 0 16 16"><path d="M4.700 11.700a2.500 2.500 0 0 1 .3-5 3.300 3.300 0 0 1 6.300.8 2.100 2.100 0 0 1 .1 4.200Z"/></symbol>
   <symbol id="i-klokke" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.300"/><path d="M8 5.200V8l2 1.300"/></symbol>
@@ -424,6 +432,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 <div class="titlebar">
   <button class="tbtn" onclick="toggleTheme()" title="Bytt mellom lyst og mørkt" aria-label="Bytt mellom lyst og mørkt tema"><svg class="i"><use href="#i-tema"/></svg></button>
   <button class="tbtn" id="cfg-btn" onclick="toggleSettings()" title="Innstillinger" aria-label="Innstillinger"><svg class="i"><use href="#i-cog"/></svg></button>
+  <button class="tbtn" id="mini-btn" onclick="tilMini()" title="Gjør liten" aria-label="Gjør liten"><svg class="i"><use href="#i-mini"/></svg></button>
   <button class="tbtn" onclick="api.minimize()" title="Minimer" aria-label="Minimer"><svg class="i"><use href="#i-min"/></svg></button>
   <button class="tbtn" onclick="api.close()" title="Lukk" aria-label="Lukk"><svg class="i"><use href="#i-x"/></svg></button>
 </div>
@@ -456,8 +465,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   </div>
 
   <div class="kort" id="home-todo"></div>
-  <button class="kort" id="home-fokus" onclick="pomoToggle()">
-    <span class="linje"><span id="hf-navn">Fokus</span><span class="dempet num" id="hf-tid"></span></span>
+  <button class="kort" id="home-fokus" onclick="if(!getSetting('hide_sec_pomo',false))pomoToggle()">
+    <span class="linje"><span id="hf-navn">Fokus</span><span class="dempet num" id="hf-tid"></span><span class="hf-start num" id="hf-start"></span></span>
     <span class="prikker" id="hf-prikker" aria-hidden="true"></span>
   </button>
 </section>
@@ -624,6 +633,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
     <label class="toggle-sw"><input type="checkbox" id="s-24h" aria-label="24-timersklokke" checked onchange="saveSetting('clock24h',this.checked);updateClock()"><span class="toggle-track"></span></label></div>
   <div class="s-row"><div>Søkefelt på forsiden</div>
     <label class="toggle-sw"><input type="checkbox" id="s-search" aria-label="Søkefelt på forsiden" checked onchange="toggleSearchBar(this.checked)"><span class="toggle-track"></span></label></div>
+  <div class="s-row"><div>Dagen som prikker<div class="s-sub">Hver prikk er en halvtime</div></div>
+    <label class="toggle-sw"><input type="checkbox" id="s-dag" aria-label="Dagen som prikker" checked onchange="saveSetting('showDay',this.checked);applyDay()"><span class="toggle-track"></span></label></div>
+  <div class="s-row" id="s-dag-tid"><div>Dagen min</div>
+    <div class="s-fra"><select id="s-dag-fra" aria-label="Dagen starter" onchange="saveSetting('dayStart',+this.value);applyDay()"></select>til<select id="s-dag-til" aria-label="Dagen slutter" onchange="saveSetting('dayEnd',+this.value);applyDay()"></select></div></div>
   <div class="s-row"><div>Maskinbruk<div class="s-sub">CPU og minne under Mer</div></div>
     <label class="toggle-sw"><input type="checkbox" id="s-sysinfo" aria-label="Maskinbruk" checked onchange="toggleSysInfo(this.checked)"><span class="toggle-track"></span></label></div>
   <div class="s-sect">Aksentfarge</div>
@@ -735,7 +748,7 @@ const SEC_META = [
   {id:'todo',    label:'Gjøremål',      els:['home-todo']},
   {id:'weather', label:'Vær',           els:['tab-vaer', 'now-wx'], view:'vaer'},
   {id:'habits',  label:'Vaner',         els:['tab-vaner'], view:'vaner'},
-  {id:'pomo',    label:'Fokustimer',    els:['tab-fokus', 'home-fokus'], view:'fokus'},
+  {id:'pomo',    label:'Fokustimer',    els:['tab-fokus'], view:'fokus'},
   {id:'spotify', label:'Spotify',       els:['mini'], view:'musikk'},
   {id:'apps',    label:'Snarveier',     els:['sec-apps']},
   {id:'cd',      label:'Nedtellinger',  els:['sec-cd']},
@@ -782,6 +795,7 @@ function applySettings() {
   applyTheme();
   SEC_META.forEach(({id}) => applySecVis(id));
   FOLDABLE.forEach(id => setFold(id, getSetting('sec_' + id, false)));
+  buildDaySettings();
 }
 
 /* ── Faner ───────────────────────────────────────────────────────────────── */
@@ -838,6 +852,7 @@ function buildSecVis() {
 function toggleSecVis(id, show) {
   saveSetting('hide_sec_' + id, !show);
   applySecVis(id);
+  if (id === 'pomo') pomoRender();
 }
 function toggleSearchBar(show) { saveSetting('showSearch', show); $('search-wrap').style.display = show ? '' : 'none'; }
 function toggleSysInfo(show)   { saveSetting('showSysInfo', show); $('sys-info').hidden = !show; }
@@ -1463,6 +1478,11 @@ function pomoAddMins(m) {
   LS.set('dash_pomo_day', {d, m:(s.d===d?s.m:0)+m});
   $('pomo-today').textContent = pomoGetToday();
 }
+// Miniprikken viser beskjeden selv. Er hele appen framme, kommer den som et vanlig varsel.
+function pomoSay(tittel, tekst) {
+  try { api.notify({title:tittel, body:tekst}); } catch {}
+  try { api.miniMessage({tittel, tekst}); } catch {}
+}
 function pomoBeep() {
   if (!getSetting('pomoSound', true)) return;
   try {
@@ -1518,14 +1538,13 @@ function pomoTick() {
     pomoAddMins(pomo.focusMins); pomo.done++;
     if (pomo.done >= pomo.totalSess) {
       clearInterval(pomo.iv); pomo.running=false; pomo.phase='done';
-      try { api.notify({title:'Alle fokusøkter er fullført', body:'Bra jobbet!'}); } catch {}
-      pomoRender(); return;
+      pomoRender(); pomoSay('Alle øktene er ferdige', 'bra jobbet'); return;
     }
     pomo.phase='break'; pomo.secsLeft=pomo.breakMins*60;
-    try { api.notify({title:'Pause', body:`${pomo.breakMins} min pause.`}); } catch {}
+    pomoSay('Økta er ferdig', `ta ${pomo.breakMins} min pause`);
   } else {
     pomo.phase='focus'; pomo.session++; pomo.secsLeft=pomo.focusMins*60;
-    try { api.notify({title:'Fokus', body:`Økt ${pomo.session} av ${pomo.totalSess}.`}); } catch {}
+    pomoSay('Pausen er over', `økt ${pomo.session} av ${pomo.totalSess}`);
   }
   pomoRender();
 }
@@ -1556,11 +1575,75 @@ function pomoRender() {
     const a = 2*Math.PI*i/n, R = 116, r = Math.min(7.5, Math.PI*R/n*.62);
     return `<circle cx="${(126+R*Math.sin(a)).toFixed(1)}" cy="${(126-R*Math.cos(a)).toFixed(1)}" r="${r.toFixed(1)}"/>`;
   }).join(''));
-  paintDots($('hf-prikker'), pomoDots(total, left, 30), n => '<i></i>'.repeat(n));
-  $('hf-navn').textContent = navn;
-  $('hf-tid').textContent  = running ? tid : startet ? `Pauset, ${tid}` : phase==='done' ? 'Start på nytt' : `Start ${total/60} min`;
-  $('home-fokus').setAttribute('aria-label', `${navn}, ${tid} igjen. Trykk for å ${running ? 'pause' : 'starte'}.`);
+  const skjult = getSetting('hide_sec_pomo', false), kort = $('home-fokus');
+  const dag = getSetting('showDay', true) && (skjult || !pomoAktiv());
+  kort.hidden = skjult && !dag; kort.disabled = skjult; kort.classList.toggle('dag', dag);
+  $('hf-start').textContent = `Start fokus, ${focusMins} min`;
+  if (dag) dayRender();
+  else {
+    const p = pomoDots(total, left, 30);
+    paintDots($('hf-prikker'), p, n => '<i></i>'.repeat(n)); $('hf-prikker').style.setProperty('--p', '9px');
+    $('hf-navn').textContent = navn;
+    $('hf-tid').textContent  = running ? tid : startet ? `Pauset, ${tid}` : phase==='done' ? 'Start på nytt' : `Start ${total/60} min`;
+    kort.setAttribute('aria-label', `${navn}, ${tid} igjen. Trykk for å ${running ? 'pause' : 'starte'}.`);
+  }
+  miniSync();
 }
+// Er en økt eller pause i gang (eller satt på pause), viser raden på forsiden økta. Ellers viser den dagen.
+const pomoAktiv = () => pomo.running || pomo.phase === 'break' || (pomo.phase === 'focus' && pomo.secsLeft < pomo.focusMins*60);
+
+/* ── Dagen som prikker ───────────────────────────────────────────────────
+   Hver prikk er en halvtime av dagen din, og den i aksentfargen er nå. */
+function dayNow(now = new Date()) {
+  const fra = getSetting('dayStart', 7) * 60, til = getSetting('dayEnd', 23) * 60;
+  const lengde = ((til - fra + 1440) % 1440) || 1440;       // går også over midnatt
+  const m = (now.getHours()*60 + now.getMinutes() - fra + 1440) % 1440, n = lengde / 30;
+  if (m < lengde) {
+    const r = lengde - m, t = Math.floor(r/60), min = r % 60;
+    return {n, at: Math.floor(m/30), tekst: `${[t && `${t} t`, min && `${min} min`].filter(Boolean).join(' ')} igjen`};
+  }
+  return m - lengde < (1440 - lengde)/2 ? {n, at: n, tekst: 'Dagen er over'} : {n, at: -1, tekst: `Starter ${String(fra/60).padStart(2,'0')}:00`};
+}
+function dayRender() {
+  const {n, at, tekst} = dayNow(), el = $('hf-prikker');
+  paintDots(el, Array.from({length:n}, (_, i) => i < at ? 'gjort' : i === at ? 'naa' : ''), k => '<i></i>'.repeat(k));
+  el.style.setProperty('--p', `${Math.min(9, 352/n*.7).toFixed(1)}px`);
+  $('hf-navn').textContent = 'I dag';
+  if ($('hf-tid').textContent !== tekst) $('hf-tid').textContent = tekst;
+  $('home-fokus').setAttribute('aria-label', `I dag: ${tekst}.${$('home-fokus').disabled ? '' : ` Trykk for å starte fokus, ${pomo.focusMins} min.`}`);
+}
+function buildDaySettings() {
+  const valg = v => Array.from({length:24}, (_, h) => `<option value="${h}"${h === v ? ' selected' : ''}>${String(h).padStart(2,'0')}:00</option>`).join('');
+  $('s-dag').checked = getSetting('showDay', true);
+  $('s-dag-tid').hidden = !getSetting('showDay', true);
+  $('s-dag-fra').innerHTML = valg(getSetting('dayStart', 7));
+  $('s-dag-til').innerHTML = valg(getSetting('dayEnd', 23));
+}
+function applyDay() { $('s-dag-tid').hidden = !getSetting('showDay', true); pomoRender(); }
+
+/* ── Miniprikken ─────────────────────────────────────────────────────────
+   Hele appen som en liten pille. Den tegnes i mini.html og får alt herfra. */
+let miniSist = '';
+function miniSync() {
+  const {phase, secsLeft, running} = pomo, aktiv = pomoAktiv();
+  const n = new Date(), use24 = getSetting('clock24h', true), h = n.getHours();
+  const total = (phase === 'break' ? pomo.breakMins : pomo.focusMins) * 60;
+  const d = {
+    tema: document.documentElement.dataset.theme,
+    aksent: document.documentElement.style.getPropertyValue('--accent') || DEFAULT_ACCENT,
+    modus: !aktiv ? 'klokke' : phase === 'break' ? 'pause' : 'fokus',
+    tid: aktiv ? `${Math.floor(secsLeft/60)}:${String(secsLeft%60).padStart(2,'0')}`
+               : `${String(use24 ? h : h % 12 || 12).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`,
+    ekstra: !aktiv ? (use24 ? '' : h >= 12 ? 'pm' : 'am') : !running ? 'på pause' : phase === 'break' ? 'pause' : '',
+    del: aktiv ? (total - secsLeft) / total : 0,
+    gaar: running, timer: !getSetting('hide_sec_pomo', false),
+    musikk: !!sp.track && !getSetting('hide_sec_spotify', false),
+  };
+  const k = JSON.stringify(d);
+  if (k !== miniSist) { miniSist = k; try { api.miniState(d); } catch {} }
+}
+function tilMini() { miniSist = ''; miniSync(); api.miniShow().catch(() => {}); }
+try { api.onMiniAction(a => { if (a === 'timer') pomoToggle(); else if (a === 'neste') doNext(); }); } catch {}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    CLIPBOARD
@@ -1919,6 +2002,7 @@ async function init() {
   loadCountdowns();
   loadClipboard();
   pomoRender();
+  setInterval(() => { if (!pomo.running) pomoRender(); else miniSync(); }, 1000);
 
   await Promise.all([
     loadTodos().catch(() => {}),

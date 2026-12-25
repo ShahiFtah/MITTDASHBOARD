@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8"/>
+<title>Nowdot</title>
+<style>
+/* Miniprikken: én rød prikk og ett tall. Vinduet er gjennomsiktig og bare så stort som pillen. */
+@font-face{font-family:'Figtree';font-weight:300 900;font-display:block;src:url('fonts/figtree-latin-wght-normal.woff2') format('woff2-variations')}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--flate:#1D1E21;--hev:#303237;--blekk:#F5F5F6;--dempet:#A0A2A9;--av:#4A4C53;--accent:#FF4B3E;--kant:rgba(255,255,255,.09);color-scheme:dark}
+:root[data-theme="light"]{--flate:#FFF;--hev:#E6E7EA;--blekk:#17181A;--dempet:#62656C;--av:#CFD2D7;--accent:#E0301E;--kant:rgba(23,24,26,.1);color-scheme:light}
+html,body{height:100%;overflow:hidden;background:transparent}
+body{font:400 15px/1.35 'Figtree','Segoe UI',system-ui,sans-serif;color:var(--blekk);user-select:none;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+#pille{position:absolute;top:10px;right:10px;height:40px;border-radius:20px;background:var(--flate);overflow:hidden;cursor:pointer;
+  box-shadow:0 0 0 1px var(--kant),0 3px 8px rgba(0,0,0,.2);transition:width .24s cubic-bezier(.2,.8,.2,1)}
+body.venstre #pille{right:auto;left:10px}
+/* Knappene kommer på innsiden, så klokka står i ro under musa når pillen vokser. */
+#inn{position:absolute;top:0;right:0;display:flex;flex-direction:row-reverse;width:max-content;height:40px;align-items:center}
+body.venstre #inn{right:auto;left:0;flex-direction:row}
+#info{display:flex;align-items:center;gap:9px;height:40px;padding:0 15px 0 9px;white-space:nowrap}
+#info svg{width:26px;height:26px;display:block}
+#info b{font-weight:600;font-size:17px;letter-spacing:-.01em}
+#info em{font-style:normal;color:var(--dempet)}
+.prikk{width:11px;height:11px;border-radius:50%;background:var(--accent);margin:0 1px 0 6px}
+circle{fill:var(--av)}circle.gjort{fill:var(--blekk)}circle.naa{fill:var(--accent)}
+#knapper{display:flex;gap:2px;padding-left:5px;visibility:hidden}
+body.venstre #knapper{padding:0 5px 0 0}
+body.over #knapper{visibility:visible}
+button{width:30px;height:30px;border:0;border-radius:15px;background:none;color:var(--blekk);display:grid;place-items:center;cursor:pointer}
+button:hover{background:var(--hev)}
+button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#pille{transition:none}}
+</style>
+</head>
+<body>
+<div id="pille" title="Åpne Nowdot"><div id="inn">
+  <div id="info" role="status"></div>
+  <div id="knapper">
+    <button id="k-timer"></button>
+    <button id="k-neste" title="Neste sang" aria-label="Neste sang"><svg viewBox="0 0 16 16"><path d="M12 3.500v9"/><path d="M3.500 3.800v8.400L10.200 8z" fill="currentColor"/></svg></button>
+    <button id="k-apne" title="Åpne Nowdot" aria-label="Åpne Nowdot"><svg viewBox="0 0 16 16"><path d="M9.500 3h3.500v3.500M13 3 9 7M6.500 13H3V9.500M3 13l4-4"/></svg></button>
+  </div>
+</div></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), pille = $('pille'), LUFT = 20;
+let s = null, beskjed = null, beskjedT, over = false, drar = null, bredde = 0, krympT, sist = '', sistKnapp = '';
+const SPILL = '<svg viewBox="0 0 16 16"><path d="M5 3.500v9l7-4.500z" fill="currentColor"/></svg>', PAUSE = '<svg viewBox="0 0 16 16"><path d="M5.500 3.500v9M10.500 3.500v9"/></svg>';
+
+// 12 prikker rekker i så liten størrelse. at = prikken du er i, eller -1 når det er pause.
+function ring(fylt, naa) {
+  let o = '';
+  for (let i = 0; i < 12; i++) {
+    const a = 2*Math.PI*i/12, er = naa && i === fylt;
+    o += `<circle class="${er ? 'naa' : i < fylt ? 'gjort' : ''}" cx="${(13+10*Math.sin(a)).toFixed(2)}" cy="${(13-10*Math.cos(a)).toFixed(2)}" r="${er ? 2.3 : 1.7}"/>`;
+  }
+  return `<svg viewBox="0 0 26 26" aria-hidden="true">${o}</svg>`;
+}
+function tegn() {
+  if (!s) return;
+  document.documentElement.dataset.theme = s.tema;
+  document.documentElement.style.setProperty('--accent', s.aksent);
+  const prikk = '<i class="prikk"></i>';
+  let h;
+  if (beskjed) h = `${prikk}<b></b><em></em>`;
+  else if (s.modus === 'klokke') h = `${prikk}<b></b><em></em>`;
+  else h = `${ring(Math.min(11, Math.floor(s.del * 12)), s.modus === 'fokus')}<b></b><em></em>`;
+  if (h !== sist) { sist = h; $('info').innerHTML = h; }
+  const b = $('info').querySelector('b'), e = $('info').querySelector('em');
+  const t1 = beskjed ? beskjed.tittel : s.tid, t2 = beskjed ? beskjed.tekst : s.ekstra;
+  if (b.textContent !== t1) b.textContent = t1;
+  if (e.textContent !== t2) e.textContent = t2;
+  e.hidden = !t2;
+  const k = $('k-timer'); k.hidden = !s.timer; $('k-neste').hidden = !s.musikk;
+  if (sistKnapp !== String(s.gaar)) {
+    sistKnapp = String(s.gaar); k.innerHTML = s.gaar ? PAUSE : SPILL;
+  }
+  k.title = s.gaar ? 'Pause' : s.modus === 'klokke' ? 'Start fokus' : 'Fortsett'; k.setAttribute('aria-label', k.title);
+  mål();
+}
+// Vinduet vokser før pillen, og krymper etter den, så ingenting blir kuttet underveis.
+function mål() {
+  if (drar) return;
+  document.body.classList.toggle('over', over);
+  const w = Math.ceil($('info').getBoundingClientRect().width + (over ? $('knapper').getBoundingClientRect().width : 0));
+  if (w === bredde) return;
+  const vokser = w > bredde; bredde = w; clearTimeout(krympT);
+  if (vokser) { mini.size(w + LUFT); pille.style.width = w + 'px'; }
+  else { pille.style.width = w + 'px'; krympT = setTimeout(() => mini.size(w + LUFT), 260); }
+}
+
+document.documentElement.addEventListener('mouseenter', () => { over = true; mål(); });
+document.documentElement.addEventListener('mouseleave', () => { over = false; mål(); });
+
+pille.addEventListener('pointerdown', e => {
+  if (e.button || e.target.closest('button')) return;
+  pille.setPointerCapture(e.pointerId); drar = {x: e.screenX, y: e.screenY, flyttet: false};
+});
+pille.addEventListener('pointermove', e => {
+  if (!drar || drar.flyttet || Math.hypot(e.screenX - drar.x, e.screenY - drar.y) < 5) return;
+  drar.flyttet = true; mini.drag(true);
+});
+function slipp(e) {
+  if (!drar) return;
+  const flyttet = drar.flyttet; drar = null;
+  if (flyttet) { mini.drag(false); mål(); } else if (e.type === 'pointerup') apne();
+}
+pille.addEventListener('pointerup', slipp);
+pille.addEventListener('lostpointercapture', slipp);
+$('k-timer').onclick = () => mini.action('timer');
+$('k-neste').onclick = () => mini.action('neste');
+$('k-apne').onclick = apne;
+function apne() { over = false; mål(); mini.open(); }
+
+mini.onState(d => { s = d; tegn(); });
+mini.onSide(side => document.body.classList.toggle('venstre', side === 'venstre'));
+mini.onMessage(m => {
+  beskjed = m; tegn(); clearTimeout(beskjedT);
+  beskjedT = setTimeout(() => { beskjed = null; tegn(); }, 7000);
+});
+document.fonts.ready.then(() => { bredde = 0; tegn(); });
+</script>
+</body>
+</html>
