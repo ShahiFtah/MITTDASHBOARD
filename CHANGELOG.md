@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.2.0](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.1.1...v1.2.0) (2026-12-25)
+
+### Nytt navn og ikon
+
+* Appen heter nå **Nowdot**, etter den røde prikken som viser minuttet du er i. Den har fått et nytt ikon.
+* Oppgaver, notater, innstillinger og Spotify-innlogging følger med når Mitt Dashboard oppdateres.
+
 ### [1.1.1](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.1.0...v1.1.1) (2026-12-25)
 
 ### Rettet
