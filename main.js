@@ -52,7 +52,7 @@ function createWindow() {
       nodeIntegration:  false,
       sandbox:          true,
     },
-    backgroundColor: '#0E1421',
+    backgroundColor: '#101113',
     show:        false, // vises når siden er tegnet, så det ikke blinker
     titleBarStyle:   'hidden',
   });

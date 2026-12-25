@@ -10,7 +10,7 @@
 
 ### [Last ned for Windows](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
 
-<img src="docs/skjermbilde.png" alt="Mitt Dashboard i mørkt tema, med klokke, søkefelt, snarveier og værvarsel" width="48%"> <img src="docs/skjermbilde-lyst.png" alt="Mitt Dashboard i lyst tema" width="48%">
+<img src="docs/skjermbilde.png" alt="Mitt Dashboard i mørkt tema, med klokke, søkefelt, oppgaver, fokustimer og musikk" width="48%"> <img src="docs/skjermbilde-lyst.png" alt="Mitt Dashboard i lyst tema" width="48%">
 
 </div>
 
@@ -20,39 +20,30 @@ Jeg laget appen for å slippe å hoppe mellom faner og programmer for små ting:
 
 ## Dette kan den
 
-### Musikken setter fargen
-
-Styr Spotify uten å bytte vindu: spill av, spol, juster volumet og start spillelistene dine. Aksentfargen glir over til hovedfargen i albumomslaget. I lyst tema gjøres den mørkere, så teksten fortsatt er lett å lese.
-
-<img src="docs/albumfarge.png" alt="Spotify-delen med to ulike album, i mørkt og lyst tema. Knapper og glød følger fargen i omslaget." width="100%">
-
-### Dagen på ett sted
-
-Gjøremål med prioritet og frist, vaner med ukesoversikt og rekker, og en fokustimer som sier fra når det er pause.
+Forsiden viser det du trenger akkurat nå: klokka, de tre neste oppgavene, fokustimeren og sangen som spilles. Resten ligger i fanene nederst.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/hverdag.png">
-  <img src="docs/hverdag-lyst.png" alt="Gjøremål, vaner og fokustimer side om side" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/faner.png">
+  <img src="docs/faner-lyst.png" alt="Fanene for vær, vaner og fokus, og musikkspilleren" width="100%">
 </picture>
 
-### Og resten
-
-| Seksjon | Hva du får |
+| Del | Hva du får |
 |---|---|
+| **Ett felt** | Skriv og trykk `Enter` for å legge til en oppgave, eller søk med Google, DuckDuckGo eller YouTube. |
+| **Gjøremål** | Prioritet, frist og filtre. Forsiden viser de tre neste. |
+| **Fokus** | Hver prikk er ett minutt, og den fargede er minuttet du er i. Appen sier fra når det er pause. |
 | **Vær** | Været nå og sju dager fram, med nedbør, vind, UV og soloppgang. Data fra [Open-Meteo](https://open-meteo.com/). |
-| **Snarveier** | Discord, Chrome, Spotify, YouTube og Google, pluss dine egne nettsider og programmer. |
-| **Søk** | Google, DuckDuckGo eller YouTube rett fra vinduet. |
-| **Notater** | Et fritt felt som lagres mens du skriver. |
-| **Nedtellinger** | Tell ned til datoer som betyr noe for deg. |
-| **Utklippstavle** | Tekst du limer inn ofte. Ett trykk kopierer. |
+| **Vaner** | Ukesoversikt og rekker. |
+| **Musikk** | Styr Spotify fra alle faner: spill av, spol, juster volumet og start spillelistene dine. |
+| **Mer** | Snarveier til nettsider og programmer, nedtellinger, notater og en utklippstavle for tekst du limer inn ofte. |
 
-Alle seksjoner kan foldes sammen eller skjules. Du velger mellom mørkt og lyst tema, eller lar appen følge Windows, og det er seks aksentfarger å velge mellom.
+Du velger mellom mørkt og lyst tema, eller lar appen følge Windows. Det er seks aksentfarger, og fargen kan også følge albumomslaget. Deler du ikke bruker, kan skjules.
 
 ## Kom i gang
 
 1. Last ned `Mitt-Dashboard-Setup-….exe` fra [siste versjon](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest).
 2. Kjør filen. Appen er ikke signert, så Windows kan vise en advarsel. Velg **Mer info** og så **Kjør likevel** hvis du stoler på den.
-3. Søk opp stedet ditt under **Vær**, og klikk **Logg inn** under **Spotify** hvis du vil styre musikken.
+3. Søk opp stedet ditt under **Vær**, og trykk **Koble til Spotify** nederst hvis du vil styre musikken.
 
 Nye versjoner lastes ned i bakgrunnen og installeres når du lukker appen.
 
@@ -63,7 +54,9 @@ Nye versjoner lastes ned i bakgrunnen og installeres når du lukker appen.
 | Tast | Handling |
 |---|---|
 | `Ctrl` + `Shift` + `D` | Vis eller skjul dashboardet |
-| `Enter` | Søk, eller legg til det du har skrevet |
+| `Ctrl` + `K` | Gå til feltet på forsiden |
+| `Ctrl` + `1` til `5` | Bytt fane |
+| `Enter` | Legg til det du har skrevet. Trykk pil ned først for å søke på nettet |
 | `Esc` | Lukk innstillinger og dialoger |
 
 ## Slik er den bygget
@@ -144,7 +137,7 @@ MITTDASHBOARD/
 ├── preload.js        Broen mellom grensesnittet og main.js
 ├── src/
 │   ├── index.html    Hele grensesnittet
-│   └── fonts/        Schibsted Grotesk
+│   └── fonts/        Figtree
 ├── docs/             Skjermbilder
 └── .github/          Bygger og publiserer installeren
 ```
