@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, globalShortcut, Notification, powerMonitor } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, globalShortcut, Notification, powerMonitor, screen } = require('electron');
 const { exec } = require('child_process');
 const os      = require('os');
 const path    = require('path');
@@ -15,6 +15,7 @@ const { autoUpdater } = require('electron-updater');
 const store = new Store({ encryptionKey: 'mitt-dashboard-secret' });
 
 let mainWindow;
+let miniWindow;
 let authServer;
 const AUTH_PORT = 8888;
 
@@ -53,6 +54,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration:  false,
       sandbox:          true,
+      backgroundThrottling: false, // fokustimeren må gå riktig også når vinduet er skjult
     },
     backgroundColor: '#101113',
     show:        false, // vises når siden er tegnet, så det ikke blinker
@@ -69,7 +71,105 @@ function createWindow() {
   mainWindow.on('moved',  saveBounds);
   mainWindow.on('resize', saveBounds);
   mainWindow.on('close',  saveBounds);
+  mainWindow.on('closed', () => { mainWindow = null; app.quit(); });
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   MINIPRIKKEN — hele appen som en liten pille
+═══════════════════════════════════════════════════════════════ */
+// Pillen husker kanten den står mot (høyre eller venstre), så den vokser innover på skjermen.
+const MINI_H = 60, MINI_LUFT = 10; // luft rundt pillen, til skyggen
+let miniW = 120, miniState = null, miniDragIv = null;
+let miniSkjult = false; // skjult med hurtigtasten mens den var liten
+let miniPos = null; // { side, kant, y } der kant er pillens ytterkant
+
+const miniVises = () => !!miniWindow && !miniWindow.isDestroyed() && miniWindow.isVisible();
+
+function miniPlasser() {
+  if (!miniWindow || miniWindow.isDestroyed()) return;
+  const { side, kant, y } = miniPos;
+  miniWindow.setBounds({
+    x: Math.round(side === 'venstre' ? kant - MINI_LUFT : kant + MINI_LUFT - miniW),
+    y: Math.round(y - MINI_LUFT), width: miniW, height: MINI_H,
+  });
+}
+// Holder pillen helt inne på en skjerm som finnes, også når en skjerm er koblet fra.
+function miniJuster() {
+  const pille = miniW - 2 * MINI_LUFT, h = MINI_H - 2 * MINI_LUFT, m = 8;
+  const x0 = miniPos.side === 'venstre' ? miniPos.kant : miniPos.kant - pille;
+  const a = screen.getDisplayNearestPoint({ x: Math.round(x0 + pille / 2), y: Math.round(miniPos.y + h / 2) }).workArea;
+  const x = Math.max(a.x + m, Math.min(a.x + a.width  - m - pille, x0));
+  const y = Math.max(a.y + m, Math.min(a.y + a.height - m - h, miniPos.y));
+  const side = x + pille / 2 < a.x + a.width / 2 ? 'venstre' : 'hoyre';
+  miniPos = { side, kant: side === 'venstre' ? x : x + pille, y };
+  miniWindow.webContents.send('mini-side', side);
+}
+
+function createMini() {
+  miniWindow = new BrowserWindow({
+    width: miniW, height: MINI_H, show: false,
+    frame: false, transparent: true, hasShadow: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false,
+    alwaysOnTop: true, skipTaskbar: true,
+    focusable: false, // et trykk på pillen skal ikke ta skrivemarkøren fra programmet du er i
+    title: 'Nowdot',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload-mini.js'),
+      contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false,
+    },
+  });
+  miniWindow.on('closed', () => { clearInterval(miniDragIv); miniWindow = null; });
+  return miniWindow.loadFile(path.join(__dirname, 'src', 'mini.html'));
+}
+
+async function showMini() {
+  if (!mainWindow) return;
+  if (!miniWindow) await createMini();
+  if (!mainWindow || !miniWindow) return;
+  if (!miniPos) miniPos = store.get('miniPos', null);
+  if (!miniPos || !['venstre', 'hoyre'].includes(miniPos.side) || !Number.isFinite(miniPos.kant) || !Number.isFinite(miniPos.y)) {
+    const a = screen.getDisplayMatching(mainWindow.getBounds()).workArea;
+    miniPos = { side: 'hoyre', kant: a.x + a.width - 16, y: a.y + 16 };
+  }
+  miniJuster();
+  if (miniState) miniWindow.webContents.send('mini-state', miniState);
+  miniPlasser();
+  miniWindow.showInactive();
+  mainWindow.hide();
+}
+function openFromMini() {
+  if (!mainWindow) return;
+  miniSkjult = false;
+  mainWindow.show(); mainWindow.focus();
+  miniWindow?.hide();
+}
+
+const fraMini = e => miniWindow && e.sender === miniWindow.webContents;
+const fraApp  = e => mainWindow && e.sender === mainWindow.webContents;
+
+ipcMain.handle('mini-show', () => showMini());
+ipcMain.on('mini-state',   (e, d) => { if (fraApp(e)) { miniState = d; miniWindow?.webContents.send('mini-state', d); } });
+ipcMain.on('mini-message', (e, d) => { if (fraApp(e) && miniVises()) miniWindow.webContents.send('mini-message', d); });
+ipcMain.on('mini-open',    e => { if (fraMini(e)) openFromMini(); });
+ipcMain.on('mini-action',  (e, a) => { if (fraMini(e)) mainWindow?.webContents.send('mini-action', a); });
+ipcMain.on('mini-size',    (e, w) => {
+  if (!fraMini(e) || !Number.isFinite(w)) return;
+  miniW = Math.round(Math.max(60, Math.min(480, w)));
+  if (miniPos) miniPlasser();
+});
+ipcMain.on('mini-drag', (e, tak) => {
+  if (!fraMini(e) || !miniPos) return;
+  clearInterval(miniDragIv);
+  if (tak && Number.isFinite(tak.x) && Number.isFinite(tak.y)) {
+    const side = miniPos.side;
+    miniDragIv = setInterval(() => {
+      const p = screen.getCursorScreenPoint();
+      miniPos = { side, kant: side === 'venstre' ? p.x - tak.x : p.x + tak.x, y: p.y - tak.y };
+      miniPlasser();
+    }, 16);
+  } else {
+    miniJuster(); miniPlasser(); store.set('miniPos', miniPos);
+  }
+});
 
 /* ═══════════════════════════════════════════════════════════════
    STARTUP
@@ -100,12 +200,23 @@ ipcMain.handle('update-install-now', () => {
   autoUpdater.quitAndInstall(false, true);
 });
 
+// Bare én Nowdot om gangen. Starter du den på nytt, kommer vinduet du allerede har fram.
+const eneste = app.requestSingleInstanceLock();
+if (!eneste) app.quit();
+app.on('second-instance', () => {
+  if (mainWindow?.isMinimized()) mainWindow.restore();
+  openFromMini();
+});
+
 app.whenReady().then(() => {
+  if (!eneste) return;
   startAuthServer();
   createWindow();
 
   globalShortcut.register('CommandOrControl+Shift+D', () => {
     if (!mainWindow) return;
+    if (miniVises())  { miniSkjult = true;  miniWindow.hide(); return; }
+    if (miniSkjult && miniWindow && !mainWindow.isVisible()) { miniSkjult = false; miniJuster(); miniPlasser(); miniWindow.showInactive(); return; }
     mainWindow.isVisible() ? mainWindow.hide() : (mainWindow.show(), mainWindow.focus());
   });
 
@@ -351,6 +462,7 @@ ipcMain.handle('system-info', () => {
    IPC — NOTIFICATIONS
 ═══════════════════════════════════════════════════════════════ */
 ipcMain.handle('notify', (_, { title, body }) => {
+  if (miniVises()) return; // miniprikken sier fra selv
   if (Notification.isSupported()) new Notification({ title, body, silent: false }).show();
 });
 

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.0](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.2.0...v1.3.0) (2026-12-25)
+
+### Nytt
+
+* **Miniprikken:** Trykk på pillen øverst i vinduet, så blir appen til en liten prikk med klokka eller minuttene som er igjen. Dra den dit du vil. Hold musa over for å pause fokus og bytte sang, og trykk på den for å åpne appen igjen.
+* **Dagen som prikker:** Forsiden viser hvor mye som er igjen av dagen. Hver prikk er en halvtime. Starter du en fokusøkt, viser raden økta i stedet. Velg når dagen din starter og slutter under Innstillinger, eller slå den av.
+
+### Rettet
+
+* Fokustimeren holder tiden også når vinduet er skjult lenge.
+* Starter du Nowdot når den allerede er åpen, kommer vinduet fram i stedet for at det åpnes et nytt.
+
 ### [1.2.0](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.1.1...v1.2.0) (2026-12-25)
 
 ### Nytt navn og ikon
