@@ -1,6 +1,6 @@
 {
   "name": "mitt-dashboard",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Nowdot: klokke, oppgaver, fokus, vær og musikk i ett lite vindu",
   "main": "main.js",
   "scripts": {
