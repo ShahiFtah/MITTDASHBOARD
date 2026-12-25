@@ -313,14 +313,29 @@ ipcMain.handle('weather-geocode', async (_, query) => {
 /* ═══════════════════════════════════════════════════════════════
    IPC — SYSTEM INFO
 ═══════════════════════════════════════════════════════════════ */
+// Windows har ikke os.loadavg() (den gir alltid 0). Regn heller ut hvor stor del av tiden
+// kjernene har jobbet siden forrige måling.
+const cpuTimes = () => os.cpus().reduce((sum, { times }) => {
+  const total = Object.values(times).reduce((a, b) => a + b, 0);
+  return { idle: sum.idle + times.idle, total: sum.total + total };
+}, { idle: 0, total: 0 });
+let cpuPrev = cpuTimes(), cpuPct = 0;
+function cpuUsage() {
+  const now = cpuTimes(), total = now.total - cpuPrev.total;
+  if (total > 0) {
+    cpuPct = Math.max(0, Math.min(100, Math.round((1 - (now.idle - cpuPrev.idle) / total) * 100)));
+    cpuPrev = now;
+  }
+  return cpuPct;
+}
+
 ipcMain.handle('system-info', () => {
   const cpus      = os.cpus();
   const totalMem  = os.totalmem();
   const freeMem   = os.freemem();
-  const cpuPct    = Math.min(100, Math.round((os.loadavg()[0] / cpus.length) * 100));
   const memPct    = Math.round(((totalMem - freeMem) / totalMem) * 100);
   return {
-    cpuPct,
+    cpuPct:     cpuUsage(),
     cpuModel:   cpus[0]?.model?.split('@')[0]?.trim() ?? 'CPU',
     memPct,
     memUsedGB:  ((totalMem - freeMem) / 1e9).toFixed(1),
