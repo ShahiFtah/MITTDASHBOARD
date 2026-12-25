@@ -122,7 +122,7 @@ mini.onMessage(m => {
   beskjed = m; tegn(); clearTimeout(beskjedT);
   beskjedT = setTimeout(() => { beskjed = null; tegn(); }, 7000);
 });
-document.fonts.ready.then(() => { bredde = 0; tegn(); });
+new ResizeObserver(mål).observe($('info')); // også når skrifta er ferdig lastet
 </script>
 </body>
 </html>
