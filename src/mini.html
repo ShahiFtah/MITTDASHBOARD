@@ -96,15 +96,18 @@ document.documentElement.addEventListener('mouseleave', () => { over = false; m�
 pille.addEventListener('pointerdown', e => {
   if (e.button || e.target.closest('button')) return;
   pille.setPointerCapture(e.pointerId); drar = {x: e.screenX, y: e.screenY, flyttet: false};
+  // Hvor på pillen du tok tak, målt fra ytterkanten, så den følger musa nøyaktig.
+  const r = pille.getBoundingClientRect();
+  drar.tak = {x: document.body.classList.contains('venstre') ? e.clientX - r.left : r.right - e.clientX, y: e.clientY - r.top};
 });
 pille.addEventListener('pointermove', e => {
   if (!drar || drar.flyttet || Math.hypot(e.screenX - drar.x, e.screenY - drar.y) < 5) return;
-  drar.flyttet = true; mini.drag(true);
+  drar.flyttet = true; mini.drag(drar.tak);
 });
 function slipp(e) {
   if (!drar) return;
   const flyttet = drar.flyttet; drar = null;
-  if (flyttet) { mini.drag(false); mål(); } else if (e.type === 'pointerup') apne();
+  if (flyttet) { mini.drag(null); mål(); } else if (e.type === 'pointerup') apne();
 }
 pille.addEventListener('pointerup', slipp);
 pille.addEventListener('lostpointercapture', slipp);

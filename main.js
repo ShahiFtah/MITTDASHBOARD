@@ -156,14 +156,14 @@ ipcMain.on('mini-size',    (e, w) => {
   miniW = Math.round(Math.max(60, Math.min(480, w)));
   if (miniPos) miniPlasser();
 });
-ipcMain.on('mini-drag', (e, on) => {
+ipcMain.on('mini-drag', (e, tak) => {
   if (!fraMini(e) || !miniPos) return;
   clearInterval(miniDragIv);
-  if (on) {
-    const p0 = screen.getCursorScreenPoint(), fra = { ...miniPos };
+  if (tak && Number.isFinite(tak.x) && Number.isFinite(tak.y)) {
+    const side = miniPos.side;
     miniDragIv = setInterval(() => {
       const p = screen.getCursorScreenPoint();
-      miniPos = { side: fra.side, kant: fra.kant + p.x - p0.x, y: fra.y + p.y - p0.y };
+      miniPos = { side, kant: side === 'venstre' ? p.x - tak.x : p.x + tak.x, y: p.y - tak.y };
       miniPlasser();
     }, 16);
   } else {

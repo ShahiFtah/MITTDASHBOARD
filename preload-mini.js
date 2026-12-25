@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld('mini', {
   onSide:    (cb) => ipcRenderer.on('mini-side',    (_e, d) => cb(d)),
   onMessage: (cb) => ipcRenderer.on('mini-message', (_e, d) => cb(d)),
   size:   (w)  => ipcRenderer.send('mini-size', Number(w)),
-  drag:   (on) => ipcRenderer.send('mini-drag', Boolean(on)),
+  drag:   (t)  => ipcRenderer.send('mini-drag', t ? { x: Number(t.x), y: Number(t.y) } : null),
   open:   ()   => ipcRenderer.send('mini-open'),
   action: (a)  => ipcRenderer.send('mini-action', String(a)),
 });
