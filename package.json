@@ -1,7 +1,7 @@
 {
   "name": "mitt-dashboard",
   "version": "1.1.1",
-  "description": "Personlig dashboard med Spotify",
+  "description": "Nowdot: klokke, oppgaver, fokus, vær og musikk i ett lite vindu",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -23,7 +23,7 @@
   },
   "build": {
     "appId": "com.dittdashboard.app",
-    "productName": "Mitt Dashboard",
+    "productName": "Nowdot",
     "publish": {
       "provider": "github",
       "owner": "ShahiFtah",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Mitt dashboard</title>
+<title>Nowdot</title>
 <script>
   // Sett temaet før siden tegnes, så det ikke blinker mørkt når lyst tema er valgt.
   try {
@@ -12,7 +12,7 @@
   } catch {}
 </script>
 <style>
-/* ══ Mitt dashboard: «Klar» ═══════════════════════════════════════════════
+/* ══ Nowdot: «Klar» ═══════════════════════════════════════════════
    Gråtoner, luft og én aksentfarge som bare markerer det som skjer nå.
    Forsiden viser det du trenger akkurat nå. Resten ligger i fanene.
    Skrift: Figtree (OFL).
@@ -952,7 +952,7 @@ function exportData() {
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
-  a.download = `dashboard_backup_${todayKey()}.json`;
+  a.download = `nowdot_backup_${todayKey()}.json`;
   a.click();
   showToast('Data eksportert');
 }

@@ -9,6 +9,8 @@ const Store   = require('electron-store');
 const openBrowser = require('open');
 const { autoUpdater } = require('electron-updater');
 
+// Appen het tidligere «Mitt Dashboard». Behold "name" og "appId" i package.json og nøkkelen under:
+// de bestemmer hvor dataene ligger, og at gamle installasjoner blir oppdatert i stedet for å få en ny app ved siden av.
 
 const store = new Store({ encryptionKey: 'mitt-dashboard-secret' });
 
@@ -149,7 +151,7 @@ function startAuthServer() {
     if (error) { res.send('Innloggingen ble avbrutt: ' + String(error)); return; }
     if (!code) { res.send('Feil: ingen kode.'); return; }
     if (!auth || state !== auth.state) {
-      res.send('Feil: innloggingen stemmer ikke. Klikk «Logg inn» i dashboardet og prøv igjen.');
+      res.send('Feil: innloggingen stemmer ikke. Trykk «Logg inn» i Nowdot og prøv igjen.');
       return;
     }
 
@@ -173,11 +175,11 @@ function startAuthServer() {
         store.set('spotify_expires_at',    Date.now() + data.expires_in * 1000);
         store.set('spotify_auth_method',   SPOTIFY_AUTH_METHOD);
         mainWindow?.webContents.send('spotify-authed');
-        res.send(`<html><body style="background:#080c10;color:#dde6ee;font-family:sans-serif;
+        res.send(`<html><body style="background:#101113;color:#F5F5F6;font-family:sans-serif;
           display:flex;align-items:center;justify-content:center;height:100vh;margin:0;
           flex-direction:column;gap:12px">
           <span style="font-size:48px">✓</span><h2>Spotify tilkoblet!</h2>
-          <p style="color:#4a6275">Du kan lukke dette vinduet.</p></body></html>`);
+          <p style="color:#A0A2A9">Du kan lukke dette vinduet.</p></body></html>`);
       } else {
         res.send('Innloggingsfeil: ' + JSON.stringify(data));
       }

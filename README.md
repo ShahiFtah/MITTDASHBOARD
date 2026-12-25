@@ -1,22 +1,26 @@
 <div align="center">
 
-# Mitt Dashboard
+<img src="docs/logo.svg" alt="" width="96">
+
+# Nowdot
 
 **Spotify, vær, gjøremål og fokustimer i ett lite vindu på Windows.**
 
-[![Siste versjon](https://img.shields.io/github/v/release/ShahiFtah/MITTDASHBOARD?label=versjon&color=F2B45E)](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
+[![Siste versjon](https://img.shields.io/github/v/release/ShahiFtah/MITTDASHBOARD?label=versjon&color=FF4B3E)](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
 ![Windows 10 og 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2D6BCB)
 ![Electron 41](https://img.shields.io/badge/Electron-41-47848F)
 
 ### [Last ned for Windows](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
 
-<img src="docs/skjermbilde.png" alt="Mitt Dashboard i mørkt tema, med klokke, søkefelt, oppgaver, fokustimer og musikk" width="48%"> <img src="docs/skjermbilde-lyst.png" alt="Mitt Dashboard i lyst tema" width="48%">
+<img src="docs/skjermbilde.png" alt="Nowdot i mørkt tema, med klokke, søkefelt, oppgaver, fokustimer og musikk" width="48%"> <img src="docs/skjermbilde-lyst.png" alt="Nowdot i lyst tema" width="48%">
 
 </div>
 
 > **In English:** A small always-on-top desktop dashboard for Windows, built with Electron. It brings Spotify controls, a 7-day forecast, to-dos, habits, notes and a focus timer into one window. Spotify login uses OAuth with PKCE, the UI runs sandboxed, and the app updates itself from GitHub Releases. The interface is in Norwegian.
 
 Jeg laget appen for å slippe å hoppe mellom faner og programmer for små ting: bytte sang, sjekke været, krysse av en oppgave. Vinduet ligger øverst på skjermen, og `Ctrl` + `Shift` + `D` viser eller skjuler det uansett hvilket program du er i.
+
+Navnet kommer av den røde prikken i fokustimeren, som viser minuttet du er i: *now* og *dot*. Fram til versjon 1.1.1 het appen Mitt Dashboard.
 
 ## Dette kan den
 
@@ -41,7 +45,7 @@ Du velger mellom mørkt og lyst tema, eller lar appen følge Windows. Det er sek
 
 ## Kom i gang
 
-1. Last ned `Mitt-Dashboard-Setup-….exe` fra [siste versjon](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest).
+1. Last ned `Nowdot-Setup-….exe` fra [siste versjon](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest).
 2. Kjør filen. Appen er ikke signert, så Windows kan vise en advarsel. Velg **Mer info** og så **Kjør likevel** hvis du stoler på den.
 3. Søk opp stedet ditt under **Vær**, og trykk **Koble til Spotify** nederst hvis du vil styre musikken.
 
