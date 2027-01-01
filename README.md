@@ -13,8 +13,8 @@
 ### [Last ned for Windows](https://github.com/ShahiFtah/MITTDASHBOARD/releases/latest)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/skjermbilde.webp">
-  <img src="docs/skjermbilde-lyst.webp" alt="Nowdot med været time for time, forsiden med klokke og oppgaver, og fokustimeren" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/forside.webp">
+  <img src="docs/forside-lyst.webp" alt="Nowdot med været time for time, forsiden med klokke og oppgaver, og fokustimeren" width="100%">
 </picture>
 
 </div>
@@ -31,14 +31,14 @@ Forsiden viser det du trenger akkurat nå: klokka, de tre neste oppgavene, hvor 
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/prikkene.webp">
-    <img src="docs/prikkene-lyst.webp" alt="Animasjon: prikkene flyr fra dagen til været, vanene og fokustimeren når du bytter fane" width="580">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/fanebytte.webp">
+    <img src="docs/fanebytte-lyst.webp" alt="Animasjon: prikkene flyr fra dagen til været, vanene og fokustimeren når du bytter fane" width="580">
   </picture>
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/faner.png">
-  <img src="docs/faner-lyst.png" alt="Fanene for fokus, vær og vaner, og musikkspilleren" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fanene.png">
+  <img src="docs/fanene-lyst.png" alt="Fanene for fokus, vær og vaner, og musikkspilleren" width="100%">
 </picture>
 
 Trenger du mindre, trykker du på pillen øverst i vinduet. Da blir hele appen til **miniprikken**, som viser klokka eller minuttene som er igjen av økta. Dra den dit du vil, og trykk på den for å åpne appen igjen.
