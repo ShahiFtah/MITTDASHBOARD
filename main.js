@@ -402,6 +402,7 @@ ipcMain.handle('weather-by-coords', async (_, { lat, lon }) => {
       `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
       `&current=temperature_2m,relative_humidity_2m,apparent_temperature,` +
       `precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index` +
+      `&hourly=temperature_2m,precipitation,weather_code` +
       `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset` +
       `&timezone=auto&forecast_days=7`;
     // node-fetch v2 uses { timeout } option, not AbortController signal

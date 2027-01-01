@@ -39,11 +39,11 @@ Trenger du mindre, trykker du på pillen øverst i vinduet. Da blir hele appen t
 |---|---|
 | **Miniprikken** | Appen som en liten pille på skjermen. Hold musa over for å starte eller pause fokus og bytte sang. |
 | **Dagen** | Hver prikk er en halvtime, og den fargede er nå. Du velger selv når dagen starter og slutter. |
-| **Ett felt** | Skriv og trykk `Enter` for å legge til en oppgave, eller søk med Google, DuckDuckGo eller YouTube. |
-| **Gjøremål** | Prioritet, frist og filtre. Forsiden viser de tre neste. |
-| **Fokus** | Hver prikk er ett minutt, og den fargede er minuttet du er i. Appen sier fra når det er pause. |
-| **Vær** | Været nå og sju dager fram, med nedbør, vind, UV og soloppgang. Data fra [Open-Meteo](https://open-meteo.com/). |
-| **Vaner** | Ukesoversikt og rekker. |
+| **Ett felt** | Skriv «ring mamma i morgen !» og trykk `Enter`, så får oppgaven frist og prioritet. Eller søk med Google, DuckDuckGo eller YouTube. |
+| **Gjøremål** | Prioritet, frist og filtre. Forsiden viser de tre som haster mest. |
+| **Fokus** | Dra rundt ringen for å velge lengde. Hver prikk er ett minutt, og den fargede er minuttet du er i. Appen sier fra når det er pause. |
+| **Vær** | Været nå, time for time og sju dager fram, med nedbør, vind, UV og soloppgang. Data fra [Open-Meteo](https://open-meteo.com/). |
+| **Vaner** | Ukesoversikt, rekker og de siste tolv ukene. |
 | **Musikk** | Styr Spotify fra alle faner: spill av, spol, juster volumet og start spillelistene dine. |
 | **Mer** | Snarveier til nettsider og programmer, nedtellinger, notater og en utklippstavle for tekst du limer inn ofte. |
 

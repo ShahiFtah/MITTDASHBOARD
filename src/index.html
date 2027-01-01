@@ -115,7 +115,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stro
 .odo-strip span{height:92px;line-height:92px;display:block;font-variant-numeric:tabular-nums}
 .now-wx{padding:2px 10px;border-radius:9px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .now-wx:hover{background:var(--hev)}
-.now-wx.empty{color:var(--dempet)}
+.now-wx.empty{color:var(--dempet);padding:2px 10px;line-height:1.35}
 
 .search-wrap{position:relative;margin-top:14px;z-index:50}
 .search-row{display:flex;align-items:center;gap:12px;height:46px;padding:0 18px;border-radius:23px;background:var(--flate);box-shadow:var(--skygge)}
@@ -386,6 +386,69 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .toast{position:fixed;bottom:84px;left:50%;transform:translate(-50%,10px);background:var(--blekk);color:var(--bg);border-radius:20px;padding:9px 18px;font-size:14px;font-weight:500;z-index:2000;opacity:0;transition:opacity .2s,transform .3s var(--ease);pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ── Bevegelse: de samme prikkene følger med mellom fanene ────────────── */
+:root{--fjaer:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+#fly{position:fixed;inset:0;z-index:300;pointer-events:none}
+#fly i{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%}
+.flyr .prikker i,.flyr #pomo-ring circle,.flyr .hday::before,.flyr .wx-timer circle{opacity:0!important;transition:none!important}
+.view.inn>*{animation:inn .34s var(--ease) backwards}
+.view.inn>:nth-child(2){animation-delay:.03s}.view.inn>:nth-child(n+3){animation-delay:.06s}
+@keyframes inn{from{opacity:0;transform:translateX(calc(var(--vei,1)*14px))}}
+
+.tabs{display:flex;position:relative}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;z-index:1;font-size:14px;font-weight:500;white-space:nowrap;min-width:0}
+.tab span{display:none}
+.tab[aria-current]{flex:1.9;background:none}.tab[aria-current] span{display:inline}
+#plate{position:absolute;top:5px;bottom:5px;left:0;border-radius:23px;background:var(--hev)}
+
+.row-text>span{background:linear-gradient(currentColor,currentColor) 0 56%/0 1.5px no-repeat}
+.todo-item.done .row-text{text-decoration:none}.todo-item.done .row-text>span{background-size:100% 1.5px}
+.todo-check svg path{stroke-dasharray:14;stroke-dashoffset:0}
+.todo-item.nylig .todo-check{animation:pop .5s var(--fjaer)}
+.todo-item.nylig .todo-check path{animation:strek .28s .06s ease-out backwards}
+.todo-item.nylig .row-text>span{animation:stryk .32s .1s var(--ease) backwards}
+@keyframes pop{from{transform:scale(.7)}}@keyframes strek{from{stroke-dashoffset:14}}@keyframes stryk{from{background-size:0 1.5px}}
+.chip{font-size:13px;color:var(--blekk);background:var(--bg);border-radius:9px;padding:3px 9px;white-space:nowrap}
+.omni-valg span.chip{flex:none}.omni-rad.on .chip{background:var(--flate)}
+.toast{display:flex;gap:14px;align-items:center}
+.toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px;pointer-events:auto}
+.toast{bottom:150px}body[data-view="musikk"] .toast{bottom:84px}
+.habit-item .del{top:21px}
+#todo-due:not(:valid){width:34px;color:transparent}#todo-due:not(:valid)::-webkit-datetime-edit{display:none}
+
+.hday::before{transition:background .2s,transform .5s var(--fjaer)}
+.hday:active::before{transform:scale(.7);transition-duration:.08s}
+.habit-item{flex-wrap:wrap;align-content:center}
+.habit-navn{cursor:pointer;border-radius:10px;padding:6px 0;text-align:left}
+.habit-navn:hover b{text-decoration:underline;text-decoration-color:var(--ring);text-underline-offset:3px}
+.hist{flex:0 0 100%;display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;justify-content:space-between;row-gap:5px;padding:2px 3px 4px 0;overflow:hidden}
+.hist i{width:11px;height:11px;border-radius:50%;background:var(--av)}.hist i.g{background:var(--blekk)}.hist i.naa{box-shadow:0 0 0 2px var(--flate),0 0 0 3.5px var(--ring)}.hist i.tom{visibility:hidden}
+.hist-tekst{flex:0 0 100%;font-size:14px;color:var(--dempet);padding-bottom:14px}
+
+.wx-sted{display:flex;align-items:center;gap:8px;border-radius:10px}.wx-sted svg.i{color:var(--dempet);width:16px;height:16px;transition:transform .2s}.wx-sted:hover svg.i{color:var(--blekk)}
+/* Søket gjemmes bare når det finnes et vær å vise. Uten sted, eller ved feil, står det framme. */
+#view-vaer:has(.wx-now) .wx-search.lukket{display:none}
+.wx-timer{margin-bottom:10px;padding:13px 18px 10px;touch-action:none}
+.wx-timer .linje{display:flex;justify-content:space-between;margin-bottom:4px}
+.wx-timer svg{display:block;width:100%;overflow:visible}
+.wx-timer circle{fill:var(--av);transition:fill .15s,r .3s var(--fjaer)}.wx-timer circle.paa{fill:var(--blekk)}.wx-timer circle.naa{fill:var(--accent)}
+.wx-timer rect{fill:var(--ring)}.wx-timer text{fill:var(--dempet);font-size:12px;text-anchor:middle}
+.wx-dag.idag .wx-spenn b{position:absolute;top:-2px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--flate)}
+
+.pomo-display circle{transform-origin:126px 126px;transition:fill .3s,r .5s var(--ease),transform .7s var(--ease)}
+.pomo-display.drar circle{transition:fill .1s,r .2s}
+.pomo-display circle.valgt{fill:var(--ring)}.pomo-display circle.tak{fill:var(--blekk)}
+.pomo-display.velg{cursor:grab;touch-action:none}.pomo-display.drar{cursor:grabbing}
+.pomo-display .pomo-time{pointer-events:none}
+.pomo-display:focus-visible{border-radius:50%}
+#pomo-start{transition:background .15s,transform .4s var(--fjaer)}#pomo-start:active,.ctrl:active{transform:scale(.93);transition-duration:.08s}
+.ctrl{transition:background .15s,transform .4s var(--fjaer)}
+
+.mini{position:relative;overflow:hidden}
+.mini-fram{position:absolute;left:0;bottom:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(var(--f,0));background:var(--accent);transition:transform .5s linear}
+.prog-track{transition:height .2s var(--ease)}.prog-bar:hover .prog-track,.prog-bar.drar .prog-track{height:8px;border-radius:4px}.prog-bar.drar .prog-fill{transition:none}
+.prog-bar{touch-action:none}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 }
@@ -456,7 +519,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <div class="search-wrap" id="search-wrap">
     <div class="search-row">
       <svg class="i"><use href="#i-search"/></svg>
-      <input class="search-input" id="search-input" type="text" placeholder="Søk eller legg til oppgave" oninput="renderOmni()" onfocus="renderOmni()" onkeydown="onSearchKey(event)" maxlength="200" autocomplete="off" aria-label="Søk på nettet eller legg til oppgave"/>
+      <input class="search-input" id="search-input" type="text" placeholder="Søk, eller «ring mamma i morgen»" oninput="renderOmni()" onfocus="renderOmni()" onkeydown="onSearchKey(event)" maxlength="200" autocomplete="off" aria-label="Søk på nettet eller legg til oppgave"/>
     </div>
     <div class="omni" id="omni" hidden>
       <div class="omni-rad" id="omni-0"><button class="omni-valg" onclick="omniRun(0)"><svg class="i"><use href="#i-plus"/></svg><span id="omni-add"></span><kbd>Enter</kbd></button></div>
@@ -465,7 +528,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   </div>
 
   <div class="kort" id="home-todo"></div>
-  <button class="kort" id="home-fokus" onclick="if(!getSetting('hide_sec_pomo',false))pomoToggle()">
+  <button class="kort" id="home-fokus" onclick="startFraForsiden()">
     <span class="linje"><span id="hf-navn">Fokus</span><span class="dempet num" id="hf-tid"></span><span class="hf-start num" id="hf-start"></span></span>
     <span class="prikker" id="hf-prikker" aria-hidden="true"></span>
   </button>
@@ -478,7 +541,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <div class="composer">
     <button class="prio-btn" id="todo-prio" value="" data-p="" onclick="cyclePrio()"><svg class="i"><use href="#i-flag"/></svg><span id="todo-prio-lbl"></span></button>
     <input class="field-in" id="todo-input" type="text" placeholder="Ny oppgave" onkeydown="onTodoKey(event)" maxlength="80" aria-label="Ny oppgave"/>
-    <input type="date" class="date-in" id="todo-due" title="Frist (valgfritt)" aria-label="Frist"/>
+    <input type="date" class="date-in" id="todo-due" required title="Frist (valgfritt)" aria-label="Frist"/>
     <button class="icon-btn" onclick="addTodo()" title="Legg til oppgave" aria-label="Legg til oppgave"><svg class="i"><use href="#i-plus"/></svg></button>
   </div>
   <div class="filter-row" id="todo-filter">
@@ -496,7 +559,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 
 <!-- VÆR -->
 <section class="view" id="view-vaer" aria-label="Vær">
-  <div class="wx-search">
+  <div class="wx-search lukket" id="wx-sok">
     <div class="composer">
       <input class="field-in" id="wx-input" type="text" placeholder="Søk etter sted" oninput="onWxInput(this.value)" onkeydown="onWxKey(event)" autocomplete="off" aria-label="Søk etter sted"/>
       <button class="icon-btn" onclick="detectLocation()" title="Bruk posisjonen min" aria-label="Bruk posisjonen min"><svg class="i"><use href="#i-loc"/></svg></button>
@@ -518,7 +581,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 
 <!-- FOKUS -->
 <section class="view" id="view-fokus" aria-label="Fokus">
-  <div class="pomo-display">
+  <div class="pomo-display" id="pomo-skive" role="slider" tabindex="0" aria-label="Lengde på økta, i minutter" aria-valuemin="1" aria-valuemax="60">
     <svg viewBox="0 0 252 252" id="pomo-ring" aria-hidden="true"></svg>
     <div class="pomo-time">
       <div class="pomo-digits num" id="pomo-digits">25:00</div>
@@ -611,11 +674,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 
 <!-- FANER -->
 <nav class="tabs" aria-label="Faner">
-  <button class="tab" id="tab-idag"  onclick="showView('idag')"  title="I dag" aria-label="I dag" aria-current="page"><svg class="i"><use href="#i-idag"/></svg></button>
-  <button class="tab" id="tab-vaer"  onclick="showView('vaer')"  title="Vær"   aria-label="Vær"><svg class="i"><use href="#i-sky"/></svg></button>
-  <button class="tab" id="tab-vaner" onclick="showView('vaner')" title="Vaner" aria-label="Vaner"><svg class="i"><use href="#i-check"/></svg></button>
-  <button class="tab" id="tab-fokus" onclick="showView('fokus')" title="Fokus" aria-label="Fokus"><svg class="i"><use href="#i-klokke"/></svg></button>
-  <button class="tab" id="tab-mer"   onclick="showView('mer')"   title="Mer"   aria-label="Mer"><svg class="i"><use href="#i-mer"/></svg></button>
+  <div id="plate"></div>
+  <button class="tab" id="tab-idag"  onclick="showView('idag')"  title="I dag" aria-label="I dag" aria-current="page"><svg class="i"><use href="#i-idag"/></svg><span>I dag</span></button>
+  <button class="tab" id="tab-vaer"  onclick="showView('vaer')"  title="Vær"   aria-label="Vær"><svg class="i"><use href="#i-sky"/></svg><span>Vær</span></button>
+  <button class="tab" id="tab-vaner" onclick="showView('vaner')" title="Vaner" aria-label="Vaner"><svg class="i"><use href="#i-check"/></svg><span>Vaner</span></button>
+  <button class="tab" id="tab-fokus" onclick="showView('fokus')" title="Fokus" aria-label="Fokus"><svg class="i"><use href="#i-klokke"/></svg><span>Fokus</span></button>
+  <button class="tab" id="tab-mer"   onclick="showView('mer')"   title="Mer"   aria-label="Mer"><svg class="i"><use href="#i-mer"/></svg><span>Mer</span></button>
 </nav>
 
 <!-- INNSTILLINGER -->
@@ -761,13 +825,16 @@ const SEC_META = [
 ═══════════════════════════════════════════════════════════════════════════ */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = ms => { const s = Math.floor(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
-const todayKey = () => new Date().toISOString().slice(0,10);
+// Datoen der du er. toISOString() gir UTC, så rett etter midnatt ble det gårsdagen.
+const dagKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayKey = () => dagKey(new Date());
 const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
 const $ = id => document.getElementById(id);
 
 let toastTimer;
-function showToast(msg, ms=2200) {
+function showToast(msg, ms=2200, angre=null) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  if (angre) { const b = document.createElement('button'); b.textContent = 'Angre'; b.onclick = () => { angre(); t.classList.remove('show'); }; t.appendChild(b); ms = 6000; }
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
 
@@ -801,7 +868,58 @@ function applySettings() {
 /* ── Faner ───────────────────────────────────────────────────────────────── */
 const TABS = ['idag', 'vaer', 'vaner', 'fokus', 'mer'];
 let currentView = 'idag';
+const rolig = matchMedia('(prefers-reduced-motion: reduce)');
+/* De samme prikkene går igjen i alle faner: dagen, timene, vanene og minuttene.
+   Når du bytter fane, flytter de seg dit de skal, i stedet for å forsvinne. */
+function prikkene(view) {
+  const q = {idag:'#hf-prikker i', fokus:'#pomo-ring circle', vaner:'.hday', vaer:'.wx-timer circle'}[view];
+  if (!q) return [];
+  return [...$('view-' + view).querySelectorAll(q)].map(e => {
+    const r = e.getBoundingClientRect(), c = getComputedStyle(e, view === 'vaner' ? '::before' : null);
+    return {x: r.left + r.width/2, y: r.top + r.height/2, d: view === 'vaner' ? 18 : r.width, f: view === 'idag' ? c.backgroundColor : view === 'vaner' ? c.backgroundColor : c.fill};
+  }).filter(p => p.d > 1 && p.y > 30 && p.y < innerHeight - 130);
+}
+let flyT;
+function flyv(fra, til) {
+  $('fly')?.remove(); clearTimeout(flyT); document.body.classList.remove('flyr');
+  if (!fra.length || !til.length || rolig.matches) return;
+  const n = Math.max(fra.length, til.length), lag = document.createElement('div'); lag.id = 'fly';
+  const pek = (l, i) => l[n === 1 ? 0 : Math.round(i * (l.length-1) / (n-1))], T = p => `translate(${p.x-5}px,${p.y-5}px) scale(${p.d/10})`;
+  document.body.appendChild(lag); document.body.classList.add('flyr');
+  for (let i = 0; i < n; i++) {
+    const a = pek(fra, i), b = pek(til, i), e = document.createElement('i'); lag.appendChild(e);
+    e.animate([{transform: T(a), background: a.f}, {transform: T(b), background: b.f}], {duration: 520, delay: i/n*110, easing: 'cubic-bezier(.3,.9,.25,1)', fill: 'both'});
+  }
+  flyT = setTimeout(() => { document.body.classList.remove('flyr'); lag.remove(); }, 640);
+}
+function platen(fra) {
+  const t = document.querySelector('.tab[aria-current]'), p = $('plate'); p.style.opacity = t ? 1 : 0; if (!t) return;
+  p.style.width = t.offsetWidth + 'px'; p.style.transform = `translateX(${t.offsetLeft}px)`;
+  if (fra && !rolig.matches) p.animate([{transform: `translateX(${fra.x}px)`, width: fra.w + 'px'}, {transform: p.style.transform, width: p.style.width}], {duration: 620, easing: getComputedStyle(document.documentElement).getPropertyValue('--fjaer')});
+}
+addEventListener('resize', () => platen());
+document.fonts.ready.then(() => platen());
 function showView(name) {
+  const forrige = currentView, bytte = forrige !== name && document.body.dataset.view;
+  const fra = bytte ? prikkene(forrige) : [], gml = document.querySelector('.tab[aria-current]'), gmlP = gml && {x: gml.offsetLeft, w: gml.offsetWidth};
+  const bilde = bytte && (name === 'musikk' ? document.querySelector('.mini-art') : forrige === 'musikk' ? document.querySelector('.album-art') : null)?.getBoundingClientRect();
+  const gmlX = [...document.querySelectorAll('.tab')].map(t => t.querySelector('svg').getBoundingClientRect().left);
+  visFane(name);
+  if (!bytte) { platen(); return; }
+  platen(gmlP);
+  if (rolig.matches) return;
+  document.querySelectorAll('.tab').forEach((t, i) => { const s = t.querySelector('svg'), dx = gmlX[i] - s.getBoundingClientRect().left; if (dx) s.animate([{transform: `translateX(${dx}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)'}); });
+  const v = $('view-' + name), nr = n => ['idag','todo','vaer','vaner','fokus','mer','musikk'].indexOf(n);
+  const til = prikkene(name);
+  v.style.setProperty('--vei', nr(name) > nr(forrige) ? 1 : -1); v.classList.remove('inn'); void v.offsetWidth; v.classList.add('inn'); setTimeout(() => v.classList.remove('inn'), 460);
+  flyv(fra, til);
+  const maal = name === 'musikk' ? document.querySelector('.album-art') : document.querySelector('.mini-art');
+  if (bilde && maal?.tagName === 'IMG') {
+    const b = maal.getBoundingClientRect(); // omslaget vokser ut fra minispilleren, og tilbake igjen
+    if (b.width) maal.animate([{transform: `translate(${bilde.left+bilde.width/2-b.left-b.width/2}px,${bilde.top+bilde.height/2-b.top-b.height/2}px) scale(${bilde.width/b.width})`, zIndex: 5, position: 'relative'}, {transform: 'none', zIndex: 5, position: 'relative'}], {duration: 460, easing: 'cubic-bezier(.3,.9,.25,1)'});
+  }
+}
+function visFane(name) {
   currentView = name;
   document.body.dataset.view = name;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
@@ -1084,7 +1202,10 @@ function renderOmni() {
   const q = $('search-input').value.trim();
   $('omni').hidden = !q;
   if (!q) { omniSel = 0; return; }
-  $('omni-add').textContent = `Ny oppgave: ${q}`;
+  const t = tolk(q);
+  $('omni-add').textContent = t.due || t.priority ? t.text : `Ny oppgave: ${t.text}`;
+  $('omni-add').parentNode.querySelectorAll('.chip').forEach(e => e.remove());
+  [t.due && fristTekst(t.due), t.priority && 'viktig'].filter(Boolean).forEach(x => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = x; $('omni-add').after(c); });
   $('omni-web').textContent = `${SE_LABELS[currentSE]}: ${q}`;
   [0, 1].forEach(i => $('omni-' + i).classList.toggle('on', i === omniSel));
 }
@@ -1092,7 +1213,7 @@ async function omniRun(i) {
   const inp = $('search-input'), q = inp.value.trim(); if (!q) return;
   inp.value = ''; renderOmni();
   if (i === 1) { try { api.shortcutLaunch({url: SE_URLS[currentSE] + encodeURIComponent(q)}); } catch { /* utenfor Electron */ } return; }
-  await createTodo(q);
+  const t = tolk(q); await createTodo(t.text, t.priority, t.due);
   if (getSetting('hide_sec_todo', false)) showToast('Lagt til i gjøremål');
   inp.focus();
 }
@@ -1157,11 +1278,11 @@ function renderWx(data, name) {
   const fcHtml = days.map((t, i) => {
     const fw = wmo(d.weather_code[i]), dn = new Date(t + 'T12:00');
     const mm = d.precipitation_sum?.[i] ?? 0, a = d.temperature_2m_min[i], b = d.temperature_2m_max[i];
-    return `<div class="row wx-dag num" title="${fw.d}">
+    return `<div class="row wx-dag num${i ? '' : ' idag'}" title="${fw.d}">
       <span>${i===0?'I dag':DAYS[dn.getDay()]}</span>${wxSvg(fw.k)}
       <span class="mm">${mm > 0.1 ? nb(mm) + ' mm' : ''}</span>
       <span class="dempet">${deg(a)}</span>
-      <span class="wx-spenn"><i style="left:${pos(a)}%;width:${Math.max(6, pos(b)-pos(a))}%"></i></span>
+      <span class="wx-spenn"><i style="left:${pos(a)}%;width:${Math.max(6, pos(b)-pos(a))}%"></i>${i ? '' : `<b style="left:${clamp(pos(c.temperature_2m),0,100)}%"></b>`}</span>
       <span>${deg(b)}</span></div>`;
   }).join('');
 
@@ -1179,17 +1300,48 @@ function renderWx(data, name) {
 
   $('wx-content').innerHTML = `
     <div class="wx-now">
-      <div><h1 title="${esc(name)}">${esc(short)}</h1><span class="dempet">${w.d}, føles som ${deg(c.apparent_temperature)}</span></div>
+      <div><button class="wx-sted" onclick="byttSted()" title="Bytt sted" aria-label="Bytt sted, nå ${esc(short)}"><h1>${esc(short)}</h1>${icon('search')}</button><span class="dempet">${w.d}, føles som ${deg(c.apparent_temperature)}</span></div>
       <div class="wx-temp">${deg(c.temperature_2m)}</div>
     </div>
+    ${timerHtml(data.hourly, c.time)}
     <div class="kort">${fcHtml}</div>
     <div class="kort wx-stats num">${stats.map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join('')}</div>
     <div class="wx-footer"><button class="btn quiet num" onclick="refreshWx()" title="Hent været på nytt">Oppdatert ${tf(new Date())}</button></div>`;
+
+  $('wx-sok').classList.add('lukket'); timerKoble(data.hourly, c);
 
   const now = $('now-wx');
   now.classList.remove('empty');
   now.textContent = `${deg(c.temperature_2m)} og ${w.d.toLowerCase()} ${mine ? 'der du er' : 'i ' + short}`;
   now.title = 'Se været de neste dagene';
+}
+
+function byttSted() { const s = $('wx-sok'); s.classList.toggle('lukket'); if (!s.classList.contains('lukket')) $('wx-input').focus(); }
+/* De neste 16 timene: høyden på prikken er temperaturen, strekene under er nedbør. */
+const TIMER = 16;
+// «naa» er klokka på stedet, så timene stemmer også i en annen tidssone.
+const timerFra = (h, naa) => Math.max(0, h.time.indexOf(`${String(naa).slice(0,13)}:00`));
+function timerHtml(h, naa) {
+  if (!h?.time) return '';
+  const s = timerFra(h, naa), t = h.temperature_2m.slice(s, s + TIMER), lo = Math.min(...t), hi = Math.max(...t), x = i => 7 + i * 338 / (TIMER - 1), y = v => 44 - (v - lo) / ((hi - lo) || 1) * 34;
+  return `<div class="kort wx-timer num" id="wx-timer"><div class="linje"><span id="wt-tid">Nå</span><span class="dempet" id="wt-tekst"></span></div>
+    <svg viewBox="0 0 352 78" aria-hidden="true">${t.map((v, i) => {
+      const mm = h.precipitation[s+i], hh = Math.min(13, 4 + mm * 7);
+      return `${mm > .05 ? `<rect x="${(x(i)-2).toFixed(1)}" y="${(62-hh).toFixed(1)}" width="4" height="${hh.toFixed(1)}" rx="2"/>` : ''}<circle class="${i ? '' : 'naa'}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5"/>${i % 3 === 0 ? `<text x="${Math.max(9, x(i)).toFixed(1)}" y="76">${h.time[s+i].slice(11,13)}</text>` : ''}`; }).join('')}</svg></div>`;
+}
+function timerKoble(h, c) {
+  const el = $('wx-timer'); if (!el) return;
+  const s = timerFra(h, c.time), svg = el.querySelector('svg'), pr = el.querySelectorAll('circle');
+  const vis = i => {
+    // «Nå» viser målingen akkurat nå, som det store tallet over. Resten er varselet for timen.
+    const w = wmo(i ? h.weather_code[s+i] : c.weather_code), mm = i ? h.precipitation[s+i] : c.precipitation, t = i ? h.temperature_2m[s+i] : c.temperature_2m;
+    $('wt-tid').textContent = i ? `Kl. ${h.time[s+i].slice(11,13)}` : 'Nå';
+    $('wt-tekst').textContent = `${deg(t)}, ${w.d.toLowerCase()}${mm > .05 ? `, ${nb(mm)} mm` : ''}`;
+    pr.forEach((e, k) => { e.classList.toggle('paa', k === i && i > 0); e.style.r = k === i ? 7 : 5; });
+  };
+  vis(0);
+  el.onpointermove = e => { const r = svg.getBoundingClientRect(); vis(clamp(Math.round(((e.clientX - r.left) / r.width * 352 - 7) / (338 / (TIMER-1))), 0, TIMER - 1)); };
+  el.onpointerleave = () => vis(0);
 }
 
 const refreshWx = () => { if (wxLast && navigator.onLine) loadWx(wxLast.lat, wxLast.lon, wxLast.name); };
@@ -1250,6 +1402,32 @@ function setPrio(p) {
 }
 const cyclePrio = () => setPrio(PRIOS[(PRIOS.indexOf($('todo-prio').value) + 1) % PRIOS.length]);
 
+/* «Ring mamma i morgen !» blir oppgaven «Ring mamma» med frist i morgen og høy prioritet. */
+function tolk(q) {
+  let text = q.trim(), due = null, priority = null; const om = n => { const d = new Date(); d.setDate(d.getDate() + n); return dagKey(d); };
+  for (let i = 0; i < 2; i++) {
+    let m;
+    if (!priority && (m = text.match(/^(.+?)\s*!+$/))) { priority = 'h'; text = m[1]; }
+    else if (!due && (m = text.match(/^(.+?)\s+(i dag|i morgen|i overmorgen)$/i))) { due = om({'i dag':0,'i morgen':1,'i overmorgen':2}[m[2].toLowerCase()]); text = m[1]; }
+    else if (!due && (m = text.match(/^(.+?)\s+(?:på\s+)?(mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)$/i))) { const k = DAYS.findIndex(d => d.toLowerCase() === m[2].toLowerCase()); due = om((k - new Date().getDay() + 7) % 7 || 7); text = m[1]; }
+    else if (!due && (m = text.match(/^(.+?)\s+(\d{1,2})\.\s?(?:(\d{1,2})\.?|(jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des)[a-zæøå]*)$/i))) {
+      const mnd = m[3] ? m[3] - 1 : MONTHS.indexOf(m[4].toLowerCase()), n = new Date(), d = new Date(n.getFullYear(), mnd, +m[2]);
+      if (mnd >= 0 && mnd < 12 && d.getDate() === +m[2]) { if (dagKey(d) < todayKey()) d.setFullYear(d.getFullYear() + 1); due = dagKey(d); text = m[1]; }
+    }
+  }
+  return {text, due, priority};
+}
+function fristTekst(due) {
+  const n = new Date(); n.setHours(0,0,0,0); const d = new Date(due + 'T00:00'), k = Math.round((d - n) / 864e5);
+  return k === 0 ? 'i dag' : k === 1 ? 'i morgen' : k > 1 && k < 7 ? DAYS[d.getDay()].toLowerCase() : d.toLocaleDateString('nb-NO', {day:'numeric', month:'short'});
+}
+// Det som haster mest, kommer først: utgåtte frister, så viktige og i dag, så resten etter dato.
+function ordnet(l) {
+  const n = new Date(); n.setHours(0,0,0,0);
+  const v = t => { const d = t.due ? (new Date(t.due + 'T00:00') - n) / 864e5 : 400; return t.priority === 'h' ? Math.min(d, 0) - .5 : d; };
+  return l.map((t, i) => [t, i]).sort((a, b) => (a[0].done && !homeKeep.has(a[0].id)) - (b[0].done && !homeKeep.has(b[0].id)) || v(a[0]) - v(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+let nyligId = null;
 function todoRow(t, del) {
   const idx = todos.indexOf(t), now = new Date(); now.setHours(0,0,0,0);
   let dueHtml = '';
@@ -1262,9 +1440,9 @@ function todoRow(t, del) {
     dueHtml = `<span class="todo-due num${ov?' ov':''}" title="${ov ? 'Fristen har gått ut' : 'Frist'}">${txt}</span>`;
   }
   const prio = t.priority ? ` ${PRIO_CLASS[t.priority]}` : '';
-  return `<div class="row todo-item${t.done?' done':''}${prio}"${t.priority ? ` title="Prioritet: ${PRIO_NAME[t.priority]}"` : ''}>
+  return `<div class="row todo-item${t.done?' done':''}${t.id===nyligId?' nylig':''}${prio}" data-id="${t.id}"${t.priority ? ` title="Prioritet: ${PRIO_NAME[t.priority]}"` : ''}>
       <button class="todo-check${t.done?' on':''}" onclick="toggleTodo(${idx})" aria-label="${t.done?'Marker som ikke gjort':'Marker som gjort'}: ${esc(t.text)}"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5"/></svg></button>
-      <span class="row-text" title="${esc(t.text)}">${esc(t.text)}</span>
+      <span class="row-text" title="${esc(t.text)}"><span>${esc(t.text)}</span></span>
       ${dueHtml}
       ${del ? `<button class="del" onclick="deleteTodo(${idx})" aria-label="Slett oppgave">${icon('x')}</button>` : ''}
     </div>`;
@@ -1274,7 +1452,7 @@ function todoRow(t, del) {
 const homeKeep = new Set();
 function renderHomeTodos() {
   const open = todos.filter(t => !t.done).length;
-  const next = todos.filter(t => !t.done || homeKeep.has(t.id)).slice(0, 3);
+  const next = ordnet(todos).filter(t => !t.done || homeKeep.has(t.id)).slice(0, 3);
   const msg = todos.length ? 'Alt er gjort.' : 'Ingen oppgaver ennå. Skriv en i feltet over.';
   $('home-todo').innerHTML = (next.length ? next.map(t => todoRow(t, false)).join('') : `<div class="empty">${msg}</div>`)
     + `<button class="se-alle num" onclick="showView('todo')"><span>Alle gjøremål${open > 3 ? `, ${open} igjen` : ''}</span>${icon('chev')}</button>`;
@@ -1289,7 +1467,7 @@ function renderTodos() {
   $('clear-done-btn').style.display = done ? '' : 'none';
   $('todo-filter').style.display = total ? '' : 'none';
 
-  const filtered = todos.filter(t => {
+  const filtered = ordnet(todos).filter(t => {
     if (todoFilter === 'active') return !t.done;
     if (todoFilter === 'done')   return  t.done;
     if (todoFilter === 'h')      return  t.priority === 'h';
@@ -1313,17 +1491,30 @@ async function createTodo(text, priority = null, due = null) {
 }
 async function addTodo() {
   const inp = $('todo-input'), text = inp.value.trim(); if (!text) return;
-  const prio = $('todo-prio').value || null, due = $('todo-due').value || null;
+  const o = tolk(text), prio = $('todo-prio').value || o.priority, due = $('todo-due').value || o.due;
   inp.value = ''; setPrio(''); $('todo-due').value = '';
-  await createTodo(text, prio, due);
+  await createTodo(o.text, prio, due);
 }
 async function toggleTodo(i) {
   const t = todos[i]; t.done = !t.done;
-  if (t.done) { homeKeep.add(t.id); setTimeout(() => { homeKeep.delete(t.id); renderHomeTodos(); }, 1400); }
-  await saveTodos(); renderTodos();
+  if (t.done) {
+    homeKeep.add(t.id); nyligId = t.id;
+    setTimeout(async () => {
+      const rad = $('home-todo').querySelector(`[data-id="${t.id}"]`);
+      if (rad?.offsetHeight && t.done && !rolig.matches) await rad.animate([{height: rad.offsetHeight + 'px', minHeight: 0, opacity: 1}, {height: 0, minHeight: 0, opacity: 0}], {duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards'}).finished;
+      homeKeep.delete(t.id); renderTodos();
+    }, 1300);
+  }
+  await saveTodos(); renderTodos(); nyligId = null;
 }
-async function deleteTodo(i) { todos.splice(i,1); await saveTodos(); renderTodos(); }
-async function clearDone()   { todos = todos.filter(t => !t.done); await saveTodos(); renderTodos(); }
+async function deleteTodo(i) {
+  const [t] = todos.splice(i,1); await saveTodos(); renderTodos();
+  showToast('Oppgaven er slettet', 0, async () => { todos.splice(i,0,t); await saveTodos(); renderTodos(); });
+}
+async function clearDone() {
+  const før = todos; todos = todos.filter(t => !t.done); await saveTodos(); renderTodos();
+  showToast('Fullførte er fjernet', 0, async () => { todos = før; await saveTodos(); renderTodos(); });
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    HABITS
@@ -1335,18 +1526,25 @@ const saveHabits = () => LS.set('dash_habits', habits);
 function weekKeys() {
   return Array.from({length:7}, (_,i) => {
     const d = new Date(); d.setDate(d.getDate() - (6-i));
-    return d.toISOString().slice(0,10);
+    return dagKey(d);
   });
 }
 // Dager på rad fram til i dag. Rekken står selv om du ikke har krysset av i dag ennå.
 function calcStreak(dates) {
-  const d = new Date(), key = () => d.toISOString().slice(0,10);
+  const d = new Date(), key = () => dagKey(d);
   if (!dates.includes(key())) d.setDate(d.getDate()-1);
   let streak = 0;
   while (dates.includes(key())) { streak++; d.setDate(d.getDate()-1); }
   return streak;
 }
 
+let aapen = null;
+const visHist = id => { aapen = aapen === id ? null : id; renderHabits(); };
+function histHtml(h) { // tolv uker, én prikk per dag, mandag øverst
+  const d = new Date(), uke = (d.getDay() + 6) % 7, dates = h.dates ?? [], i = todayKey(); let o = '', gjort = 0;
+  for (let k = 83 - (6 - uke); k >= uke - 6; k--) { const x = new Date(); x.setDate(x.getDate() - k); const key = dagKey(x), g = dates.includes(key); if (g && k >= 0) gjort++; o += `<i class="${k < 0 ? 'tom' : (g ? 'g' : '') + (key === i ? ' naa' : '')}" title="${x.getDate()}. ${MONTHS[x.getMonth()]}"></i>`; }
+  return `<div class="hist" aria-hidden="true">${o}</div><div class="hist-tekst num">${gjort} ganger de siste 12 ukene</div>`;
+}
 function renderHabits() {
   const today = todayKey(), week = weekKeys();
   const doneCnt = habits.filter(h => (h.dates??[]).includes(today)).length;
@@ -1365,9 +1563,10 @@ function renderHabits() {
       return `<button class="hday${done?' done':''}${isToday?' today':''}" onclick="toggleHabit(${i},'${day}')" aria-pressed="${done}" aria-label="${esc(h.name)}, ${DAYS[dn.getDay()].toLowerCase()}" title="${DAYS[dn.getDay()]}"></button>`;
     }).join('');
     return `<div class="row habit-item">
-      <div class="habit-navn"><b title="${esc(h.name)}">${esc(h.name)}</b><span class="num">${streak > 1 ? `${streak} dager på rad` : streak ? '1 dag' : 'Ingen rekke ennå'}</span></div>
+      <button class="habit-navn" onclick="visHist(${h.id})" aria-expanded="${aapen===h.id}" title="Vis de siste 12 ukene"><b>${esc(h.name)}</b><span class="num">${streak > 1 ? `${streak} dager på rad` : streak ? '1 dag' : 'Ingen rekke ennå'}</span></button>
       <div class="habit-uke">${days}</div>
       <button class="del" onclick="deleteHabit(${i})" aria-label="Slett vane">${icon('x')}</button>
+      ${aapen === h.id ? histHtml(h) : ''}
     </div>`;
   }).join('');
 }
@@ -1383,7 +1582,10 @@ function toggleHabit(i, day) {
   idx >= 0 ? dates.splice(idx,1) : dates.push(day);
   saveHabits(); renderHabits();
 }
-function deleteHabit(i) { habits.splice(i,1); saveHabits(); renderHabits(); }
+function deleteHabit(i) {
+  const [h] = habits.splice(i,1); saveHabits(); renderHabits();
+  showToast('Vanen er slettet', 0, () => { habits.splice(i,0,h); saveHabits(); renderHabits(); });
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    COUNTDOWNS
@@ -1417,7 +1619,10 @@ function addCountdown() {
   $('cd-name').value = ''; $('cd-date').value = '';
   saveCountdowns(); renderCountdowns();
 }
-function deleteCountdown(i) { countdowns.splice(i,1); saveCountdowns(); renderCountdowns(); }
+function deleteCountdown(i) {
+  const [c] = countdowns.splice(i,1); saveCountdowns(); renderCountdowns();
+  showToast('Nedtellingen er slettet', 0, () => { countdowns.splice(i,0,c); saveCountdowns(); renderCountdowns(); });
+}
 setInterval(renderCountdowns, 60000);
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1503,6 +1708,7 @@ function pomoCfgChange() {
   pomo.breakMins  = clamp(parseInt($('cfg-break').value)||5,  1, 30);
   pomo.totalSess  = clamp(parseInt($('cfg-sess').value) ||4,  1, 12);
   pomo.phase='focus'; pomo.secsLeft=pomo.focusMins*60; pomo.session=1; pomo.done=0;
+  saveSetting('pomo', [pomo.focusMins, pomo.breakMins, pomo.totalSess]); // huskes til neste gang
   pomoRender();
 }
 function pomoToggle() {
@@ -1571,14 +1777,11 @@ function pomoRender() {
   $('pomo-today').textContent  = pomoGetToday();
   ['cfg-focus','cfg-break','cfg-sess'].forEach(id => { $(id).disabled = running; });
 
-  paintDots($('pomo-ring'), pomoDots(total, left, 60), n => Array.from({length:n}, (_, i) => {
-    const a = 2*Math.PI*i/n, R = 116, r = Math.min(7.5, Math.PI*R/n*.62);
-    return `<circle cx="${(126+R*Math.sin(a)).toFixed(1)}" cy="${(126-R*Math.cos(a)).toFixed(1)}" r="${r.toFixed(1)}"/>`;
-  }).join(''));
+  ringen(total, left, !startet && !running && phase === 'focus' && focusMins <= 60);
   const skjult = getSetting('hide_sec_pomo', false), kort = $('home-fokus');
   const dag = getSetting('showDay', true) && (skjult || !pomoAktiv());
   kort.hidden = skjult && !dag; kort.disabled = skjult; kort.classList.toggle('dag', dag);
-  $('hf-start').textContent = `Start fokus, ${focusMins} min`;
+  if (!$('hf-prikker').matches(':hover')) $('hf-start').textContent = `Start fokus, ${focusMins} min`;
   if (dag) dayRender();
   else {
     const p = pomoDots(total, left, 30);
@@ -1604,6 +1807,50 @@ function dayNow(now = new Date()) {
   }
   return m - lengde < (1440 - lengde)/2 ? {n, at: n, tekst: 'Dagen er over'} : {n, at: -1, tekst: `Starter ${String(fra/60).padStart(2,'0')}:00`};
 }
+/* Ringen. Før du starter viser den hele timen, og du drar rundt for å velge lengde.
+   Når økta starter, sprer minuttene du valgte seg ut og fyller ringen. */
+function ringen(total, left, velg) {
+  const el = $('pomo-ring'), sk = $('pomo-skive'), N = 60, V = pomo.focusMins;
+  if (el.childElementCount !== N) el.innerHTML = '<circle cx="126" cy="10"/>'.repeat(N);
+  sk.classList.toggle('velg', velg); sk.setAttribute('aria-valuenow', V); sk.setAttribute('aria-disabled', !velg); sk.setAttribute('aria-valuetext', `${V} minutter`);
+  const p = velg ? null : pomoDots(total, left, N), n = velg ? N : p.length, r = Math.min(7.5, Math.PI*116/n*.62);
+  [...el.children].forEach((c, i) => {
+    const inne = i < n, k = velg ? (i === V-1 ? 'tak' : i < V ? 'valgt' : '') : inne ? p[i] : '';
+    if (c.getAttribute('class') !== k) c.setAttribute('class', k);
+    const t = `rotate(${(inne ? i/n : 1) * 360}deg)`, rr = !inne ? 0 : k === 'tak' ? 7.5 : r;
+    if (c.style.transform !== t) c.style.transform = t;
+    if (c.dataset.r !== String(rr)) { c.dataset.r = rr; c.style.r = rr; }
+  });
+}
+function settLengde(m) {
+  m = clamp(m, 1, 60); if (m === pomo.focusMins) return;
+  $('cfg-focus').value = m; pomoCfgChange();
+}
+(function dreieskive() {
+  const s = $('pomo-skive'); let drar = false;
+  const les = e => { const r = s.getBoundingClientRect(), a = Math.atan2(e.clientX - r.left - r.width/2, -(e.clientY - r.top - r.height/2)); let m = Math.round(((a / 6.28318 + 1) % 1) * 60 / 5) * 5 || 60;
+    if (Math.abs(m - pomo.focusMins) > 40) m = pomo.focusMins > 30 ? 60 : 5; settLengde(m); }; // ikke hopp over toppen
+  s.addEventListener('pointerdown', e => { if (!s.classList.contains('velg')) return; const r = s.getBoundingClientRect(); if (Math.hypot(e.clientX - r.left - r.width/2, e.clientY - r.top - r.height/2) < 88) return; drar = true; s.setPointerCapture(e.pointerId); s.classList.add('drar');
+    const a = Math.atan2(e.clientX - r.left - r.width/2, -(e.clientY - r.top - r.height/2)); settLengde(Math.round(((a / 6.28318 + 1) % 1) * 12) * 5 || 60); });
+  s.addEventListener('pointermove', e => { if (drar) les(e); });
+  for (const t of ['pointerup', 'pointercancel']) s.addEventListener(t, () => { drar = false; s.classList.remove('drar'); });
+  s.addEventListener('keydown', e => { const d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1, PageUp:5, PageDown:-5}[e.key]; if (d && s.classList.contains('velg')) { e.preventDefault(); settLengde(pomo.focusMins + d); } });
+})();
+// Fra forsiden: dagens prikker flyr inn i ringen, og økta er i gang.
+function startFraForsiden() {
+  if (getSetting('hide_sec_pomo', false)) return;
+  if (pomoAktiv()) { showView('fokus'); return; }
+  showView('fokus'); setTimeout(() => { if (!pomo.running) pomoToggle(); }, rolig.matches ? 0 : 620);
+}
+// Hold musa over en prikk for å se hvilken halvtime det er.
+$('hf-prikker').addEventListener('pointermove', e => {
+  if (!$('home-fokus').classList.contains('dag')) return;
+  const r = $('hf-prikker').getBoundingClientRect(), n = dayNow().n, i = clamp(Math.floor((e.clientX - r.left) / r.width * n), 0, n - 1);
+  const m = (getSetting('dayStart', 7) * 60 + i * 30) % 1440, x = new Date(), om = m - x.getHours()*60 - x.getMinutes();
+  $('hf-start').textContent = `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}${om > 0 ? `, om ${om >= 60 ? Math.floor(om/60) + ' t ' : ''}${om%60 ? om%60 + ' min' : ''}`.trimEnd() : ''}`;
+});
+$('hf-prikker').addEventListener('pointerleave', () => { $('hf-start').textContent = `Start fokus, ${pomo.focusMins} min`; });
+
 function dayRender() {
   const {n, at, tekst} = dayNow(), el = $('hf-prikker');
   paintDots(el, Array.from({length:n}, (_, i) => i < at ? 'gjort' : i === at ? 'naa' : ''), k => '<i></i>'.repeat(k));
@@ -1741,6 +1988,7 @@ const sp = {
 };
 
 // Minispilleren står nederst i alle faner. Trykk på sangen for resten av kontrollene.
+const framdrift = () => $('mini').style.setProperty('--f', sp.track ? (sp.prog / sp.dur).toFixed(4) : 0);
 let miniKey = '', spTrackId = null;
 function renderMini() {
   const t = sp.track;
@@ -1756,6 +2004,8 @@ function renderMini() {
         <button class="ctrl" id="mini-play" onclick="doPlayPause()"></button>
         <button class="ctrl" onclick="doNext()" title="Neste" aria-label="Neste">${icon('next')}</button>` : ''}`;
   }
+  if (!$('mini').querySelector('.mini-fram')) $('mini').insertAdjacentHTML('beforeend', '<i class="mini-fram"></i>');
+  framdrift();
   const b = $('mini-play');
   if (b) { b.innerHTML = playIcon(); b.title = b.ariaLabel = sp.playing ? 'Pause' : 'Spill av'; }
 }
@@ -1796,7 +2046,7 @@ function startProgTimer() {
   sp.progIv = setInterval(() => {
     sp.prog = Math.min(sp.prog+500, sp.dur);
     if (sp.prog >= sp.dur) { stopProgTimer(); setTimeout(loadPlayback,500); return; }
-    const pct = Math.round(sp.prog/sp.dur*100);
+    const pct = sp.prog/sp.dur*100; framdrift();
     const f=$('prog-fill'), c=$('prog-cur');
     if (f) f.style.width = pct+'%';
     if (c) c.textContent = fmtMs(sp.prog);
@@ -1873,7 +2123,7 @@ async function loadPlayback() {
         <button class="ctrl dim${sp.repeat!=='off'?' lit':''}" id="rep-btn" onclick="doRepeat(nextRepeatMode())" title="${repeatTitle()}" aria-label="Gjenta">${icon(sp.repeat==='track'?'repeat1':'repeat')}</button>
       </div>
       <div class="prog-wrap">
-        <div class="prog-bar" id="prog-bar" onclick="seekTo(event)" title="Spol"><div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:${pct}%"></div></div></div>
+        <div class="prog-bar" id="prog-bar" onpointerdown="spolNed(event)" title="Spol"><div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:${pct}%"></div></div></div>
         <div class="prog-times num"><span id="prog-cur">${fmtMs(sp.prog)}</span><span>${fmtMs(sp.dur)}</span></div>
       </div>
       <div class="vol-row">
@@ -1911,11 +2161,16 @@ function toggleMute() {
   clearTimeout(volChTimer);
   volChTimer=setTimeout(()=>{try{api.setVolume(sp.vol);}catch{}},250);
 }
+function spolNed(e) { // dra for å spole, slipp for å hoppe dit
+  const bar = e.currentTarget, flytt = v => { const r = bar.getBoundingClientRect(), p = clamp((v.clientX - r.left) / r.width, 0, 1); $('prog-fill').style.width = p*100 + '%'; $('prog-cur').textContent = fmtMs(p * sp.dur); };
+  bar.setPointerCapture(e.pointerId); bar.classList.add('drar'); stopProgTimer(); flytt(e); bar.onpointermove = flytt;
+  bar.onpointerup = v => { bar.onpointermove = bar.onpointerup = null; bar.classList.remove('drar'); seekTo(v); startProgTimer(); };
+}
 function seekTo(e) {
   const bar=$('prog-bar'); if(!bar)return;
   const r=bar.getBoundingClientRect();
   const pct=clamp((e.clientX-r.left)/r.width, 0, 1);
-  sp.prog=Math.round(pct*sp.dur);
+  sp.prog=Math.round(pct*sp.dur); framdrift();
   const f=$('prog-fill'),c=$('prog-cur');
   if(f)f.style.width=Math.round(pct*100)+'%'; if(c)c.textContent=fmtMs(sp.prog);
   try{api.seek(sp.prog);}catch{}
@@ -2001,7 +2256,9 @@ async function init() {
   loadHabits();
   loadCountdowns();
   loadClipboard();
-  pomoRender();
+  const pv = getSetting('pomo', null);
+  if (pv) ['cfg-focus','cfg-break','cfg-sess'].forEach((id, i) => { $(id).value = pv[i]; });
+  if (pv) pomoCfgChange(); else pomoRender();
   setInterval(() => { if (!pomo.running) pomoRender(); else miniSync(); }, 1000);
 
   await Promise.all([

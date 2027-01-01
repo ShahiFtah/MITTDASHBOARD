@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.4.0](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.3.0...v1.4.0) (2027-01-01)
+
+### Nytt
+
+* **Prikkene følger med:** Når du bytter fane, flytter de samme prikkene seg fra dagen til været, vanene og fokusringen. Trykk på «I dag» på forsiden, så blir dagen til ringen og økta starter.
+* **Drei for å velge lengde:** Dra rundt ringen i Fokus for å velge hvor lang økta skal være. Piltastene virker også.
+* **Skriv fristen rett i feltet:** «Ring mamma i morgen !» blir en oppgave med frist i morgen og høy prioritet. Ukedager og datoer som 24.12 virker også.
+* **Været time for time:** Se de neste 16 timene. Hold musa over en prikk for temperatur og nedbør. Trykk på stedsnavnet for å bytte sted.
+* **Tolv uker med vaner:** Trykk på navnet på en vane for å se historikken.
+* **Angre:** Sletter du en oppgave, en vane eller en nedtelling, kan du hente den tilbake.
+
+### Endret
+
+* Forsiden viser oppgavene som haster mest, i stedet for de nyeste.
+* Fanen du er i, viser navnet sitt.
+* Spilleren nederst viser hvor langt sangen har kommet, og du kan dra for å spole.
+
+### Rettet
+
+* Lengden på fokusøkter og pauser huskes når appen startes på nytt.
+* Vaner du krysser av rett etter midnatt, føres på riktig dag.
+
 ### [1.3.0](https://github.com/ShahiFtah/MITTDASHBOARD/compare/v1.2.0...v1.3.0) (2026-12-25)
 
 ### Nytt
