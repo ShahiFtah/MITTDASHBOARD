@@ -32,7 +32,7 @@ Forsiden viser det du trenger akkurat nå: klokka, de tre neste oppgavene, hvor 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/fanebytte.webp">
-    <img src="docs/fanebytte-lyst.webp" alt="Animasjon: prikkene flyr fra dagen til været, vanene og fokustimeren når du bytter fane" width="580">
+    <img src="docs/fanebytte-lyst.webp" alt="Animasjon: prikkene flyr fra dagen til været, vanene og fokustimeren når du bytter fane" width="100%">
   </picture>
 </p>
 
