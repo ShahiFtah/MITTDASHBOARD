@@ -29,12 +29,10 @@ Navnet kommer av den røde prikken i fokustimeren, som viser minuttet du er i: *
 
 Forsiden viser det du trenger akkurat nå: klokka, de tre neste oppgavene, hvor mye som er igjen av dagen og sangen som spilles. Resten ligger i fanene nederst, og prikkene følger med når du bytter.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/prikkene.webp">
-    <img src="docs/prikkene-lyst.webp" alt="Animasjon: prikkene flyr fra dagen til været, vanene og fokustimeren når du bytter fane" width="380">
-  </picture>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/prikkene.webp">
+  <img src="docs/prikkene-lyst.webp" alt="Animasjon: prikkene flyr fra dagen til været, vanene og fokustimeren når du bytter fane" width="100%">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/faner.png">
